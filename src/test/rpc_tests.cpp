@@ -198,14 +198,18 @@ BOOST_AUTO_TEST_CASE(rpc_ban)
     ar = r.get_array();
     BOOST_CHECK_EQUAL(ar.size(), 0);
 
-    BOOST_CHECK_NO_THROW(r = CallRPC(string("setban 127.0.0.0/24 add 1607731200 true")));
+    // Use an absolute time in the future. A past absolute timestamp would be added
+    // and then immediately swept by DumpBanlist()->SweepBanned(), so the ban would
+    // not show up in listbanned.
+    const int64_t absTime = GetTime() + 86400;
+    BOOST_CHECK_NO_THROW(r = CallRPC(strprintf("setban 127.0.0.0/24 add %d true", absTime)));
     BOOST_CHECK_NO_THROW(r = CallRPC(string("listbanned")));
     ar = r.get_array();
     o1 = ar[0].get_obj();
     adr = find_value(o1, "address");
     UniValue banned_until = find_value(o1, "banned_until");
     BOOST_CHECK_EQUAL(adr.get_str(), "127.0.0.0/24");
-    BOOST_CHECK_EQUAL(banned_until.get_int64(), 1607731200); // absolute time check
+    BOOST_CHECK_EQUAL(banned_until.get_int64(), absTime); // absolute time check
 
     BOOST_CHECK_NO_THROW(CallRPC(string("clearbanned")));
 

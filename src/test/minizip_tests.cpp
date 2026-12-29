@@ -8,6 +8,7 @@
 
 #include <string>
 #include <fstream>
+#include <unistd.h>
 #include <boost/test/unit_test.hpp>
 #include <boost/filesystem/operations.hpp>
 
@@ -34,8 +35,12 @@ BOOST_AUTO_TEST_CASE(zip_unzip_test)
 
     BOOST_REQUIRE(filesystem::exists(datadir));
 
-    // write protected path
-    BOOST_CHECK_MESSAGE(!ZipCreate("/root/data.zip", datadir, err), err);
+    // write protected path. Only meaningful when not running as root: root can
+    // write to /root, so the archive would be created and the assertion below
+    // would not hold. As root this scenario cannot be reproduced.
+    if (geteuid() != 0) {
+        BOOST_CHECK_MESSAGE(!ZipCreate("/root/data.zip", datadir, err), err);
+    }
 
     // invalid data dir
     BOOST_CHECK_MESSAGE(!ZipCreate(zipfile, "not-exist-dir", err), err);
@@ -78,8 +83,11 @@ BOOST_AUTO_TEST_CASE(zip_unzip_test)
     // invalid output dir
     BOOST_CHECK_MESSAGE(!ZipExtract(zipfile, "not-exist-dir", err), err);
 
-    // write protected output dir
-    BOOST_CHECK_MESSAGE(!ZipExtract(zipfile, "/root", err), err);
+    // write protected output dir. Only meaningful when not running as root
+    // (root can write to /root), see the note on the ZipCreate check above.
+    if (geteuid() != 0) {
+        BOOST_CHECK_MESSAGE(!ZipExtract(zipfile, "/root", err), err);
+    }
 
     filesystem::remove(zipfile);
     filesystem::remove_all(unzipdir);

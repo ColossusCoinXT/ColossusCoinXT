@@ -6,6 +6,7 @@
 
 #include <string>
 #include <fstream>
+#include <unistd.h>
 #include <boost/test/unit_test.hpp>
 #include <boost/filesystem/operations.hpp>
 
@@ -71,9 +72,13 @@ BOOST_AUTO_TEST_CASE(curl_download_test)
     BOOST_CHECK(!CURLDownloadToFile(url, "", nullptr, err));
     BOOST_CHECK(!err.empty());
 
-    // test no permissions
-    BOOST_CHECK(!CURLDownloadToFile(url, "/root/file.tmp", nullptr, err));
-    BOOST_CHECK(!err.empty());
+    // test no permissions. Only meaningful when not running as root: root can
+    // write to /root, so the download would succeed and the assertion below
+    // would not hold. As root this scenario cannot be reproduced.
+    if (geteuid() != 0) {
+        BOOST_CHECK(!CURLDownloadToFile(url, "/root/file.tmp", nullptr, err));
+        BOOST_CHECK(!err.empty());
+    }
 
     // test invalid url
     BOOST_CHECK(!CURLDownloadToMem("invalid_url", nullptr, buff, err));
