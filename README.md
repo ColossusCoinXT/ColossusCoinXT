@@ -4,7 +4,7 @@
 COLX Core integration/staging repository
 =====================================
 
-<a href="https://discordapp.com/invite/pRbDzPd">
+<a href="https://discord.com/invite/pRbDzPd">
   <img src="https://img.shields.io/discord/380069131829116928?logo=discord" alt="chat on Discord">
 </a>
 <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/releases/tag/v1.2.5">
@@ -31,16 +31,38 @@ COLX is a cutting edge cryptocurrency, with many features not available in most 
 
 ColossusXT is an open source, peer-to-peer, energy-saving, community driven, decentralized and modern PoS 3.0 Masternode-Cryptocurrency. ColossusXT has active wallet development and brings new features and active community involvement.
 
+### Building from source
+
+COLX Core builds from source on Linux, macOS and Windows. Quickstart for
+Ubuntu/Debian:
+
+```bash
+sudo apt-get install build-essential libtool autotools-dev autoconf pkg-config \
+    libssl-dev libboost-all-dev
+./autogen.sh
+./configure
+make
+```
+
+Full platform-specific instructions: [doc/build-unix.md](doc/build-unix.md),
+[doc/build-osx.md](doc/build-osx.md) and [doc/README_windows.txt](doc/README_windows.txt).
+
 ### Official ANN on Bitcointalk: 
 
 https://bitcointalk.org/index.php?topic=2141880.0
 
-A Bright Future: ColossusXT has many new & exciting projects underway to be released 
-throughout 2021+ to increase COLX utility and new user adoption across the globe.
+### Network status
+
+The COLX network is live and operational. As of December 2026 the blockchain has
+passed 4.8 million blocks and continues to be secured by Proof-of-Stake
+masternodes. For the current block height, masternode list and transaction
+activity see the [blockchain explorer](https://chainz.cryptoid.info/colx/), the
+[official ANN thread](https://bitcointalk.org/index.php?topic=2141880) and the
+[Discord community](https://discord.com/invite/pRbDzPd).
 
 ### Blockchain Explorer:
 
-https://chainz.cryptoid.info/colx/#
+https://chainz.cryptoid.info/colx/
 
 ### Social media information: 
 
@@ -50,7 +72,7 @@ Facebook: https://www.facebook.com/Colossuscoin/
 
 Reddit: https://www.reddit.com/r/ColossuscoinX/
 
-Discord Community: https://discord.colossusxt.io
+Discord Community: https://discord.com/invite/pRbDzPd
 
 Telegram Community: https://t.me/colossuscoin
 
@@ -61,6 +83,3 @@ Terms of Service:
 https://www.colossusxt.io/terms-of-service/
 ColossusXT software is an experimental software. There is no guarantee given here.
 Use it at your own risk and please do your due diligence when investing.
-
-### ColossusXT – Extremely resource friendly | Lightning fast | Stealth Anonymous 
-![ColossusXT](https://i.imgur.com/NnR0Y18.png) 
