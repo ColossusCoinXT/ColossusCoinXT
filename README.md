@@ -165,15 +165,27 @@ Run the tests as an ordinary user. Some tests need network access. For other pla
 
 ## Links and community
 
-- **Website:** https://colossusxt.io/
-- **Official announcement thread:** https://bitcointalk.org/index.php?topic=2141880.0
-- **Discord:** https://discord.com/invite/pRbDzPd
-- **Telegram:** https://t.me/colossuscoin
-- **Twitter:** https://twitter.com/ColossusCoinXT
-- **Facebook:** https://www.facebook.com/Colossuscoin/
-- **Reddit:** https://www.reddit.com/r/ColossuscoinX/
-- **Forum:** https://forum.colossusxt.io/
-- **Terms of service:** https://www.colossusxt.io/terms-of-service/
+<p align="center">
+  <a href="https://colossusxt.io/"><img src="https://img.shields.io/badge/Website-colossusxt.io-2ea6a6?logo=googlechrome&logoColor=white" alt="Website"></a>
+  <a href="https://t.me/colossuscoin"><img src="https://img.shields.io/badge/Telegram-colossuscoin-26A5E4?logo=telegram&logoColor=white" alt="Telegram"></a>
+  <a href="https://discord.com/invite/pRbDzPd"><img src="https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://twitter.com/ColossusCoinXT"><img src="https://img.shields.io/badge/X%20%2F%20Twitter-ColossusCoinXT-000000?logo=x&logoColor=white" alt="X / Twitter"></a>
+  <a href="https://www.facebook.com/Colossuscoin/"><img src="https://img.shields.io/badge/Facebook-Colossuscoin-1877F2?logo=facebook&logoColor=white" alt="Facebook"></a>
+  <a href="https://www.reddit.com/r/ColossuscoinX/"><img src="https://img.shields.io/badge/Reddit-r%2FColossuscoinX-FF4500?logo=reddit&logoColor=white" alt="Reddit"></a>
+  <a href="https://forum.colossusxt.io/"><img src="https://img.shields.io/badge/Forum-forum.colossusxt.io-555555?logo=discourse&logoColor=white" alt="Forum"></a>
+  <a href="https://bitcointalk.org/index.php?topic=2141880.0"><img src="https://img.shields.io/badge/Bitcointalk-official%20ANN-F7931A?logo=bitcoin&logoColor=white" alt="Bitcointalk ANN"></a>
+  <a href="https://www.colossusxt.io/terms-of-service/"><img src="https://img.shields.io/badge/Terms-of%20service-6c757d" alt="Terms of service"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/commits/1.2.6"><img src="https://img.shields.io/github/commit-activity/m/ColossusCoinXT/ColossusCoinXT/1.2.6?label=commits%2Fmonth&logo=github" alt="Commits per month"></a>
+  <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/commits/1.2.6"><img src="https://img.shields.io/github/last-commit/ColossusCoinXT/ColossusCoinXT/1.2.6?label=last%20commit&logo=github" alt="Last commit"></a>
+  <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/releases/tag/v1.2.6"><img src="https://img.shields.io/github/release-date/ColossusCoinXT/ColossusCoinXT?label=released" alt="Release date"></a>
+  <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/issues"><img src="https://img.shields.io/github/issues/ColossusCoinXT/ColossusCoinXT?logo=github" alt="Open issues"></a>
+  <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/pulls"><img src="https://img.shields.io/github/issues-pr/ColossusCoinXT/ColossusCoinXT?logo=github" alt="Open pull requests"></a>
+  <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/stargazers"><img src="https://img.shields.io/github/stars/ColossusCoinXT/ColossusCoinXT?logo=github" alt="Stars"></a>
+  <a href="https://github.com/ColossusCoinXT/ColossusCoinXT"><img src="https://img.shields.io/github/languages/top/ColossusCoinXT/ColossusCoinXT?logo=cplusplus&logoColor=white" alt="Top language"></a>
+</p>
 
 ## Contributing
 
