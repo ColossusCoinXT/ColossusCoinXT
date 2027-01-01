@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://colossusxt.io/"><img src="https://img.shields.io/badge/website-colossusxt.io-2ea6a6?style=for-the-badge" alt="Website"></a>
-  <a href="https://colossusxt.io/download-wallets/"><img src="https://img.shields.io/badge/download-wallet-2ea6a6?style=for-the-badge" alt="Download the wallet"></a>
+  <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/releases/tag/v1.2.6"><img src="https://img.shields.io/badge/download-wallet-2ea6a6?style=for-the-badge" alt="Download the wallet"></a>
   <a href="https://chainz.cryptoid.info/colx/"><img src="https://img.shields.io/badge/explorer-chainz-2ea6a6?style=for-the-badge" alt="Block explorer"></a>
   <a href="https://discord.com/invite/pRbDzPd"><img src="https://img.shields.io/badge/community-Discord-5865f2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
@@ -37,7 +37,7 @@ ColossusXT is a privacy coin with masternodes and Proof-of-Stake 3.0. **Colossus
 
 ## Quick start
 
-1. **Download** the wallet for your platform from the [1.2.6 release](https://github.com/ColossusCoinXT/ColossusCoinXT/releases/tag/v1.2.6) or from [colossusxt.io](https://colossusxt.io/download-wallets/).
+1. **Download** the wallet for your platform from the [official 1.2.6 release page on GitHub](https://github.com/ColossusCoinXT/ColossusCoinXT/releases/tag/v1.2.6). Only download from that page.
 2. **Verify** the file against `SHA256SUMS` from the same release.
 3. **Run** the wallet with a separate data directory first, and back up your wallet before you use real coins.
 
