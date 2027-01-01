@@ -21,6 +21,7 @@ class MasternodeList;
 
 class ClientModel;
 class WalletModel;
+class QLabel;
 
 QT_BEGIN_NAMESPACE
 class QModelIndex;
@@ -58,6 +59,10 @@ private:
     WalletModel* walletModel;
     CCriticalSection cs_mnlistupdate;
     QString strCurrentFilter;
+    QLabel* totalCountLabel;
+    QLabel* enabledCountLabel;
+    QLabel* missingCountLabel;
+    QLabel* syncStatusLabel;
 
 private Q_SLOTS:
     void showContextMenu(const QPoint&);

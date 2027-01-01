@@ -103,6 +103,14 @@ class ColxProxyStyle : public QProxyStyle
 public:
     explicit ColxProxyStyle(QStyle* base) : QProxyStyle(base) {}
 
+    int pixelMetric(PixelMetric metric, const QStyleOption* option = nullptr,
+                    const QWidget* widget = nullptr) const override
+    {
+        if (metric == PM_SmallIconSize)
+            return 18;
+        return QProxyStyle::pixelMetric(metric, option, widget);
+    }
+
     int styleHint(StyleHint hint, const QStyleOption* option = 0,
                   const QWidget* widget = 0, QStyleHintReturn* returnData = 0) const override
     {
@@ -755,6 +763,8 @@ int main(int argc, char* argv[])
 #endif
     // Load GUI settings from QSettings
     app.createOptionsModel();
+    // Include parentless menus, confirmation prompts and utility windows.
+    app.setStyleSheet(GUIUtil::loadStyleSheet());
 
     // Subscribe to global signals from core
     uiInterface.InitMessage.connect(InitMessage);

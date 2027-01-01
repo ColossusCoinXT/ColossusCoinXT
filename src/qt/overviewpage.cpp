@@ -15,10 +15,14 @@
 #include "guiconstants.h"
 #include "guiutil.h"
 #include "init.h"
+#include "main.h"
 #include "obfuscation.h"
 #include "obfuscationconfig.h"
 #include "optionsmodel.h"
 #include "transactionfilterproxy.h"
+#include "util.h"
+#include <QElapsedTimer>
+#include <algorithm>
 #include "transactionrecord.h"
 #include "transactiontablemodel.h"
 #include "walletmodel.h"
@@ -26,6 +30,7 @@
 
 #include <QAbstractItemDelegate>
 #include <QColor>
+#include <cmath>
 #include <QFont>
 #include <QPainter>
 #include <QPalette>
@@ -34,113 +39,253 @@
 #include <QMessageBox>
 #include <QPushButton>
 
-#define DECORATION_SIZE 36
-#define ICON_OFFSET 16
-#define NUM_ITEMS 9
-#define AMOUNT_RIGHT_PAD 16 // breathing room to the right of the amount (FOLLOW-UP 7 task 4)
+static const int NUM_ITEMS = 9;
 
-extern CWallet* pwalletMain;
+class RecentTransactionModel : public QAbstractTableModel
+{
+public:
+    RecentTransactionModel(TransactionTableModel* source, QObject* parent)
+        : QAbstractTableModel(parent), source(source)
+    {
+        rebuild();
+        connect(source, &QAbstractItemModel::rowsInserted, this,
+                [this](const QModelIndex&, int first, int last) { update(first, last); });
+        connect(source, &QAbstractItemModel::rowsRemoved, this,
+                [this]() { scheduleRebuild(); });
+        connect(source, &QAbstractItemModel::modelReset, this,
+                [this]() { rebuild(); });
+        connect(source, &QAbstractItemModel::dataChanged, this,
+                [this](const QModelIndex& first, const QModelIndex& last) {
+            if (first.column() <= TransactionTableModel::Date)
+                update(first.row(), last.row());
+            else if (!rows.isEmpty())
+                emit dataChanged(index(0, 0), index(rows.size() - 1, columnCount() - 1));
+        });
+        connect(source, &TransactionTableModel::confirmationsRefreshed, this, [this]() {
+            if (!rows.isEmpty())
+                emit dataChanged(index(0, 0), index(rows.size() - 1, columnCount() - 1));
+        });
+        connect(source, &QObject::destroyed, this, [this]() {
+            this->source = nullptr;
+            replace({});
+        });
+    }
+
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override
+    {
+        return parent.isValid() ? 0 : rows.size();
+    }
+
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override
+    {
+        return parent.isValid() || !source ? 0 : source->columnCount(QModelIndex());
+    }
+
+    QModelIndex mapToSource(const QModelIndex& index) const
+    {
+        if (!source || !index.isValid() || index.row() >= rows.size()) return {};
+        const auto& item = rows.at(index.row());
+        return item.index.isValid() ? source->index(item.index.row(), index.column()) : QModelIndex();
+    }
+
+    QVariant data(const QModelIndex& index, int role) const override
+    {
+        return mapToSource(index).data(role);
+    }
+
+private:
+    struct Row {
+        QPersistentModelIndex index;
+        qint64 time;
+        bool operator==(const Row& other) const { return index == other.index && time == other.time; }
+    };
+
+    static bool newer(const Row& left, const Row& right)
+    {
+        if (left.time != right.time) return left.time > right.time;
+        return left.index.row() < right.index.row();
+    }
+
+    bool eligible(const QModelIndex& index) const
+    {
+        return (TransactionFilterProxy::TYPE(index.data(TransactionTableModel::TypeRole).toInt()) &
+                TransactionFilterProxy::COMMON_TYPES) &&
+               index.data(TransactionTableModel::StatusRole).toInt() != TransactionStatus::Conflicted;
+    }
+
+    void consider(QVector<Row>& shortlist, int row)
+    {
+        const auto index = source->index(row, TransactionTableModel::Date);
+        const auto time = index.data(Qt::EditRole).toLongLong();
+        if (shortlist.size() == NUM_ITEMS && time < shortlist.last().time) return;
+        if (!eligible(index)) return;
+        Row candidate{index, time};
+        auto position = std::lower_bound(shortlist.begin(), shortlist.end(), candidate, newer);
+        shortlist.insert(position, candidate);
+        if (shortlist.size() > NUM_ITEMS) shortlist.removeLast();
+    }
+
+    void update(int first, int last)
+    {
+        if (rebuildPending) return;
+        auto shortlist = rows;
+        for (const auto& entry : rows) {
+            if (!entry.index.isValid() ||
+                (entry.index.row() >= first && entry.index.row() <= last &&
+                 (!eligible(entry.index) || entry.time != entry.index.data(Qt::EditRole).toLongLong()))) {
+                scheduleRebuild();
+                return;
+            }
+        }
+        for (int i = first; i <= last; ++i) {
+            if (std::none_of(rows.begin(), rows.end(), [i](const Row& row) { return row.index.row() == i; }))
+                consider(shortlist, i);
+        }
+        replace(shortlist);
+        if (!rows.isEmpty()) emit dataChanged(index(0, 0), index(rows.size() - 1, columnCount() - 1));
+    }
+
+    void replace(const QVector<Row>& shortlist)
+    {
+        if (rows == shortlist) return;
+        for (int row = rows.size() - 1; row >= 0; --row) {
+            if (shortlist.contains(rows.at(row))) continue;
+            beginRemoveRows(QModelIndex(), row, row);
+            rows.removeAt(row);
+            endRemoveRows();
+        }
+        for (int row = 0; row < shortlist.size(); ++row) {
+            if (rows.contains(shortlist.at(row))) continue;
+            beginInsertRows(QModelIndex(), row, row);
+            rows.insert(row, shortlist.at(row));
+            endInsertRows();
+        }
+        if (rows == shortlist) return;
+        emit layoutAboutToBeChanged();
+        const auto previous = persistentIndexList();
+        QModelIndexList mapped;
+        const auto old = rows;
+        rows = shortlist;
+        for (const auto& index : previous) {
+            auto match = std::find(rows.cbegin(), rows.cend(), old.at(index.row()));
+            mapped.append(match == rows.cend() ? QModelIndex() :
+                          this->index(match - rows.cbegin(), index.column()));
+        }
+        changePersistentIndexList(previous, mapped);
+        emit layoutChanged();
+    }
+
+    void scheduleRebuild()
+    {
+        if (rebuildPending) return;
+        rebuildPending = true;
+        QTimer::singleShot(0, this, [this]() { rebuild(); });
+    }
+
+    void rebuild()
+    {
+        rebuildPending = false;
+        if (!source) return;
+        QElapsedTimer elapsed;
+        elapsed.start();
+        QVector<Row> shortlist;
+        for (int i = 0; i < source->rowCount(QModelIndex()); ++i) consider(shortlist, i);
+        replace(shortlist);
+        LogPrint("qtperf", "Recent transactions: %d rows in %d ms\n", rows.size(), elapsed.elapsed());
+    }
+
+    TransactionTableModel* source;
+    QVector<Row> rows;
+    bool rebuildPending = false;
+};
 
 class TxViewDelegate : public QAbstractItemDelegate
 {
     Q_OBJECT
 public:
-    TxViewDelegate() : QAbstractItemDelegate(), unit(BitcoinUnits::COLX)
-    {
-    }
+    explicit TxViewDelegate(QObject* parent) : QAbstractItemDelegate(parent) {}
 
-    inline void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
+    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override
     {
+        const QModelIndex type = index.sibling(index.row(), TransactionTableModel::Type);
+        const QModelIndex value = index.sibling(index.row(), TransactionTableModel::Amount);
+        const QString amount = value.data().toString() + " " + BitcoinUnits::name(unit);
+        const bool watch = index.data(TransactionTableModel::WatchonlyRole).toBool();
+        const int status = index.data(TransactionTableModel::StatusRole).toInt();
+        const bool light = option.palette.base().color().lightness() > 150;
+        const QColor muted(light ? "#526377" : "#a7b2bd");
+        const QRect row = option.rect.adjusted(0, 0, -6, 0);
+        const QFont amountFont = qvariant_cast<QFont>(value.data(Qt::FontRole));
+        const int amountWidth = QFontMetrics(amountFont).width(amount) + 4;
+        const int left = row.left() + (watch ? 53 : 32);
+        const int available = row.right() - left - amountWidth - 10;
+        // A long amount may take up most of a narrow card. Give it its own
+        // line in that case, keeping the type above and all details on hover.
+        const bool stacked = available < 115;
+        const int textWidth = stacked ? row.right() - left : available;
+        const int middle = row.top() + row.height() / 2;
+
         painter->save();
-
-        QIcon icon = qvariant_cast<QIcon>(index.data(Qt::DecorationRole));
-        QRect mainRect = option.rect;
-        mainRect.moveLeft(ICON_OFFSET);
-        QRect decorationRect(mainRect.topLeft(), QSize(DECORATION_SIZE, DECORATION_SIZE));
-        int xspace = DECORATION_SIZE + 8;
-        int ypad = 6;
-        int halfheight = (mainRect.height() - 2 * ypad) / 2;
-        // Line 1: address/label (left) + amount (right). Line 2: date (left, muted).
-        QRect line1Rect(mainRect.left() + xspace, mainRect.top() + ypad, mainRect.width() - xspace - ICON_OFFSET - AMOUNT_RIGHT_PAD, halfheight);
-        QRect line2Rect(mainRect.left() + xspace, mainRect.top() + ypad + halfheight, mainRect.width() - xspace, halfheight);
-        icon.paint(painter, decorationRect);
-
-        QDateTime date = index.data(TransactionTableModel::DateRole).toDateTime();
-        QString address = index.data(Qt::DisplayRole).toString();
-        qint64 amount = index.data(TransactionTableModel::AmountRole).toLongLong();
-        bool confirmed = index.data(TransactionTableModel::ConfirmedRole).toBool();
-
-        // Check transaction status
-        int nStatus = index.data(TransactionTableModel::StatusRole).toInt();
-        bool fConflicted = false;
-        if (nStatus == TransactionStatus::Conflicted || nStatus == TransactionStatus::NotAccepted) {
-            fConflicted = true; // Most probably orphaned, but could have other reasons as well
-        }
-        bool fImmature = false;
-        if (nStatus == TransactionStatus::Immature) {
-            fImmature = true;
+        painter->setClipRect(option.rect, Qt::IntersectClip);
+        if (option.state & (QStyle::State_MouseOver | QStyle::State_Selected | QStyle::State_HasFocus))
+            painter->fillRect(row, QColor(111, 211, 183, 20));
+        painter->setPen(light ? QColor("#dce3e7") : QColor("#293847"));
+        if (index.row() > 0)
+            painter->drawLine(row.topLeft(), row.topRight());
+        const QIcon direction = qvariant_cast<QIcon>(type.data(Qt::DecorationRole));
+        direction.paint(painter, QRect(row.left(), middle - 10, 20, 20));
+        if (watch) {
+            const QIcon eye = qvariant_cast<QIcon>(index.data(TransactionTableModel::WatchonlyDecorationRole));
+            eye.paint(painter, QRect(row.left() + 25, middle - 8, 16, 16));
         }
 
-        QVariant value = index.data(Qt::ForegroundRole);
-        QColor foreground = GUIUtil::getForegroundColor();
-        if (value.canConvert<QBrush>()) {
-            QBrush brush = qvariant_cast<QBrush>(value);
-            foreground = brush.color();
-        }
+        QFont label("Inter");
+        label.setPixelSize(13);
+        label.setWeight(QFont::Medium);
+        painter->setFont(label);
+        painter->setPen(GUIUtil::getForegroundColor());
+        QString title = type.data().toString();
+        if (title.isEmpty())
+            title = tr("Transaction");
+        painter->drawText(QRect(left, middle - 19, textWidth, 19), Qt::AlignVCenter | Qt::AlignLeft,
+                          painter->fontMetrics().elidedText(title, Qt::ElideRight, textWidth));
 
-        // Line 1 left: address / label, bold. Mono family to match the balance figures.
-        painter->setPen(foreground);
-        QFont addrFont = painter->font();
-        addrFont.setFamily("JetBrains Mono");
-        addrFont.setBold(true);
-        painter->setFont(addrFont);
-        QRect boundingRect;
-        painter->drawText(line1Rect, Qt::AlignLeft | Qt::AlignVCenter, address, &boundingRect);
-        addrFont.setBold(false);
-        painter->setFont(addrFont);
-
-        if (index.data(TransactionTableModel::WatchonlyRole).toBool()) {
-            QIcon iconWatchonly = qvariant_cast<QIcon>(index.data(TransactionTableModel::WatchonlyDecorationRole));
-            QRect watchonlyRect(boundingRect.right() + 5, mainRect.top() + ypad, 16, halfheight);
-            iconWatchonly.paint(painter, watchonlyRect);
-        }
-
-        // Line 1 right: amount — teal for received, red for sent, muted for unconfirmed/conflicted.
-        QColor amountColor;
-        if (fConflicted) {
-            amountColor = COLOR_CONFLICTED;
-        } else if (!confirmed || fImmature) {
-            amountColor = COLOR_UNCONFIRMED;
-        } else if (amount < 0) {
-            amountColor = QColor(0xe0, 0x5c, 0x5c); // red — sent
-        } else {
-            amountColor = QColor(0x6f, 0xd3, 0xb7); // teal — received
-        }
+        const QColor amountColor = value.data(Qt::ForegroundRole).value<QColor>();
         painter->setPen(amountColor);
-        // Display-only: 2 decimals, comma thousands, sign prefix, no brackets.
-        {
-            QString amountText = formatColxAmount(amount) + " COLX";
-            painter->drawText(line1Rect, Qt::AlignRight | Qt::AlignVCenter, amountText);
+        painter->setFont(amountFont);
+        const QRect amountRect(row.right() - amountWidth + 1, stacked ? middle : row.top(),
+                               amountWidth, stacked ? 19 : row.height());
+        painter->drawText(amountRect, Qt::AlignRight | Qt::AlignVCenter, amount);
+        if (stacked) {
+            painter->restore();
+            return;
         }
 
-        // Line 2 left: date, muted, mono to match.
-        painter->setPen(QColor(0xa7, 0xb2, 0xbd));
-        QFont dateFont = painter->font();
-        dateFont.setFamily("JetBrains Mono");
-        dateFont.setBold(false);
-        painter->setFont(dateFont);
-        painter->drawText(line2Rect, Qt::AlignLeft | Qt::AlignVCenter, GUIUtil::dateTimeStr(date));
+        QString detail = GUIUtil::dateTimeStr(index.data(TransactionTableModel::DateRole).toDateTime());
+        QString description = index.data(TransactionTableModel::LabelRole).toString();
+        if (description.isEmpty())
+            description = index.data().toString().trimmed();
+        if (status != TransactionStatus::Confirmed)
+            detail += QStringLiteral("  ·  ") + index.data(TransactionTableModel::StatusTextRole).toString();
 
+        label.setPixelSize(12);
+        label.setWeight(QFont::Normal);
+        painter->setFont(label);
+        const QString separator = QStringLiteral("  ·  ");
+        if (!description.isEmpty() && painter->fontMetrics().width(detail + separator) + 32 <= textWidth)
+            detail += separator + description;
+        painter->setPen(status == TransactionStatus::Confirmed ? muted : amountColor);
+        painter->drawText(QRect(left, middle, textWidth, 19), Qt::AlignVCenter | Qt::AlignLeft,
+                          painter->fontMetrics().elidedText(detail, Qt::ElideRight, textWidth));
         painter->restore();
     }
 
-    inline QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
+    QSize sizeHint(const QStyleOptionViewItem&, const QModelIndex&) const override
     {
-        // Taller rows so the two text lines (label + date) get breathing room (website .tx li padding).
-        return QSize(DECORATION_SIZE, 52);
+        return QSize(0, 54);
     }
 
-    int unit;
+    int unit = BitcoinUnits::COLX;
 };
 #include "overviewpage.moc"
 
@@ -157,11 +302,26 @@ OverviewPage::OverviewPage(QWidget* parent) : QWidget(parent),
                                               currentWatchOnlyBalance(-1),
                                               currentWatchUnconfBalance(-1),
                                               currentWatchImmatureBalance(-1),
-                                              txdelegate(new TxViewDelegate()),
+                                              txdelegate(new TxViewDelegate(this)),
                                               filter(0)
 {
     nDisplayUnit = 0; // just make sure it's not unitialized
     ui->setupUi(this);
+
+    const auto refreshStaking = [this]() {
+        auto* badge = ui->stakingBadge;
+        const bool active = nLastCoinStakeSearchInterval != 0;
+        if (badge->property("active").isValid() && badge->property("active").toBool() == active)
+            return;
+        badge->setText(active ? tr("Staking active") : tr("Staking inactive"));
+        badge->setProperty("active", active);
+        badge->style()->unpolish(badge);
+        badge->style()->polish(badge);
+    };
+    QTimer* stakingTimer = new QTimer(this);
+    connect(stakingTimer, &QTimer::timeout, this, refreshStaking);
+    stakingTimer->start(10000);
+    refreshStaking();
 
     // FOLLOW-UP 9 task 1: clean, stable startup layout. Push the zero-balance
     // state through the same setBalance() code path used once the wallet loads,
@@ -185,16 +345,19 @@ OverviewPage::OverviewPage(QWidget* parent) : QWidget(parent),
     ui->labelImmature->setVisible(startupRows.immature);
     ui->labelImmatureText->setVisible(startupRows.immature);
 
-    // Website-style grid background painted behind the page content (navy, teal glows, grid, scanlines).
-    gridBackground = new GridBackground(this);
-    gridBackground->setGeometry(rect());
-    gridBackground->lower();
-
-    // Recent transactions
     ui->listTransactions->setItemDelegate(txdelegate);
-    ui->listTransactions->setIconSize(QSize(DECORATION_SIZE, DECORATION_SIZE));
-    // Responsive: let the list fill the card height and scroll when needed.
-    ui->listTransactions->setMinimumHeight(100);
+    ui->listTransactions->setMouseTracking(true);
+    ui->listTransactions->setUniformItemSizes(true);
+    ui->listTransactions->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    ui->listTransactions->setMinimumSize(340, 108);
+    auto* emptyLayout = new QVBoxLayout(ui->listTransactions->viewport());
+    auto* empty = new QLabel(tr("No recent transactions"), ui->listTransactions->viewport());
+    empty->setProperty("role", "emptyState");
+    empty->setAlignment(Qt::AlignCenter);
+    empty->setWordWrap(true);
+    empty->setAttribute(Qt::WA_TransparentForMouseEvents);
+    emptyLayout->addWidget(empty);
+    emptyTransactions = empty;
     ui->listTransactions->setAttribute(Qt::WA_MacShowFocusRect, false);
 
     connect(ui->listTransactions, SIGNAL(clicked(QModelIndex)), this, SLOT(handleTransactionClicked(QModelIndex)));
@@ -235,14 +398,6 @@ OverviewPage::~OverviewPage()
     delete ui;
 }
 
-void OverviewPage::resizeEvent(QResizeEvent* event)
-{
-    QWidget::resizeEvent(event);
-    if (gridBackground) {
-        gridBackground->setGeometry(rect());
-    }
-}
-
 void OverviewPage::getPercentage(CAmount nUnlockedBalance, CAmount nZerocoinBalance, QString& sPIVPercentage, QString& szPIVPercentage)
 {
     int nPrecision = 2;
@@ -262,8 +417,8 @@ void OverviewPage::getPercentage(CAmount nUnlockedBalance, CAmount nZerocoinBala
 
     double dPercentage = 100.0 - dzPercentage;
     
-    szPIVPercentage = "(" + QLocale(QLocale::system()).toString(dzPercentage, 'f', nPrecision) + " %)";
-    sPIVPercentage = "(" + QLocale(QLocale::system()).toString(dPercentage, 'f', nPrecision) + " %)";
+    szPIVPercentage = QLocale::system().toString(dzPercentage, 'f', std::floor(dzPercentage) == dzPercentage ? 0 : nPrecision) + "%";
+    sPIVPercentage = QLocale::system().toString(dPercentage, 'f', std::floor(dPercentage) == dPercentage ? 0 : nPrecision) + "%";
     
 }
 
@@ -283,9 +438,9 @@ void OverviewPage::setBalance(const CAmount& balance, const CAmount& unconfirmed
 
     CAmount nLockedBalance = 0;
     CAmount nWatchOnlyLockedBalance = 0;
-    if (pwalletMain) {
-        nLockedBalance = pwalletMain->GetLockedCoins();
-        nWatchOnlyLockedBalance = pwalletMain->GetLockedWatchOnlyBalance();
+    if (walletModel) {
+        nLockedBalance = walletModel->getLockedBalance();
+        nWatchOnlyLockedBalance = walletModel->getLockedWatchOnlyBalance();
     }
     // COLX Balance
     CAmount nTotalBalance = balance + unconfirmedBalance;
@@ -306,28 +461,35 @@ void OverviewPage::setBalance(const CAmount& balance, const CAmount& unconfirmed
     CAmount sumTotalBalance = nTotalBalance + zerocoinBalance;
 
     // COLX labels
-    ui->labelBalance->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, pivAvailableBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelUnconfirmed->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, unconfirmedBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelImmature->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, immatureBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelLockedBalance->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, nLockedBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelTotal->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, nTotalBalance, false, BitcoinUnits::separatorAlways));
+    // Use the selected unit and precision throughout, with the unit in the hero.
+    const QString unit = BitcoinUnits::name(nDisplayUnit);
+    const auto amountText = [&](CAmount value) {
+        QString text = BitcoinUnits::floorWithUnit(nDisplayUnit, value, false, BitcoinUnits::separatorAlways);
+        text.chop(unit.size() + 1);
+        return text;
+    };
+    ui->labelBalance->setText(amountText(pivAvailableBalance));
+    ui->labelUnconfirmed->setText(amountText(unconfirmedBalance));
+    ui->labelImmature->setText(amountText(immatureBalance));
+    ui->labelLockedBalance->setText(amountText(nLockedBalance));
+    ui->labelTotal->setText(amountText(nTotalBalance));
 
     // Watchonly labels
-    ui->labelWatchAvailable->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, watchOnlyBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelWatchPending->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, watchUnconfBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelWatchImmature->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, watchImmatureBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelWatchLocked->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, nWatchOnlyLockedBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelWatchTotal->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, nTotalWatchBalance, false, BitcoinUnits::separatorAlways));
+    ui->labelWatchAvailable->setText(amountText(watchOnlyBalance));
+    ui->labelWatchPending->setText(amountText(watchUnconfBalance));
+    ui->labelWatchImmature->setText(amountText(watchImmatureBalance));
+    ui->labelWatchLocked->setText(amountText(nWatchOnlyLockedBalance));
+    ui->labelWatchTotal->setText(amountText(nTotalWatchBalance));
 
     // zCOLX labels
-    ui->labelzBalance->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, zerocoinBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelzBalanceUnconfirmed->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, unconfirmedZerocoinBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelzBalanceMature->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, matureZerocoinBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelzBalanceImmature->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, immatureZerocoinBalance, false, BitcoinUnits::separatorAlways));
+    ui->labelzBalance->setText(amountText(zerocoinBalance));
+    ui->labelzBalanceUnconfirmed->setText(amountText(unconfirmedZerocoinBalance));
+    ui->labelzBalanceMature->setText(amountText(matureZerocoinBalance));
+    ui->labelzBalanceImmature->setText(amountText(immatureZerocoinBalance));
 
     // Combined labels
-    ui->labelBalancez->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, availableTotalBalance, false, BitcoinUnits::separatorAlways));
-    ui->labelTotalz->setText(BitcoinUnits::floorHtmlWithUnit(nDisplayUnit, sumTotalBalance, false, BitcoinUnits::separatorAlways));
+    ui->labelBalancez->setText(amountText(availableTotalBalance) + " " + unit);
+    ui->labelTotalz->setAmount(amountText(sumTotalBalance), unit);
 
     // Percentage labels
     ui->labelPIVPercent->setText(sPercentage);
@@ -389,7 +551,7 @@ void OverviewPage::setBalance(const CAmount& balance, const CAmount& unconfirmed
 
     if (cachedTxLocks != nCompleteTXLocks) {
         cachedTxLocks = nCompleteTXLocks;
-        ui->listTransactions->update();
+        ui->listTransactions->viewport()->update();
     }
 }
 
@@ -433,21 +595,19 @@ void OverviewPage::setWalletModel(WalletModel* model)
     this->walletModel = model;
     if (model && model->getOptionsModel()) {
         // Set up transaction list
-        filter = new TransactionFilterProxy();
-        filter->setSourceModel(model->getTransactionTableModel());
-        filter->setLimit(NUM_ITEMS);
-        filter->setDynamicSortFilter(true);
-        filter->setSortRole(Qt::EditRole);
-        filter->setShowInactive(false);
-        filter->sort(TransactionTableModel::Date, Qt::DescendingOrder);
+        filter = new RecentTransactionModel(model->getTransactionTableModel(), this);
 
         ui->listTransactions->setModel(filter);
         ui->listTransactions->setModelColumn(TransactionTableModel::ToAddress);
+        const auto updateEmptyState = [this]() { emptyTransactions->setVisible(filter->rowCount() == 0); };
+        connect(filter, &QAbstractItemModel::rowsInserted, this, updateEmptyState);
+        connect(filter, &QAbstractItemModel::rowsRemoved, this, updateEmptyState);
+        connect(filter, &QAbstractItemModel::modelReset, this, updateEmptyState);
+        connect(filter, &QAbstractItemModel::layoutChanged, this, updateEmptyState);
+        updateEmptyState();
 
         // Keep up to date with wallet
-        setBalance(model->getBalance(), model->getUnconfirmedBalance(), model->getImmatureBalance(),
-                   model->getZerocoinBalance(), model->getUnconfirmedZerocoinBalance(), model->getImmatureZerocoinBalance(), 
-                   model->getWatchBalance(), model->getWatchUnconfirmedBalance(), model->getWatchImmatureBalance());
+
         connect(model, SIGNAL(balanceChanged(CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount)), this, 
                          SLOT(setBalance(CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount)));
 
@@ -473,7 +633,7 @@ void OverviewPage::updateDisplayUnit()
         // Update txdelegate->unit with the current unit
         txdelegate->unit = nDisplayUnit;
 
-        ui->listTransactions->update();
+        ui->listTransactions->viewport()->update();
     }
 }
 
@@ -509,19 +669,23 @@ void OverviewPage::updateNewVersionAvailability()
 
     if (msg1 == this->newVersionNotification) {
         QMessageBox mbox(this);
+        mbox.setObjectName("walletUpdate");
         mbox.setWindowTitle(QString::fromStdString(CLIENT_NAME));
         mbox.setText(tr("New version is available, please update your wallet!"));
         mbox.addButton(tr("Later"), QMessageBox::NoRole);
         QAbstractButton* pButtonDownload = mbox.addButton(tr("Download now!"), QMessageBox::YesRole);
+        styleDialogButton(pButtonDownload, QStringLiteral("updateAction"));
         mbox.exec();
         if (mbox.clickedButton() == pButtonDownload)
             alertLinkActivated("Download");
     } else if (msg2 == this->newVersionNotification) {
         QMessageBox mbox(this);
+        mbox.setObjectName("walletUpdate");
         mbox.setWindowTitle(QString::fromStdString(CLIENT_NAME));
         mbox.setText(tr("New version is ready for installation!"));
         mbox.addButton(tr("Later"), QMessageBox::NoRole);
         QAbstractButton* pButtonStart = mbox.addButton(tr("Close wallet and start update!"), QMessageBox::YesRole);
+        styleDialogButton(pButtonStart, QStringLiteral("updateAction"));
         mbox.exec();
         if (mbox.clickedButton() == pButtonStart)
             alertLinkActivated("Open");

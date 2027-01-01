@@ -46,7 +46,13 @@ HelpMessageDialog::HelpMessageDialog(QWidget* parent, bool about) : QDialog(pare
     version += " " + tr("(%1-bit)").arg(32);
 #endif
 
-    ui->graphic->setPixmap(QPixmap(QString(":/images/" + GUIUtil::getThemeName() + "/about")));
+    if (GUIUtil::getThemeName() == "light") {
+        ui->graphic->setPixmap(QPixmap(":/images/light/about").scaledToHeight(48, Qt::SmoothTransformation));
+    } else {
+        QPixmap logo = QPixmap(":/images/default/overview-logo").scaledToWidth(480, Qt::SmoothTransformation);
+        logo.setDevicePixelRatio(2);
+        ui->graphic->setPixmap(logo);
+    }
 
     if (about) {
         setWindowTitle(tr("About ColossusXT Core"));
@@ -58,7 +64,7 @@ HelpMessageDialog::HelpMessageDialog(QWidget* parent, bool about) : QDialog(pare
         // Make URLs clickable
         QRegExp uri("<(.*)>", Qt::CaseSensitive, QRegExp::RegExp2);
         uri.setMinimal(true); // use non-greedy matching
-        licenseInfoHTML.replace(uri, "<a href=\"\\1\">\\1</a>");
+        licenseInfoHTML.replace(uri, "<a style=\"color:#6fd3b7\" href=\"\\1\">\\1</a>");
         // Replace newlines with HTML breaks
         licenseInfoHTML.replace("\n\n", "<br><br>");
 

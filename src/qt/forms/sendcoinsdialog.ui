@@ -17,14 +17,14 @@
    <string>Send Coins</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout" stretch="0">
-   <property name="bottomMargin">
-    <number>9</number>
-   </property>
+   <property name="spacing"><number>0</number></property>
+   <property name="bottomMargin"><number>16</number></property>
+   <property name="rightMargin"><number>24</number></property>
+   <property name="topMargin"><number>18</number></property>
+   <property name="leftMargin"><number>24</number></property>
    <item>
     <layout class="QVBoxLayout" name="verticalLayout_Master" stretch="0,1">
-     <property name="spacing">
-      <number>0</number>
-     </property>
+     <property name="spacing"><number>12</number></property>
      <property name="leftMargin">
       <number>0</number>
      </property>
@@ -61,14 +61,14 @@
            <widget class="QLabel" name="labelOverviewHeaderLeft">
             <property name="minimumSize">
              <size>
-              <width>464</width>
-              <height>60</height>
+              <width>0</width>
+              <height>36</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
               <width>16777215</width>
-              <height>60</height>
+              <height>36</height>
              </size>
             </property>
             <property name="font">
@@ -79,7 +79,7 @@
              </font>
             </property>
             <property name="text">
-             <string>SEND</string>
+             <string>Send</string>
             </property>
             <property name="alignment">
              <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
@@ -103,14 +103,14 @@
            <widget class="QLabel" name="labelOverviewHeaderRight">
             <property name="minimumSize">
              <size>
-              <width>464</width>
-              <height>60</height>
+              <width>0</width>
+              <height>36</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
               <width>16777215</width>
-              <height>60</height>
+              <height>36</height>
              </size>
             </property>
             <property name="font">
@@ -139,23 +139,16 @@
          <height>0</height>
         </size>
        </property>
-       <layout class="QVBoxLayout" name="layout_BG" stretch="0,0,0,0">
-        <property name="leftMargin">
-         <number>6</number>
-        </property>
-        <property name="topMargin">
-         <number>6</number>
-        </property>
-        <property name="rightMargin">
-         <number>6</number>
-        </property>
-        <property name="bottomMargin">
-         <number>0</number>
-        </property>
+       <layout class="QVBoxLayout" name="layout_BG" stretch="0,1,0,0">
+        <property name="spacing"><number>12</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="leftMargin"><number>0</number></property>
         <item>
          <widget class="HudCard" name="frameCoinControl">
           <property name="sizePolicy">
-           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+           <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
             <horstretch>0</horstretch>
             <verstretch>0</verstretch>
            </sizepolicy>
@@ -190,23 +183,17 @@
            </property>
            <item>
             <widget class="QFrame" name="frameCoinControl_BG">
-             <layout class="QVBoxLayout" name="verticalLayoutCoinControl" stretch="0,0,0,0,0">
-              <property name="spacing">
-               <number>1</number>
-              </property>
-              <property name="leftMargin">
-               <number>10</number>
-              </property>
-              <property name="topMargin">
-               <number>10</number>
-              </property>
+             <layout class="QVBoxLayout" name="verticalLayoutCoinControl" stretch="0,0,0">
+              <property name="spacing"><number>9</number></property>
+              <property name="bottomMargin"><number>12</number></property>
+              <property name="rightMargin"><number>16</number></property>
+              <property name="topMargin"><number>12</number></property>
+              <property name="leftMargin"><number>16</number></property>
               <item>
-               <layout class="QHBoxLayout" name="horizontalLayoutCoinControl2" stretch="0,0,0,0">
+               <layout class="QHBoxLayout" name="horizontalLayoutCoinControl2" stretch="0,0,0,1,0">
+                <property name="bottomMargin"><number>0</number></property>
                 <property name="spacing">
                  <number>8</number>
-                </property>
-                <property name="bottomMargin">
-                 <number>10</number>
                 </property>
                 <item>
                  <widget class="QPushButton" name="pushButtonCoinControl">
@@ -240,7 +227,7 @@
                    </font>
                   </property>
                   <property name="styleSheet">
-                   <string notr="true">color:red;font-weight:bold;</string>
+                   <string notr="true"></string>
                   </property>
                   <property name="text">
                    <string>Insufficient funds!</string>
@@ -262,6 +249,15 @@
                    </size>
                   </property>
                  </spacer>
+                </item>
+                <item>
+                 <widget class="QToolButton" name="buttonCoinControlOptions">
+                  <property name="text"><string>Change address / split UTXO</string></property>
+                  <property name="toolTip"><string>Show custom change address and split UTXO settings</string></property>
+                  <property name="checkable"><bool>true</bool></property>
+                  <property name="toolButtonStyle"><enum>Qt::ToolButtonTextBesideIcon</enum></property>
+                  <property name="arrowType"><enum>Qt::RightArrow</enum></property>
+                 </widget>
                 </item>
                </layout>
               </item>
@@ -297,14 +293,10 @@
                  </property>
                  <item>
                   <layout class="QHBoxLayout" name="horizontalLayoutCoinControl3" stretch="0,0,0,1">
-                   <property name="spacing">
-                    <number>20</number>
-                   </property>
+                   <property name="bottomMargin"><number>2</number></property>
+                   <property name="spacing"><number>12</number></property>
                    <property name="topMargin">
                     <number>0</number>
-                   </property>
-                   <property name="bottomMargin">
-                    <number>10</number>
                    </property>
                    <item>
                     <layout class="QFormLayout" name="formLayoutCoinControl1">
@@ -312,7 +304,7 @@
                       <number>10</number>
                      </property>
                      <property name="verticalSpacing">
-                      <number>14</number>
+                      <number>7</number>
                      </property>
                      <property name="leftMargin">
                       <number>10</number>
@@ -395,7 +387,7 @@
                       <number>10</number>
                      </property>
                      <property name="verticalSpacing">
-                      <number>14</number>
+                      <number>7</number>
                      </property>
                      <property name="leftMargin">
                       <number>6</number>
@@ -475,7 +467,7 @@
                       <number>10</number>
                      </property>
                      <property name="verticalSpacing">
-                      <number>14</number>
+                      <number>7</number>
                      </property>
                      <property name="leftMargin">
                       <number>6</number>
@@ -555,7 +547,7 @@
                       <number>10</number>
                      </property>
                      <property name="verticalSpacing">
-                      <number>14</number>
+                      <number>7</number>
                      </property>
                      <property name="leftMargin">
                       <number>6</number>
@@ -635,189 +627,187 @@
                </widget>
               </item>
               <item>
-               <layout class="QHBoxLayout" name="horizontalLayoutCoinControl4">
-                <property name="spacing">
-                 <number>12</number>
-                </property>
-                <property name="sizeConstraint">
-                 <enum>QLayout::SetDefaultConstraint</enum>
-                </property>
-                <property name="topMargin">
-                 <number>0</number>
-                </property>
-                <property name="rightMargin">
-                 <number>0</number>
-                </property>
-                <item>
-                 <widget class="QCheckBox" name="checkBoxCoinControlChange">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>200</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>200</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
-                  <property name="toolTip">
-                   <string>If this is activated, but the change address is empty or invalid, change will be sent to a newly generated address.</string>
-                  </property>
-                  <property name="text">
-                   <string>Custom change address</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QValidatedLineEdit" name="lineEditCoinControlChange">
-                  <property name="enabled">
-                   <bool>false</bool>
-                  </property>
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>300</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLabel" name="labelCoinControlChangeLabel">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>100</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string/>
-                  </property>
-                  <property name="margin">
-                   <number>3</number>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </item>
-              <item>
-               <layout class="QHBoxLayout" name="horizontalLayoutCoinControl6">
-                <property name="spacing">
-                 <number>12</number>
-                </property>
-                <property name="rightMargin">
-                 <number>0</number>
-                </property>
-                <item>
-                 <widget class="QCheckBox" name="splitBlockCheckBox">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>200</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>200</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>Split UTXO</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLineEdit" name="splitBlockLineEdit">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>50</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>100</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>100</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
-                  <property name="placeholderText">
-                   <string># of outputs</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLabel" name="labelBlockSizeText">
-                  <property name="text">
-                   <string>UTXO Size:</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLabel" name="labelBlockSize">
-                  <property name="text">
-                   <string>0 COLX</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <spacer name="horizontalSpacer_7">
-                  <property name="orientation">
-                   <enum>Qt::Horizontal</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>40</width>
-                    <height>20</height>
-                   </size>
-                  </property>
-                 </spacer>
-                </item>
-               </layout>
-              </item>
-              <item>
-               <spacer name="verticalSpacerCoinControl">
-                <property name="orientation">
-                 <enum>Qt::Vertical</enum>
-                </property>
-                <property name="sizeHint" stdset="0">
-                 <size>
-                  <width>800</width>
-                  <height>1</height>
-                 </size>
-                </property>
-               </spacer>
+               <widget class="QWidget" name="coinControlOptions" native="true">
+                <layout class="QVBoxLayout" name="coinControlOptionsLayout">
+                 <property name="leftMargin"><number>0</number></property>
+                 <property name="topMargin"><number>0</number></property>
+                 <property name="rightMargin"><number>0</number></property>
+                 <property name="bottomMargin"><number>0</number></property>
+                 <property name="spacing"><number>8</number></property>
+                 <item>
+                  <layout class="QHBoxLayout" name="horizontalLayoutCoinControl4">
+                   <property name="spacing">
+                    <number>12</number>
+                   </property>
+                   <property name="sizeConstraint">
+                    <enum>QLayout::SetDefaultConstraint</enum>
+                   </property>
+                   <property name="topMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>0</number>
+                   </property>
+                   <item>
+                    <widget class="QCheckBox" name="checkBoxCoinControlChange">
+                     <property name="sizePolicy">
+                      <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                       <horstretch>0</horstretch>
+                       <verstretch>0</verstretch>
+                      </sizepolicy>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>200</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>200</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="toolTip">
+                      <string>If this is activated, but the change address is empty or invalid, change will be sent to a newly generated address.</string>
+                     </property>
+                     <property name="text">
+                      <string>Custom change address</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QValidatedLineEdit" name="lineEditCoinControlChange">
+                     <property name="enabled">
+                      <bool>false</bool>
+                     </property>
+                     <property name="sizePolicy">
+                      <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                       <horstretch>0</horstretch>
+                       <verstretch>0</verstretch>
+                      </sizepolicy>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>300</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="labelCoinControlChangeLabel">
+                     <property name="sizePolicy">
+                      <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                       <horstretch>0</horstretch>
+                       <verstretch>0</verstretch>
+                      </sizepolicy>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>100</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                     <property name="margin">
+                      <number>3</number>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QHBoxLayout" name="horizontalLayoutCoinControl6">
+                   <property name="spacing">
+                    <number>12</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>0</number>
+                   </property>
+                   <item>
+                    <widget class="QCheckBox" name="splitBlockCheckBox">
+                     <property name="sizePolicy">
+                      <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                       <horstretch>0</horstretch>
+                       <verstretch>0</verstretch>
+                      </sizepolicy>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>200</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>200</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>Split UTXO</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="splitBlockLineEdit">
+                     <property name="sizePolicy">
+                      <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                       <horstretch>50</horstretch>
+                       <verstretch>0</verstretch>
+                      </sizepolicy>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>144</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>144</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="placeholderText">
+                      <string># of outputs</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="labelBlockSizeText">
+                     <property name="text">
+                      <string>UTXO Size:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="labelBlockSize">
+                     <property name="text">
+                      <string>0 COLX</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <spacer name="horizontalSpacer_7">
+                     <property name="orientation">
+                      <enum>Qt::Horizontal</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>40</width>
+                       <height>20</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                  </layout>
+                 </item>
+                </layout>
+               </widget>
               </item>
              </layout>
             </widget>
@@ -828,23 +818,15 @@
         <item>
          <widget class="HudCard" name="framePayTo">
           <layout class="QVBoxLayout" name="verticalLayoutPayTo">
-           <property name="spacing">
-            <number>0</number>
-           </property>
-           <property name="leftMargin">
-            <number>0</number>
-           </property>
-           <property name="topMargin">
-            <number>0</number>
-           </property>
-           <property name="rightMargin">
-            <number>0</number>
-           </property>
-           <property name="bottomMargin">
-            <number>0</number>
-           </property>
+           <property name="spacing"><number>8</number></property>
+           <property name="bottomMargin"><number>12</number></property>
+           <property name="rightMargin"><number>12</number></property>
+           <property name="topMargin"><number>12</number></property>
+           <property name="leftMargin"><number>12</number></property>
            <item>
             <widget class="QScrollArea" name="scrollArea">
+             <property name="minimumSize"><size><width>0</width><height>168</height></size></property>
+             <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
              <property name="widgetResizable">
               <bool>true</bool>
              </property>
@@ -900,7 +882,7 @@
         <item>
          <widget class="HudCard" name="frameFee">
           <property name="sizePolicy">
-           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+           <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
             <horstretch>0</horstretch>
             <verstretch>0</verstretch>
            </sizepolicy>
@@ -935,18 +917,11 @@
            </property>
            <item>
             <layout class="QVBoxLayout" name="verticalLayoutFee2" stretch="0,0,0">
-             <property name="spacing">
-              <number>0</number>
-             </property>
-             <property name="leftMargin">
-              <number>6</number>
-             </property>
-             <property name="topMargin">
-              <number>0</number>
-             </property>
-             <property name="rightMargin">
-              <number>6</number>
-             </property>
+             <property name="spacing"><number>4</number></property>
+             <property name="bottomMargin"><number>8</number></property>
+             <property name="rightMargin"><number>16</number></property>
+             <property name="topMargin"><number>8</number></property>
+             <property name="leftMargin"><number>16</number></property>
              <item>
               <layout class="QHBoxLayout" name="horizontalLayoutFee1">
                <property name="bottomMargin">
@@ -1241,14 +1216,10 @@
                   </item>
                   <item row="0" column="4" rowspan="3">
                    <layout class="QVBoxLayout" name="verticalLayoutFee3" stretch="0,0,0,0,1,0">
-                    <property name="spacing">
-                     <number>6</number>
-                    </property>
+                    <property name="spacing"><number>6</number></property>
+                    <property name="bottomMargin"><number>4</number></property>
                     <property name="topMargin">
                      <number>2</number>
-                    </property>
-                    <property name="bottomMargin">
-                     <number>20</number>
                     </property>
                     <item>
                      <layout class="QHBoxLayout" name="horizontalLayoutFee9">
@@ -1543,9 +1514,11 @@
         <item>
          <widget class="QFrame" name="frame_Send">
           <layout class="QHBoxLayout" name="horizontalLayout">
-           <property name="bottomMargin">
-            <number>0</number>
-           </property>
+           <property name="spacing"><number>10</number></property>
+           <property name="bottomMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <property name="topMargin"><number>2</number></property>
+           <property name="leftMargin"><number>0</number></property>
            <item>
             <widget class="QPushButton" name="sendButton">
              <property name="minimumSize">
@@ -1627,9 +1600,7 @@
            </item>
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_2">
-             <property name="spacing">
-              <number>3</number>
-             </property>
+             <property name="spacing"><number>10</number></property>
              <item>
               <widget class="QCheckBox" name="checkzPIV">
                <property name="enabled">
@@ -1659,12 +1630,15 @@
              <item>
               <widget class="QLabel" name="label">
                <property name="text">
-                <string>Balance:</string>
+                <string>Balance (incl. locked):</string>
                </property>
               </widget>
              </item>
              <item>
               <widget class="QLabel" name="labelBalance">
+               <property name="toolTip">
+                <string>This total includes locked coins. Your spendable balance can be lower.</string>
+               </property>
                <property name="sizePolicy">
                 <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                  <horstretch>0</horstretch>

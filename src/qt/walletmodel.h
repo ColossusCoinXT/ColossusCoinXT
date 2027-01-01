@@ -19,6 +19,8 @@
 #include <QObject>
 
 class AddressTableModel;
+class WalletBalanceTask;
+class CBlockIndex;
 class OptionsModel;
 class RecentRequestsTableModel;
 class TransactionTableModel;
@@ -134,7 +136,8 @@ public:
     CAmount getBalance(const CCoinControl* coinControl = NULL) const;
     CAmount getUnconfirmedBalance() const;
     CAmount getImmatureBalance() const;
-    CAmount getLockedBalance() const;
+    CAmount getLockedBalance() const { return cachedLockedBalance; }
+    CAmount getLockedWatchOnlyBalance() const { return cachedLockedWatchOnly; }
     CAmount getZerocoinBalance() const;
     CAmount getUnconfirmedZerocoinBalance() const;
     CAmount getImmatureZerocoinBalance() const;
@@ -243,15 +246,22 @@ private:
     CAmount cachedWatchUnconfBalance;
     CAmount cachedWatchImmatureBalance;
     EncryptionStatus cachedEncryptionStatus;
-    int cachedNumBlocks;
-    int cachedTxLocks;
-    int cachedZeromintPercentage;
+    CAmount cachedLockedBalance = 0;
+    CAmount cachedLockedWatchOnly = 0;
+    const CBlockIndex* observedTip = nullptr;
+    int observedTxLocks = -1;
+    int observedZeromintPercentage = -1;
+    unsigned balanceGeneration = 0;
+    WalletBalanceTask* balanceTask = nullptr;
+    bool balanceReady = false;
+    bool balanceRequested = true;
 
     QTimer* pollTimer;
 
     void subscribeToCoreSignals();
     void unsubscribeFromCoreSignals();
     Q_INVOKABLE void checkBalanceChanged();
+    void finishBalanceTask();
 
 signals:
     // Signal that balance in wallet changed

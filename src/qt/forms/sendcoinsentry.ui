@@ -27,9 +27,11 @@
     <enum>QFrame::Sunken</enum>
    </property>
    <layout class="QGridLayout" name="gridLayout">
-    <property name="spacing">
-     <number>12</number>
-    </property>
+    <property name="spacing"><number>9</number></property>
+    <property name="bottomMargin"><number>12</number></property>
+    <property name="rightMargin"><number>14</number></property>
+    <property name="topMargin"><number>12</number></property>
+    <property name="leftMargin"><number>14</number></property>
     <item row="0" column="0">
      <widget class="QLabel" name="payToLabel">
       <property name="text">
@@ -45,9 +47,7 @@
     </item>
     <item row="0" column="1">
      <layout class="QHBoxLayout" name="payToLayout">
-      <property name="spacing">
-       <number>0</number>
-      </property>
+      <property name="spacing"><number>6</number></property>
       <item>
        <widget class="QValidatedLineEdit" name="payTo">
         <property name="toolTip">
@@ -592,9 +592,11 @@
     <enum>QFrame::Sunken</enum>
    </property>
    <layout class="QGridLayout" name="gridLayout_is">
-    <property name="spacing">
-     <number>12</number>
-    </property>
+    <property name="spacing"><number>9</number></property>
+    <property name="bottomMargin"><number>12</number></property>
+    <property name="rightMargin"><number>14</number></property>
+    <property name="topMargin"><number>12</number></property>
+    <property name="leftMargin"><number>14</number></property>
     <item row="0" column="0">
      <widget class="QLabel" name="payToLabel_is">
       <property name="text">
@@ -607,9 +609,7 @@
     </item>
     <item row="0" column="1">
      <layout class="QHBoxLayout" name="payToLayout_is">
-      <property name="spacing">
-       <number>0</number>
-      </property>
+      <property name="spacing"><number>6</number></property>
       <item>
        <widget class="QLabel" name="payTo_is"/>
       </item>
@@ -1124,9 +1124,11 @@
     <enum>QFrame::Sunken</enum>
    </property>
    <layout class="QGridLayout" name="gridLayout_s">
-    <property name="spacing">
-     <number>12</number>
-    </property>
+    <property name="spacing"><number>9</number></property>
+    <property name="bottomMargin"><number>12</number></property>
+    <property name="rightMargin"><number>14</number></property>
+    <property name="topMargin"><number>12</number></property>
+    <property name="leftMargin"><number>14</number></property>
     <item row="0" column="0">
      <widget class="QLabel" name="payToLabel_s">
       <property name="text">
@@ -1139,9 +1141,7 @@
     </item>
     <item row="0" column="1">
      <layout class="QHBoxLayout" name="payToLayout_s">
-      <property name="spacing">
-       <number>0</number>
-      </property>
+      <property name="spacing"><number>6</number></property>
       <item>
        <widget class="QLabel" name="payTo_s">
         <property name="textFormat">

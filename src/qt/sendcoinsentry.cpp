@@ -16,6 +16,7 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QSize>
 
 SendCoinsEntry::SendCoinsEntry(QWidget* parent) : QStackedWidget(parent),
                                                   ui(new Ui::SendCoinsEntry),
@@ -41,6 +42,11 @@ SendCoinsEntry::SendCoinsEntry(QWidget* parent) : QStackedWidget(parent),
     ui->addressBookButton->setIcon(QIcon(GUIUtil::getIconPath("address-book")));
     ui->pasteButton->setIcon(QIcon(GUIUtil::getIconPath("editpaste")));
     ui->deleteButton->setIcon(QIcon(GUIUtil::getIconPath("remove")));
+    ui->addressBookButton->setIconSize(QSize(19, 19));
+    ui->pasteButton->setIconSize(QSize(19, 19));
+    ui->deleteButton->setIconSize(QSize(19, 19));
+    ui->deleteButton_is->setIconSize(QSize(19, 19));
+    ui->deleteButton_s->setIconSize(QSize(19, 19));
 
     // Connect signals
     connect(ui->payAmount, SIGNAL(valueChanged()), this, SIGNAL(payAmountChanged()));

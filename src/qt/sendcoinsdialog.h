@@ -56,6 +56,7 @@ public slots:
                     const CAmount& watchOnlyBalance, const CAmount& watchUnconfBalance, const CAmount& watchImmatureBalance);
 
 private:
+    CAmount displayedBalance = 0;
     Ui::SendCoinsDialog* ui;
     ClientModel* clientModel;
     WalletModel* model;

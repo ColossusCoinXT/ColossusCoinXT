@@ -7,6 +7,7 @@
 #include "addressbookpage.h"
 #include "bip38tooldialog.h"
 #include "bitcoingui.h"
+#include "bitcoinunits.h"
 #include "blockexplorer.h"
 #include "clientmodel.h"
 #include "guiutil.h"
@@ -48,97 +49,60 @@ WalletView::WalletView(QWidget* parent) : QStackedWidget(parent)
     explorerWindow = new BlockExplorer(this);
     transactionsPage = new QWidget(this);
 
-    // Create Header with the same names as the other forms to be CSS-Id compatible
-    QFrame *frame_Header = new QFrame(transactionsPage);
-    frame_Header->setObjectName(QStringLiteral("frame_Header"));
+    auto* vbox = new QVBoxLayout(transactionsPage);
+    vbox->setContentsMargins(24, 18, 24, 16);
+    vbox->setSpacing(14);
+    auto* heading = new QLabel(tr("Transactions"), transactionsPage);
+    heading->setObjectName("labelOverviewHeaderLeft");
+    vbox->addWidget(heading);
 
-    QVBoxLayout* verticalLayout_8 = new QVBoxLayout(frame_Header);
-    verticalLayout_8->setObjectName(QStringLiteral("verticalLayout_8"));
-    verticalLayout_8->setContentsMargins(0, 0, 0, 0);
-
-    QHBoxLayout* horizontalLayout_Header = new QHBoxLayout();
-    horizontalLayout_Header->setObjectName(QStringLiteral("horizontalLayout_Header"));
-
-    QLabel* labelOverviewHeaderLeft = new QLabel(frame_Header);
-    labelOverviewHeaderLeft->setObjectName(QStringLiteral("labelOverviewHeaderLeft"));
-    labelOverviewHeaderLeft->setMinimumSize(QSize(464, 60));
-    labelOverviewHeaderLeft->setMaximumSize(QSize(16777215, 60));
-    labelOverviewHeaderLeft->setText(tr("HISTORY"));
-    QFont fontHeaderLeft;
-    fontHeaderLeft.setPointSize(20);
-    fontHeaderLeft.setBold(true);
-    fontHeaderLeft.setWeight(75);
-    labelOverviewHeaderLeft->setFont(fontHeaderLeft);
-
-    horizontalLayout_Header->addWidget(labelOverviewHeaderLeft);
-    QSpacerItem* horizontalSpacer_3 = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
-    horizontalLayout_Header->addItem(horizontalSpacer_3);
-
-    QLabel* labelOverviewHeaderRight = new QLabel(frame_Header);
-    labelOverviewHeaderRight->setObjectName(QStringLiteral("labelOverviewHeaderRight"));
-    labelOverviewHeaderRight->setMinimumSize(QSize(464, 60));
-    labelOverviewHeaderRight->setMaximumSize(QSize(16777215, 60));
-    labelOverviewHeaderRight->setText(QString());
-    QFont fontHeaderRight;
-    fontHeaderRight.setPointSize(14);
-    labelOverviewHeaderRight->setFont(fontHeaderRight);
-    labelOverviewHeaderRight->setAlignment(Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter);
-
-    horizontalLayout_Header->addWidget(labelOverviewHeaderRight);
-    horizontalLayout_Header->setStretch(0, 1);
-    horizontalLayout_Header->setStretch(2, 1);
-    verticalLayout_8->addLayout(horizontalLayout_Header);
-
-    QVBoxLayout* vbox = new QVBoxLayout();
-    QHBoxLayout* hbox_buttons = new QHBoxLayout();
-    vbox->addWidget(frame_Header);
-
+    auto* hbox_buttons = new QHBoxLayout();
+    hbox_buttons->setSpacing(12);
     transactionView = new TransactionView(this);
-    vbox->addWidget(transactionView);
+    vbox->addWidget(transactionView, 1);
     QPushButton* exportButton = new QPushButton(tr("&Export"), this);
+    exportButton->setObjectName("exportButton");
     exportButton->setToolTip(tr("Export the data in the current tab to a file"));
 #ifndef Q_OS_MAC // Icons on push buttons are very uncommon on Mac
     exportButton->setIcon(QIcon(GUIUtil::getIconPath("export")));
 #endif
-    hbox_buttons->addStretch();
-
     // Sum of selected transactions
     QLabel* transactionSumLabel = new QLabel();                // Label
-    transactionSumLabel->setObjectName("label_4"); // Label ID as CSS-reference
+    transactionSumLabel->setProperty("role", "muted");
     transactionSumLabel->setText(tr("Selected amount:"));
     hbox_buttons->addWidget(transactionSumLabel);
 
     transactionSum = new QLabel();                   // Amount
     transactionSum->setObjectName("transactionSum"); // Label ID as CSS-reference
-    transactionSum->setMinimumSize(200, 8);
+    transactionSum->setText(BitcoinUnits::floorWithUnit(BitcoinUnits::COLX, 0));
     transactionSum->setTextInteractionFlags(Qt::TextSelectableByMouse);
     hbox_buttons->addWidget(transactionSum);
 
+    hbox_buttons->addStretch();
     hbox_buttons->addWidget(exportButton);
     vbox->addLayout(hbox_buttons);
-    transactionsPage->setLayout(vbox);
 
     privacyPage = new PrivacyDialog();
     receiveCoinsPage = new ReceiveCoinsDialog();
     sendCoinsPage = new SendCoinsDialog();
 
-    addWidget(overviewPage);
-    addWidget(transactionsPage);
-    addWidget(privacyPage);
-    addWidget(receiveCoinsPage);
-    addWidget(sendCoinsPage);
-    addWidget(explorerWindow);
+    addWidget(new WalletPage(overviewPage, this));
+    addWidget(new WalletPage(transactionsPage, this));
+    addWidget(new WalletPage(privacyPage, this));
+    addWidget(new WalletPage(receiveCoinsPage, this));
+    addWidget(new WalletPage(sendCoinsPage, this));
+    addWidget(new WalletPage(explorerWindow, this));
 
     QVariant showMNTab = OptionsModel::GetOption(OptionsModel::ShowMasternodesTab);
     if (showMNTab.isValid() && showMNTab.toBool()) {
         masternodeListPage = new MasternodeList();
-        addWidget(masternodeListPage);
+        addWidget(new WalletPage(masternodeListPage, this));
     }
 
     QVariant showGovernanceTab = OptionsModel::GetOption(OptionsModel::ShowGovernanceTab);
     if (showGovernanceTab.isValid() && showGovernanceTab.toBool()) {
         governanceListPage = new GovernanceTable();
-        addWidget(governanceListPage);
+        addWidget(new WalletPage(governanceListPage, this));
     }
 
     // Website grid background behind every page (overview style carried to all screens).
@@ -190,7 +154,8 @@ void WalletView::setBitcoinGUI(BitcoinGUI* gui)
         // fires currentChanged on every page switch, so sync the nav from there. The
         // page->action mapping lives in BitcoinGUI::syncNavToPage.
         connect(this, &QStackedWidget::currentChanged, this, [this, gui](int) {
-            gui->syncNavToPage(navPageId(currentWidget()));
+            if (auto* page = qobject_cast<QScrollArea*>(currentWidget()))
+                gui->syncNavToPage(navPageId(page->widget()));
         });
 
         // Clicking on a transaction on the overview page simply sends you to transaction history page
@@ -290,51 +255,62 @@ void WalletView::processNewTransaction(const QModelIndex& parent, int start, int
     emit incomingTransaction(date, walletModel->getOptionsModel()->getDisplayUnit(), amount, type, address);
 }
 
+void WalletView::showPage(QWidget* page)
+{
+    for (int i = 0; i < count(); ++i) {
+        auto* area = qobject_cast<QScrollArea*>(widget(i));
+        if (area && area->widget() == page) {
+            setCurrentIndex(i);
+            return;
+        }
+    }
+}
+
 void WalletView::gotoOverviewPage()
 {
-    setCurrentWidget(overviewPage);
+    showPage(overviewPage);
     // Refresh UI-elements in case coins were locked/unlocked in CoinControl
     walletModel->emitBalanceChanged();
 }
 
 void WalletView::gotoHistoryPage()
 {
-    setCurrentWidget(transactionsPage);
+    showPage(transactionsPage);
 }
 
 
 void WalletView::gotoBlockExplorerPage()
 {
-    setCurrentWidget(explorerWindow);
+    showPage(explorerWindow);
 }
 
 void WalletView::gotoMasternodePage()
 {
     if (masternodeListPage)
-        setCurrentWidget(masternodeListPage);
+        showPage(masternodeListPage);
 }
 
 void WalletView::gotoGovernancePage()
 {
     if (governanceListPage)
-        setCurrentWidget(governanceListPage);
+        showPage(governanceListPage);
 }
 
 void WalletView::gotoReceiveCoinsPage()
 {
-    setCurrentWidget(receiveCoinsPage);
+    showPage(receiveCoinsPage);
 }
 
 void WalletView::gotoPrivacyPage()
 {
-    setCurrentWidget(privacyPage);
+    showPage(privacyPage);
     // Refresh UI-elements in case coins were locked/unlocked in CoinControl
     walletModel->emitBalanceChanged();
 }
 
 void WalletView::gotoSendCoinsPage(QString addr)
 {
-    setCurrentWidget(sendCoinsPage);
+    showPage(sendCoinsPage);
 
     if (!addr.isEmpty())
         sendCoinsPage->setAddress(addr);

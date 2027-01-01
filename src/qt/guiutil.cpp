@@ -94,7 +94,8 @@ QString dateTimeStr(qint64 nTime)
 
 QFont bitcoinAddressFont()
 {
-    QFont font("Monospace");
+    QFont font("JetBrains Mono");
+    font.setPixelSize(13);
 #if QT_VERSION >= 0x040800
     font.setStyleHint(QFont::Monospace);
 #else
@@ -868,6 +869,14 @@ QColor getForegroundColor()
         return COLOR_BLACK;
     else // default theme
         return COLOR_WHITE;
+}
+
+QString feedbackStyle(bool success)
+{
+    static const bool light = getThemeName() == "light";
+    if (success)
+        return light ? "color: #136f5a;" : "color: #6fd3b7;";
+    return light ? "color: #a72d32;" : "color: #ff9999;";
 }
 
 // Open CSS when configured

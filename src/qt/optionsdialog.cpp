@@ -38,6 +38,16 @@ OptionsDialog::OptionsDialog(QWidget* parent, bool enableWallet) : QDialog(paren
                                                                    fProxyIpValid(true)
 {
     ui->setupUi(this);
+    ui->verticalLayout->setContentsMargins(14, 12, 14, 12);
+    ui->verticalLayout->setSpacing(10);
+    ui->tabWidget->setUsesScrollButtons(true);
+    for (int i = 0; i < ui->tabWidget->count(); ++i) {
+        QWidget* page = ui->tabWidget->widget(i);
+        if (page && page->layout()) {
+            page->layout()->setContentsMargins(16, 14, 16, 14);
+            page->layout()->setSpacing(9);
+        }
+    }
     GUIUtil::restoreWindowGeometry("nOptionsDialogWindow", this->size(), this);
 
     /* Main elements init */
@@ -286,7 +296,7 @@ void OptionsDialog::on_cancelButton_clicked()
 
 void OptionsDialog::showRestartWarning(bool fPersistent)
 {
-    ui->statusLabel->setStyleSheet("QLabel { color: red; }");
+    ui->statusLabel->setStyleSheet(GUIUtil::feedbackStyle(false));
 
     if (fPersistent) {
         ui->statusLabel->setText(tr("Client restart required to activate changes."));
@@ -312,14 +322,14 @@ void OptionsDialog::doProxyIpChecks(QValidatedLineEdit* pUiProxyIp, QLineEdit* p
     if (!(fProxyIpValid = LookupNumeric(strAddrProxy.c_str(), addrProxy))) {
         disableOkButton();
         pUiProxyIp->setValid(false);
-        ui->statusLabel->setStyleSheet("QLabel { color: red; }");
+        ui->statusLabel->setStyleSheet(GUIUtil::feedbackStyle(false));
         ui->statusLabel->setText(tr("The supplied proxy address is invalid."));
         return;
     }
     // Check proxy port
     if (!pUiProxyPort->hasAcceptableInput()){
         disableOkButton();
-        ui->statusLabel->setStyleSheet("QLabel { color: red; }");
+        ui->statusLabel->setStyleSheet(GUIUtil::feedbackStyle(false));
         ui->statusLabel->setText(tr("The supplied proxy port is invalid."));
         return;
     }
@@ -327,7 +337,7 @@ void OptionsDialog::doProxyIpChecks(QValidatedLineEdit* pUiProxyIp, QLineEdit* p
     proxyType checkProxy = proxyType(addrProxy);
     if (!checkProxy.IsValid()) {
         disableOkButton();
-        ui->statusLabel->setStyleSheet("QLabel { color: red; }");
+        ui->statusLabel->setStyleSheet(GUIUtil::feedbackStyle(false));
         ui->statusLabel->setText(tr("The supplied proxy settings are invalid."));
         return;
     }

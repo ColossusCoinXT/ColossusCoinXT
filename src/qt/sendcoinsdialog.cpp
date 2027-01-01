@@ -13,7 +13,6 @@
 #include "bitcoinunits.h"
 #include "clientmodel.h"
 #include "coincontroldialog.h"
-#include "colxformat.h"
 #include "guiutil.h"
 #include "optionsmodel.h"
 #include "sendcoinsentry.h"
@@ -56,6 +55,22 @@ SendCoinsDialog::SendCoinsDialog(QWidget* parent) : QDialog(parent),
     connect(ui->pushButtonCoinControl, SIGNAL(clicked()), this, SLOT(coinControlButtonClicked()));
     connect(ui->checkBoxCoinControlChange, SIGNAL(stateChanged(int)), this, SLOT(coinControlChangeChecked(int)));
     connect(ui->lineEditCoinControlChange, SIGNAL(textEdited(const QString&)), this, SLOT(coinControlChangeEdited(const QString&)));
+
+    // Advanced inputs start collapsed. Never conceal an active change
+    // address or split, and leave the selection and fee warnings in view.
+    const auto showOptions = [this]() {
+        auto* button = ui->buttonCoinControlOptions;
+        const bool active = ui->checkBoxCoinControlChange->isChecked() || ui->splitBlockCheckBox->isChecked();
+        if (active && !button->isChecked())
+            button->setChecked(true);
+        button->setEnabled(!active);
+        button->setArrowType(button->isChecked() ? Qt::DownArrow : Qt::RightArrow);
+        ui->coinControlOptions->setVisible(button->isChecked());
+    };
+    connect(ui->buttonCoinControlOptions, &QToolButton::toggled, this, showOptions);
+    connect(ui->checkBoxCoinControlChange, &QCheckBox::toggled, this, showOptions);
+    connect(ui->splitBlockCheckBox, &QCheckBox::toggled, this, showOptions);
+    showOptions();
 
     // UTXO Splitter
     connect(ui->splitBlockCheckBox, SIGNAL(stateChanged(int)), this, SLOT(splitBlockChecked(int)));
@@ -169,9 +184,7 @@ void SendCoinsDialog::setModel(WalletModel* model)
             }
         }
 
-        setBalance(model->getBalance(), model->getUnconfirmedBalance(), model->getImmatureBalance(),
-                   model->getZerocoinBalance (), model->getUnconfirmedZerocoinBalance (), model->getImmatureZerocoinBalance (),
-                   model->getWatchBalance(), model->getWatchUnconfirmedBalance(), model->getWatchImmatureBalance());
+
         connect(model, SIGNAL(balanceChanged(CAmount, CAmount,  CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount)), this, 
                          SLOT(setBalance(CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount)));
         connect(model->getOptionsModel(), SIGNAL(displayUnitChanged(int)), this, SLOT(updateDisplayUnit()));
@@ -549,6 +562,7 @@ void SendCoinsDialog::setBalance(const CAmount& balance, const CAmount& unconfir
                                  const CAmount& zerocoinBalance, const CAmount& unconfirmedZerocoinBalance, const CAmount& immatureZerocoinBalance,
                                  const CAmount& watchBalance, const CAmount& watchUnconfirmedBalance, const CAmount& watchImmatureBalance)
 {
+    displayedBalance = balance;
     Q_UNUSED(unconfirmedBalance);
     Q_UNUSED(immatureBalance);
     Q_UNUSED(zerocoinBalance);
@@ -559,12 +573,8 @@ void SendCoinsDialog::setBalance(const CAmount& balance, const CAmount& unconfir
     Q_UNUSED(watchImmatureBalance);
 
     if (model && model->getOptionsModel()) {
-        uint64_t bal = 0;
-        bal = balance;
-        // Display-only: use the same formatter as the Overview (2 decimals,
-        // comma thousands). 1 COLX = 1e8 satoshi. The previous code divided by
-        // 1e6 and printed 6 decimals, which made the balance 100x too large.
-        ui->labelBalance->setText(formatColxBalance((qint64)bal));
+        ui->labelBalance->setText(BitcoinUnits::floorWithUnit(
+            model->getOptionsModel()->getDisplayUnit(), balance, false, BitcoinUnits::separatorAlways));
     }
 }
 
@@ -573,9 +583,8 @@ void SendCoinsDialog::updateDisplayUnit()
     TRY_LOCK(cs_main, lockMain);
     if (!lockMain) return;
 
-    setBalance(model->getBalance(), model->getUnconfirmedBalance(), model->getImmatureBalance(), 
-               model->getZerocoinBalance (), model->getUnconfirmedZerocoinBalance (), model->getImmatureZerocoinBalance (),
-               model->getWatchBalance(), model->getWatchUnconfirmedBalance(), model->getWatchImmatureBalance());
+    if (!model) return;
+    ui->labelBalance->setText(BitcoinUnits::floorWithUnit(model->getOptionsModel()->getDisplayUnit(), displayedBalance, false, BitcoinUnits::separatorAlways));
     coinControlUpdateLabels();
     ui->customFee->setDisplayUnit(model->getOptionsModel()->getDisplayUnit());
     updateMinFeeLabel();
@@ -879,7 +888,7 @@ void SendCoinsDialog::coinControlChangeEdited(const QString& text)
     if (model && model->getAddressTableModel()) {
         // Default to no change address until verified
         CoinControlDialog::coinControl->destChange = CNoDestination();
-        ui->labelCoinControlChangeLabel->setStyleSheet("QLabel{color:red;}");
+        ui->labelCoinControlChangeLabel->setStyleSheet(GUIUtil::feedbackStyle(false));
 
         CBitcoinAddress addr = CBitcoinAddress(text.toStdString());
 
@@ -900,7 +909,7 @@ void SendCoinsDialog::coinControlChangeEdited(const QString& text)
                 CoinControlDialog::coinControl->destChange = addr.Get();
             } else // Known change address
             {
-                ui->labelCoinControlChangeLabel->setStyleSheet("QLabel{color:#eef2f5;}");
+                ui->labelCoinControlChangeLabel->setStyleSheet(QString());
 
                 // Query label
                 QString associatedLabel = model->getAddressTableModel()->labelForAddress(text);

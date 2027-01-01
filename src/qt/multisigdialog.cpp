@@ -53,7 +53,6 @@ MultisigDialog::MultisigDialog(QWidget* parent) : QDialog(parent),
     on_addAddressButton_clicked();
     on_addDestinationButton_clicked();
 
-    this->setStyleSheet(GUIUtil::loadStyleSheet());
 }
 
 MultisigDialog::~MultisigDialog()
@@ -211,7 +210,7 @@ void MultisigDialog::on_importAddressButton_clicked(){
     string sRedeem = ui->importRedeem->text().toStdString();
 
     if(sRedeem.empty()){
-        ui->addMultisigStatus->setStyleSheet("QLabel { color: red; }");
+        ui->addMultisigStatus->setStyleSheet(GUIUtil::feedbackStyle(false));
         ui->addMultisigStatus->setText("Import box empty!");
         return;
     }
@@ -258,13 +257,13 @@ bool MultisigDialog::addMultisig(int m, vector<string> keys){
             throw runtime_error("Failure: unable to add address as watch only");
         }
 
-        ui->addMultisigStatus->setStyleSheet("QLabel { color: black; }");
+        ui->addMultisigStatus->setStyleSheet(GUIUtil::feedbackStyle(true));
         ui->addMultisigStatus->setText("Multisignature address " +
                                        QString::fromStdString(CBitcoinAddress(innerID).ToString()) +
                                        " has been added to the wallet.\nSend the redeem below for other owners to import:\n" +
                                        QString::fromStdString(redeem.ToString()));
     }catch(const runtime_error& e) {
-        ui->addMultisigStatus->setStyleSheet("QLabel { color: red; }");
+        ui->addMultisigStatus->setStyleSheet(GUIUtil::feedbackStyle(false));
         ui->addMultisigStatus->setText(tr(e.what()));
         return false;
     }
@@ -292,7 +291,7 @@ void MultisigDialog::on_createButton_clicked()
                 QWidget* input = qobject_cast<QWidget*>(ui->inputsList->itemAt(i)->widget());
                 QLineEdit* txIdLine = input->findChild<QLineEdit*>("txInputId");
                 if(txIdLine->text().isEmpty()){
-                    ui->createButtonStatus->setStyleSheet("QLabel { color: red; }");
+                    ui->createButtonStatus->setStyleSheet(GUIUtil::feedbackStyle(false));
                     ui->createButtonStatus->setText(tr("Invalid Tx Hash."));
                     return;
                 }
@@ -300,7 +299,7 @@ void MultisigDialog::on_createButton_clicked()
                 QSpinBox* txVoutLine = input->findChild<QSpinBox*>("txInputVout");
                 int nOutput = txVoutLine->value();
                 if(nOutput < 0){
-                    ui->createButtonStatus->setStyleSheet("QLabel { color: red; }");
+                    ui->createButtonStatus->setStyleSheet(GUIUtil::feedbackStyle(false));
                     ui->createButtonStatus->setText(tr("Vout position must be positive."));
                     return;
                 }
@@ -356,7 +355,7 @@ void MultisigDialog::on_createButton_clicked()
             }
 
             //display status string
-            ui->createButtonStatus->setStyleSheet("QTextEdit{ color: black }");
+            ui->createButtonStatus->setStyleSheet(GUIUtil::feedbackStyle(true));
 
             QString status(strprintf("Transaction has successfully created with a fee of %s.\n"
                                              "The transaction has been automatically imported to the sign tab.\n"
@@ -367,7 +366,7 @@ void MultisigDialog::on_createButton_clicked()
 
         }
     }catch(const runtime_error& e){
-        ui->createButtonStatus->setStyleSheet("QTextEdit{ color: red }");
+        ui->createButtonStatus->setStyleSheet(GUIUtil::feedbackStyle(false));
         ui->createButtonStatus->setText(tr(e.what()));
     }
 }
@@ -524,11 +523,11 @@ void MultisigDialog::on_signButton_clicked()
             this->multisigTx = tx;
         }
 
-        ui->signButtonStatus->setStyleSheet("QTextEdit{ color: black }");
+        ui->signButtonStatus->setStyleSheet(GUIUtil::feedbackStyle(true));
         ui->signButtonStatus->setText(buildMultisigTxStatusString(fComplete, tx));
 
     }catch(const runtime_error& e){
-        ui->signButtonStatus->setStyleSheet("QTextEdit{ color: red }");
+        ui->signButtonStatus->setStyleSheet(GUIUtil::feedbackStyle(false));
         ui->signButtonStatus->setText(tr(e.what()));
     }
 }
@@ -835,7 +834,7 @@ void MultisigDialog::on_addAddressButton_clicked()
 {
     //max addresses 15
     if(ui->addressList->count() >= 15){
-        ui->addMultisigStatus->setStyleSheet("QLabel { color: red; }");
+        ui->addMultisigStatus->setStyleSheet(GUIUtil::feedbackStyle(false));
         ui->addMultisigStatus->setText(tr("Maximum possible addresses reached. (15)"));
         return;
     }
@@ -1028,7 +1027,7 @@ void MultisigDialog::on_addPrivKeyButton_clicked()
     }
 
     if(ui->keyList->count() >= 15){
-        ui->signButtonStatus->setStyleSheet("QTextEdit{ color: red }");
+        ui->signButtonStatus->setStyleSheet(GUIUtil::feedbackStyle(false));
         ui->signButtonStatus->setText(tr("Maximum (15)"));
         return;
     }

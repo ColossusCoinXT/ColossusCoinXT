@@ -184,18 +184,11 @@ BitcoinAmountField::BitcoinAmountField(QWidget* parent) : QWidget(parent),
                                                           amount(0)
 {
     this->setObjectName("BitcoinAmountField"); // ID as CSS-reference
-    // For whatever reasons the Gods of Qt-CSS-manipulation won't let us change this class' stylesheet in the CSS file.
-    // Workaround for the people after me:
-    // - name all UI objects, preferably with a unique name
-    // - address those names globally in the CSS file
-
     amount = new AmountSpinBox(this);
-    // According to the Qt-CSS specs this should work, but doesn't
-    amount->setStyleSheet("QSpinBox::up-button:hover { background-color: #f2f2f2; }"
-                          "QSpinBox::down-button:hover { background-color: #f2f2f2; }");
+    amount->setObjectName("amountSpinBox");
     amount->setLocale(QLocale::c());
     amount->installEventFilter(this);
-    amount->setMaximumWidth(170);
+    amount->setMinimumWidth(216);
 
     QHBoxLayout* layout = new QHBoxLayout(this);
     layout->addWidget(amount);
@@ -240,12 +233,7 @@ bool BitcoinAmountField::validate()
 
 void BitcoinAmountField::setValid(bool valid)
 {
-    if (valid)
-        // According to the Qt-CSS specs this should work, but doesn't
-        amount->setStyleSheet("QSpinBox::up-button:hover { background-color: #f2f2f2 }"
-                              "QSpinBox::down-button:hover { background-color: #f2f2f2 }");
-    else
-        amount->setStyleSheet(STYLE_INVALID);
+    amount->setStyleSheet(valid ? QString() : QStringLiteral(STYLE_INVALID));
 }
 
 bool BitcoinAmountField::eventFilter(QObject* object, QEvent* event)

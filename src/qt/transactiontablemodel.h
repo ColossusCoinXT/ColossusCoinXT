@@ -64,7 +64,9 @@ public:
         /** Formatted amount, without brackets when unconfirmed */
         FormattedAmountRole,
         /** Transaction status (TransactionRecord::Status) */
-        StatusRole
+        StatusRole,
+        /** Localized status, including confirmation progress */
+        StatusTextRole
     };
 
     int rowCount(const QModelIndex& parent) const;
@@ -96,7 +98,14 @@ private:
     QVariant txWatchonlyDecoration(const TransactionRecord* wtx) const;
     QVariant txAddressDecoration(const TransactionRecord* wtx) const;
 
+signals:
+    void confirmationsRefreshed();
+
+public:
+    void scheduleConfirmations(bool all = false);
+
 public slots:
+    void rescanFinished() { scheduleConfirmations(true); }
     /* New transaction, or transaction changed status */
     void updateTransaction(const QString& hash, int status, bool showTransaction);
     void updateConfirmations();

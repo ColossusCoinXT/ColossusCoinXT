@@ -5,6 +5,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "coincontroldialog.h"
+#include "colxwidgets.h"
 #include "ui_coincontroldialog.h"
 
 #include "addresstablemodel.h"
@@ -26,6 +27,7 @@
 #include <QCheckBox>
 #include <QCursor>
 #include <QDialogButtonBox>
+#include <QDesktopWidget>
 #include <QFlags>
 #include <QIcon>
 #include <QPushButton>
@@ -33,6 +35,7 @@
 #include <QString>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
+#include "coincontrolcolumns.h"
 
 using namespace std;
 QList<CAmount> CoinControlDialog::payAmounts;
@@ -44,14 +47,10 @@ CoinControlDialog::CoinControlDialog(QWidget* parent, bool fMultisigEnabled) : Q
                                                         model(0)
 {
     ui->setupUi(this);
-    // FOLLOW-UP 7 task 9: name the OK button so the shared primary-gradient CSS rule applies.
-    if (ui->buttonBox->button(QDialogButtonBox::Ok))
-        ui->buttonBox->button(QDialogButtonBox::Ok)->setObjectName(QStringLiteral("okButton"));
+    styleDialogButton(ui->buttonBox->button(QDialogButtonBox::Ok), QStringLiteral("okButton"));
     this->fMultisigEnabled = fMultisigEnabled;
     this->fUpdatingCheckStates = false;
 
-    /* Open CSS when configured */
-    this->setStyleSheet(GUIUtil::loadStyleSheet());
 
     // context menu actions
     QAction* copyAddressAction = new QAction(tr("Copy address"), this);
@@ -62,7 +61,7 @@ CoinControlDialog::CoinControlDialog(QWidget* parent, bool fMultisigEnabled) : Q
     unlockAction = new QAction(tr("Unlock unspent"), this);                   // we need to enable/disable this
 
     // context menu
-    contextMenu = new QMenu();
+    contextMenu = new QMenu(this);
     contextMenu->addAction(copyAddressAction);
     contextMenu->addAction(copyLabelAction);
     contextMenu->addAction(copyAmountAction);
@@ -136,18 +135,9 @@ CoinControlDialog::CoinControlDialog(QWidget* parent, bool fMultisigEnabled) : Q
     // see https://github.com/bitcoin/bitcoin/issues/5716
     ui->treeWidget->headerItem()->setText(COLUMN_CHECKBOX, QString());
 
-    // FOLLOW-UP 7 task 2: the last visible column (Priority) stretches to fill the
-    // remainder; the other visible columns are fitted to their content in
-    // resizeColumnsToFit() once the rows are populated (see updateView).
-    ui->treeWidget->header()->setStretchLastSection(true);
-    ui->treeWidget->setColumnWidth(COLUMN_CHECKBOX, 84);
-    ui->treeWidget->setColumnWidth(COLUMN_AMOUNT, 130);
-    ui->treeWidget->setColumnWidth(COLUMN_LABEL, 170);
-    ui->treeWidget->setColumnWidth(COLUMN_ADDRESS, 190);
-    ui->treeWidget->setColumnWidth(COLUMN_TYPE, 90);
-    ui->treeWidget->setColumnWidth(COLUMN_DATE, 110);
-    ui->treeWidget->setColumnWidth(COLUMN_CONFIRMATIONS, 110);
-    ui->treeWidget->setColumnWidth(COLUMN_PRIORITY, 100);
+    const QSize screen = QApplication::desktop()->availableGeometry(this).size();
+    resize(qMin(1600, screen.width() - 40), qMin(720, screen.height() - 80));
+    columns = new CoinControlColumns(ui->treeWidget);
     ui->treeWidget->setColumnHidden(COLUMN_TXHASH, true);         // store transacton hash in this column, but dont show it
     ui->treeWidget->setColumnHidden(COLUMN_VOUT_INDEX, true);     // store vout index in this column, but dont show it
     ui->treeWidget->setColumnHidden(COLUMN_AMOUNT_INT64, true);   // store amount int64 in this column, but dont show it
@@ -261,7 +251,6 @@ void CoinControlDialog::buttonToggleLockClicked()
     } else {
         QMessageBox msgBox;
         msgBox.setObjectName("lockMessageBox");
-        msgBox.setStyleSheet(GUIUtil::loadStyleSheet());
         msgBox.setText(tr("Please switch to \"List mode\" to use this function."));
         msgBox.exec();
     }
@@ -726,9 +715,9 @@ void CoinControlDialog::updateLabels(WalletModel* model, QDialog* dialog)
     }
 
     // turn labels "red"
-    l5->setStyleSheet((nBytes >= MAX_FREE_TRANSACTION_CREATE_SIZE) ? "color:red;" : ""); // Bytes >= 1000
-    l6->setStyleSheet((dPriority > 0 && !fAllowFree) ? "color:red;" : "");               // Priority < "medium"
-    l7->setStyleSheet((fDust) ? "color:red;" : "");                                      // Dust = "yes"
+    l5->setStyleSheet((nBytes >= MAX_FREE_TRANSACTION_CREATE_SIZE) ? GUIUtil::feedbackStyle(false) : QString()); // Bytes >= 1000
+    l6->setStyleSheet((dPriority > 0 && !fAllowFree) ? GUIUtil::feedbackStyle(false) : QString());               // Priority < "medium"
+    l7->setStyleSheet((fDust) ? GUIUtil::feedbackStyle(false) : QString());                                      // Dust = "yes"
 
     // tool tips
     QString toolTip1 = tr("This label turns red, if the transaction size is greater than 1000 bytes.") + "<br /><br />";
@@ -876,6 +865,7 @@ void CoinControlDialog::updateView()
                 if (sLabel.isEmpty())
                     sLabel = tr("(no label)");
                 itemOutput->setText(COLUMN_LABEL, sLabel);
+                itemOutput->setToolTip(COLUMN_LABEL, sLabel);
             }
 
             // amount
@@ -890,6 +880,7 @@ void CoinControlDialog::updateView()
 
             // confirmations
             itemOutput->setText(COLUMN_CONFIRMATIONS, strPad(QString::number(out.nDepth), 8, " "));
+            itemOutput->setToolTip(COLUMN_CONFIRMATIONS, QString::number(out.nDepth));
 
             // priority
             double dPriority = ((double)out.tx->vout[out.i].nValue / (nInputSize + 78)) * (out.nDepth + 1); // 78 = 2 * 34 + 10
@@ -941,16 +932,5 @@ void CoinControlDialog::updateView()
     sortView(sortColumn, sortOrder);
     ui->treeWidget->setEnabled(true);
 
-    // FOLLOW-UP 7 task 2: now that rows are populated, fit the visible columns to
-    // their content so nothing is truncated (notably AMOUNT).
-    resizeColumnsToFit();
-}
-
-void CoinControlDialog::resizeColumnsToFit()
-{
-    // FOLLOW-UP 7 task 2: fit each visible data column (Amount .. Confirmations) to
-    // its widest cell. The checkbox column keeps its fixed width (checkbox + count)
-    // and the last visible column (Priority) stretches via setStretchLastSection(true).
-    for (int col = COLUMN_AMOUNT; col < COLUMN_PRIORITY; ++col)
-        ui->treeWidget->resizeColumnToContents(col);
+    columns->measure();
 }

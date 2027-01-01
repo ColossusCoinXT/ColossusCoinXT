@@ -3,12 +3,14 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "zpivcontroldialog.h"
+#include "colxwidgets.h"
 #include "ui_zpivcontroldialog.h"
 
 #include "main.h"
 #include "walletmodel.h"
 
 #include <QDialogButtonBox>
+#include <QHeaderView>
 #include <QPushButton>
 
 using namespace std;
@@ -22,9 +24,17 @@ ZPivControlDialog::ZPivControlDialog(QWidget *parent) :
     model(0)
 {
     ui->setupUi(this);
-    // FOLLOW-UP 7 task 9: name the OK button so the shared primary-gradient CSS rule applies.
-    if (ui->buttonBox->button(QDialogButtonBox::Ok))
-        ui->buttonBox->button(QDialogButtonBox::Ok)->setObjectName(QStringLiteral("okButton"));
+    if (layout()) {
+        layout()->setContentsMargins(14, 12, 14, 12);
+        layout()->setSpacing(10);
+    }
+    ui->treeWidget->setMinimumHeight(190);
+    ui->treeWidget->setTextElideMode(Qt::ElideMiddle);
+    ui->treeWidget->header()->setStretchLastSection(false);
+    for (int column = 0; column < ui->treeWidget->columnCount(); ++column)
+        ui->treeWidget->header()->setSectionResizeMode(column, QHeaderView::ResizeToContents);
+    ui->treeWidget->header()->setSectionResizeMode(COLUMN_PUBCOIN, QHeaderView::Stretch);
+    styleDialogButton(ui->buttonBox->button(QDialogButtonBox::Ok), QStringLiteral("okButton"));
     listMints.clear();
     privacyDialog = (PrivacyDialog*)parent;
 
@@ -86,6 +96,7 @@ void ZPivControlDialog::updateList()
             itemMint->setCheckState(COLUMN_CHECKBOX, Qt::Checked);
 
         itemMint->setText(COLUMN_DENOMINATION, QString::number(mint.GetDenomination()));
+        itemMint->setToolTip(COLUMN_PUBCOIN, QString::fromStdString(strPubCoin));
         itemMint->setText(COLUMN_PUBCOIN, QString::fromStdString(strPubCoin));
 
         int nConfirmations = (mint.GetHeight() ? nBestHeight - mint.GetHeight() : 0);
@@ -135,6 +146,7 @@ void ZPivControlDialog::updateList()
     }
 
     ui->treeWidget->blockSignals(false);
+
     updateLabels();
 }
 

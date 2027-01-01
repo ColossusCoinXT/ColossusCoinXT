@@ -15,6 +15,7 @@ class QLabel;
 class QCheckBox;
 class QPushButton;
 class QLineEdit;
+class QStackedLayout;
 class QTimer;
 class QMenu;
 class QTableView;
@@ -68,7 +69,9 @@ private:
         QLabel *labelSearch;
         QLineEdit *editSearch;
         QCheckBox *showPrevious;
+        QStackedLayout *tableLayout;
         QTableView *tableProposal;
+        QLabel *emptyState;
         QPushButton *voteYes;
         QPushButton *voteNo;
         QPushButton *voteAbstain;

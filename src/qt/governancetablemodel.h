@@ -42,7 +42,8 @@ public:
         total_payment = 7,
         link = 8,
         hash = 9,
-        column_count = 10
+        vote_distribution = 10,
+        column_count = 11
     };
 
     enum class Vote {

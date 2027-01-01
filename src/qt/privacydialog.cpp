@@ -31,6 +31,43 @@ PrivacyDialog::PrivacyDialog(QWidget* parent) : QDialog(parent),
     nDisplayUnit = 0; // just make sure it's not unitialized
     ui->setupUi(this);
 
+    // Keep the privacy controls legible in the dark wallet theme and identify
+    // their existing sections for the shared theme stylesheet.
+    ui->labelzPIVActions->setProperty("role", "privacySectionTitle");
+    ui->labelzPIVStats->setProperty("role", "privacySectionTitle");
+    ui->labelZsupplyText->setProperty("role", "privacySectionTitle");
+    ui->label_AutoMintStatus->setProperty("role", "autoMintStatus");
+    ui->labelzPIVSyncStatus->setProperty("role", "privacyWarning");
+    ui->labelzPIVAmountValue->setProperty("role", "privacyBalance");
+    ui->labelzAvailableAmount_2->setProperty("role", "privacyBalance");
+    ui->labelZsupplyAmount->setProperty("role", "privacyBalance");
+    ui->pushButtonMintzPIV->setProperty("role", "privacyMintAction");
+    ui->pushButtonSpendzPIV->setProperty("role", "privacySpendAction");
+    const QList<QLabel*> privacyLabels = findChildren<QLabel*>();
+    for (QLabel* label : privacyLabels) {
+        const QString name = label->objectName();
+        if (name.startsWith("labelzDenom"))
+            label->setProperty("role", name.endsWith("Text") ? "privacyDenomination" : "privacyDenominationValue");
+        else if (name.startsWith("labelZsupplyAmount"))
+            label->setProperty("role", "privacySupplyValue");
+    }
+    ui->verticalFrameLeft->setObjectName(QStringLiteral("privacyActionsCard"));
+    ui->verticalFrameRight->setObjectName(QStringLiteral("privacyStatsCard"));
+    if (ui->verticalFrameLeft->layout()) {
+        ui->verticalFrameLeft->layout()->setContentsMargins(14, 12, 14, 14);
+        ui->verticalFrameLeft->layout()->setSpacing(8);
+    }
+    if (ui->verticalFrameRight->layout()) {
+        ui->verticalFrameRight->layout()->setContentsMargins(14, 12, 14, 14);
+        ui->verticalFrameRight->layout()->setSpacing(6);
+    }
+    ui->TEMintStatus->setMinimumHeight(72);
+    ui->securityLevel->setMinimumWidth(76);
+    ui->addressBookButton->setMinimumSize(32, 30);
+    ui->pasteButton->setMinimumSize(32, 30);
+    ui->addressBookButton->setIconSize(QSize(18, 18));
+    ui->pasteButton->setIconSize(QSize(18, 18));
+
     // "Spending 999999 zCOLX ought to be enough for anybody." - Bill Gates, 2017
     ui->zPIVpayAmount->setValidator( new QDoubleValidator(0.0, 21000000.0, 20, this) );
     ui->labelMintAmountValue->setValidator( new QIntValidator(0, 999999, this) );
@@ -161,9 +198,7 @@ void PrivacyDialog::setModel(WalletModel* walletModel)
 
     if (walletModel && walletModel->getOptionsModel()) {
         // Keep up to date with wallet
-        setBalance(walletModel->getBalance(), walletModel->getUnconfirmedBalance(), walletModel->getImmatureBalance(),
-                   walletModel->getZerocoinBalance(), walletModel->getUnconfirmedZerocoinBalance(), walletModel->getImmatureZerocoinBalance(),
-                   walletModel->getWatchBalance(), walletModel->getWatchUnconfirmedBalance(), walletModel->getWatchImmatureBalance());
+
 
         connect(walletModel, SIGNAL(balanceChanged(CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount)), this,
                                SLOT(setBalance(CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount, CAmount)));
@@ -304,9 +339,7 @@ void PrivacyDialog::on_pushButtonMintzPIV_clicked()
     ui->TEMintStatus->verticalScrollBar()->setValue(ui->TEMintStatus->verticalScrollBar()->maximum()); // Automatically scroll to end of text
 
     // Available balance isn't always updated, so force it.
-    setBalance(walletModel->getBalance(), walletModel->getUnconfirmedBalance(), walletModel->getImmatureBalance(),
-               walletModel->getZerocoinBalance(), walletModel->getUnconfirmedZerocoinBalance(), walletModel->getImmatureZerocoinBalance(),
-               walletModel->getWatchBalance(), walletModel->getWatchUnconfirmedBalance(), walletModel->getWatchImmatureBalance());
+    walletModel->updateTransaction();
     coinControlUpdateLabels();
 
     return;
@@ -658,6 +691,8 @@ void PrivacyDialog::setBalance(const CAmount& balance, const CAmount& unconfirme
     currentWatchOnlyBalance = watchOnlyBalance;
     currentWatchUnconfBalance = watchUnconfBalance;
     currentWatchImmatureBalance = watchImmatureBalance;
+
+    if (!isVisible()) return;
 
     CWalletDB walletdb(pwalletMain->strWalletFile);
     list<CZerocoinMint> listMints = walletdb.ListMintedCoins(true, false, true);

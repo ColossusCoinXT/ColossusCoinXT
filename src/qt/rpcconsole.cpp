@@ -5,6 +5,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "rpcconsole.h"
+#include "wallettable.h"
 #include "ui_rpcconsole.h"
 
 #include "bantablemodel.h"
@@ -27,6 +28,7 @@
 #endif
 
 #include <QDir>
+#include <QHeaderView>
 #include <QKeyEvent>
 #include <QMenu>
 #include <QScrollBar>
@@ -394,7 +396,11 @@ void RPCConsole::setClientModel(ClientModel* model)
         ui->peerWidget->setColumnWidth(PeerTableModel::Address, ADDRESS_COLUMN_WIDTH);
         ui->peerWidget->setColumnWidth(PeerTableModel::Subversion, SUBVERSION_COLUMN_WIDTH);
         ui->peerWidget->setColumnWidth(PeerTableModel::Ping, PING_COLUMN_WIDTH);
-        ui->peerWidget->horizontalHeader()->setStretchLastSection(true);
+        new WalletTableDelegate(ui->peerWidget, PeerTableModel::Address);
+        ui->peerWidget->horizontalHeader()->setMinimumSectionSize(92);
+        ui->peerWidget->horizontalHeader()->setSectionResizeMode(PeerTableModel::Address, QHeaderView::Stretch);
+        ui->peerWidget->horizontalHeader()->setSectionResizeMode(PeerTableModel::Subversion, QHeaderView::Interactive);
+        ui->peerWidget->horizontalHeader()->setSectionResizeMode(PeerTableModel::Ping, QHeaderView::Interactive);
 
         // create peer table context menu actions
         QAction* disconnectAction = new QAction(tr("&Disconnect Node"), this);
@@ -444,7 +450,10 @@ void RPCConsole::setClientModel(ClientModel* model)
         ui->banlistWidget->setContextMenuPolicy(Qt::CustomContextMenu);
         ui->banlistWidget->setColumnWidth(BanTableModel::Address, BANSUBNET_COLUMN_WIDTH);
         ui->banlistWidget->setColumnWidth(BanTableModel::Bantime, BANTIME_COLUMN_WIDTH);
-        ui->banlistWidget->horizontalHeader()->setStretchLastSection(true);
+        new WalletTableDelegate(ui->banlistWidget, BanTableModel::Address);
+        ui->banlistWidget->horizontalHeader()->setMinimumSectionSize(92);
+        ui->banlistWidget->horizontalHeader()->setSectionResizeMode(BanTableModel::Address, QHeaderView::Stretch);
+        ui->banlistWidget->horizontalHeader()->setSectionResizeMode(BanTableModel::Bantime, QHeaderView::Interactive);
 
         // create ban table context menu action
         QAction* unbanAction = new QAction(tr("&Unban Node"), this);
@@ -599,14 +608,12 @@ void RPCConsole::clear()
             QImage(ICON_MAPPING[i].source).scaled(ICON_SIZE, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
     }
 
-    // Set default style sheet
+    const bool light = GUIUtil::getThemeName() == "light";
     ui->messagesWidget->document()->setDefaultStyleSheet(
-        "table { }"
-        "td.time { color: #808080; padding-top: 3px; } "
-        "td.message { font-family: Courier, Courier New, Lucida Console, monospace; font-size: 12px; } " // Todo: Remove fixed font-size
-        "td.cmd-request { color: #006060; } "
-        "td.cmd-error { color: red; } "
-        "b { color: #006060; } ");
+        QStringLiteral("td.time { color: %1; padding-top: 3px; } "
+                       "td.message { font-family: 'JetBrains Mono', monospace; font-size: 13px; } "
+                       "td.cmd-request, b { color: %2; } td.cmd-error { color: %3; }")
+            .arg(light ? "#526377" : "#a7b2bd", light ? "#136f5a" : "#6fd3b7", light ? "#a72d32" : "#ff9999"));
 
     message(CMD_REPLY, (tr("Welcome to the ColossusXT RPC console.") + "<br>" +
                            tr("Use up and down arrows to navigate history, and <b>Ctrl-L</b> to clear screen.") + "<br>" +

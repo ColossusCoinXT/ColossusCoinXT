@@ -3,6 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "receivecoinsdialog.h"
+#include "wallettable.h"
 #include "ui_receivecoinsdialog.h"
 
 #include "addressbookpage.h"
@@ -14,6 +15,7 @@
 #include "recentrequeststablemodel.h"
 #include "walletmodel.h"
 
+#include <QHeaderView>
 #include <QAction>
 #include <QCursor>
 #include <QItemSelection>
@@ -40,7 +42,7 @@ ReceiveCoinsDialog::ReceiveCoinsDialog(QWidget* parent) : QDialog(parent),
     QAction* copyAmountAction = new QAction(tr("Copy amount"), this);
 
     // context menu
-    contextMenu = new QMenu();
+    contextMenu = new QMenu(this);
     contextMenu->addAction(copyLabelAction);
     contextMenu->addAction(copyMessageAction);
     contextMenu->addAction(copyAmountAction);
@@ -66,19 +68,25 @@ void ReceiveCoinsDialog::setModel(WalletModel* model)
         QTableView* tableView = ui->recentRequestsView;
 
         tableView->verticalHeader()->hide();
-        tableView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         tableView->setModel(model->getRecentRequestsTableModel());
-        tableView->setAlternatingRowColors(true);
+        connect(model->getRecentRequestsTableModel(), SIGNAL(rowsInserted(QModelIndex, int, int)),
+                this, SLOT(updateHistoryEmptyState()));
+        connect(model->getRecentRequestsTableModel(), SIGNAL(rowsRemoved(QModelIndex, int, int)),
+                this, SLOT(updateHistoryEmptyState()));
+        connect(model->getRecentRequestsTableModel(), SIGNAL(modelReset()),
+                this, SLOT(updateHistoryEmptyState()));
+        updateHistoryEmptyState();
+        new WalletTableDelegate(tableView, -1, RecentRequestsTableModel::Amount);
+        tableView->horizontalHeader()->setMinimumSectionSize(110);
+        tableView->horizontalHeader()->setSectionResizeMode(RecentRequestsTableModel::Label, QHeaderView::Stretch);
+        tableView->horizontalHeader()->setSectionResizeMode(RecentRequestsTableModel::Message, QHeaderView::Stretch);
         tableView->setSelectionBehavior(QAbstractItemView::SelectRows);
         tableView->setSelectionMode(QAbstractItemView::ContiguousSelection);
         tableView->setColumnWidth(RecentRequestsTableModel::Date, DATE_COLUMN_WIDTH);
-        tableView->setColumnWidth(RecentRequestsTableModel::Label, LABEL_COLUMN_WIDTH);
 
         connect(tableView->selectionModel(),
             SIGNAL(selectionChanged(QItemSelection, QItemSelection)), this,
             SLOT(recentRequestsView_selectionChanged(QItemSelection, QItemSelection)));
-        // Last 2 columns are set by the columnResizingFixer, when the table geometry is ready.
-        columnResizingFixer = new GUIUtil::TableViewLastColumnResizingFixer(tableView, AMOUNT_MINIMUM_COLUMN_WIDTH, DATE_COLUMN_WIDTH);
     }
 }
 
@@ -191,14 +199,6 @@ void ReceiveCoinsDialog::on_removeRequestButton_clicked()
     model->getRecentRequestsTableModel()->removeRows(firstIndex.row(), selection.length(), firstIndex.parent());
 }
 
-// We override the virtual resizeEvent of the QWidget to adjust tables column
-// sizes as the tables width is proportional to the dialogs width.
-void ReceiveCoinsDialog::resizeEvent(QResizeEvent* event)
-{
-    QWidget::resizeEvent(event);
-    columnResizingFixer->stretchColumnWidth(RecentRequestsTableModel::Message);
-}
-
 void ReceiveCoinsDialog::keyPressEvent(QKeyEvent* event)
 {
     if (event->key() == Qt::Key_Return) {
@@ -253,4 +253,12 @@ void ReceiveCoinsDialog::copyMessage()
 void ReceiveCoinsDialog::copyAmount()
 {
     copyColumnToClipboard(RecentRequestsTableModel::Amount);
+}
+
+void ReceiveCoinsDialog::updateHistoryEmptyState()
+{
+    const bool empty = !model || !model->getRecentRequestsTableModel() ||
+                       model->getRecentRequestsTableModel()->rowCount(QModelIndex()) == 0;
+    ui->emptyHistoryLabel->setVisible(empty);
+    ui->recentRequestsView->setVisible(!empty);
 }

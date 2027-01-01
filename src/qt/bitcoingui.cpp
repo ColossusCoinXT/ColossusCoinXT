@@ -9,6 +9,7 @@
 #include "context.h"
 #include "bitcoinunits.h"
 #include "clientmodel.h"
+#include "colxwidgets.h"
 #include "guiconstants.h"
 #include "guiutil.h"
 #include "miner.h"
@@ -178,9 +179,6 @@ BitcoinGUI::BitcoinGUI(const NetworkStyle* networkStyle, QWidget* parent) : QMai
                                                                             prevBlocks(0),
                                                                             spinnerFrame(0)
 {
-    /* Open CSS when configured */
-    this->setStyleSheet(GUIUtil::loadStyleSheet());
-
     GUIUtil::restoreWindowGeometry("nWindow", QSize(1250, 700), this);
 
     QString windowTitle = tr("ColossusXT Core") + " - ";
@@ -253,47 +251,42 @@ BitcoinGUI::BitcoinGUI(const NetworkStyle* networkStyle, QWidget* parent) : QMai
     frameBlocks->setContentsMargins(0, 0, 0, 0);
     frameBlocks->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
     QHBoxLayout* frameBlocksLayout = new QHBoxLayout(frameBlocks);
-    frameBlocksLayout->setContentsMargins(3, 0, 3, 0);
-    frameBlocksLayout->setSpacing(3);
+    frameBlocksLayout->setContentsMargins(10, 4, 8, 4);
+    frameBlocksLayout->setSpacing(9);
     unitDisplayControl = new UnitDisplayStatusBarControl();
     labelStakingIcon = new QLabel();
     labelAutoMintIcon = new QPushButton();
     labelAutoMintIcon->setObjectName("labelAutoMintIcon");
     labelAutoMintIcon->setFlat(true); // Make the button look like a label, but clickable
-    labelAutoMintIcon->setStyleSheet("QPushButton { background-color: rgba(255, 255, 255, 0); border:0; border-radius:0; padding:0; }");
-    labelAutoMintIcon->setMaximumSize(STATUSBAR_ICONSIZE, STATUSBAR_ICONSIZE);
+    labelAutoMintIcon->setFixedSize(24, 24);
+    labelAutoMintIcon->setIconSize(QSize(STATUSBAR_ICONSIZE, STATUSBAR_ICONSIZE));
+    labelAutoMintIcon->setCursor(Qt::PointingHandCursor);
     labelEncryptionIcon = new QPushButton();
     labelEncryptionIcon->setObjectName("labelEncryptionIcon");
     labelEncryptionIcon->setFlat(true); // Make the button look like a label, but clickable
-    labelEncryptionIcon->setStyleSheet("QPushButton { background-color: rgba(255, 255, 255, 0); border:0; border-radius:0; padding:0; }");
-    labelEncryptionIcon->setMaximumSize(STATUSBAR_ICONSIZE, STATUSBAR_ICONSIZE);
+    labelEncryptionIcon->setFixedSize(24, 24);
+    labelEncryptionIcon->setIconSize(QSize(STATUSBAR_ICONSIZE, STATUSBAR_ICONSIZE));
+    labelEncryptionIcon->setCursor(Qt::PointingHandCursor);
     labelConnectionsIcon = new QPushButton();
     labelConnectionsIcon->setObjectName("labelConnectionsIcon");
     labelConnectionsIcon->setFlat(true); // Make the button look like a label, but clickable
-    labelConnectionsIcon->setStyleSheet("QPushButton { background-color: rgba(255, 255, 255, 0); border:0; border-radius:0; padding:0; }");
-    labelConnectionsIcon->setMaximumSize(STATUSBAR_ICONSIZE, STATUSBAR_ICONSIZE);
+    labelConnectionsIcon->setFixedSize(24, 24);
+    labelConnectionsIcon->setIconSize(QSize(STATUSBAR_ICONSIZE, STATUSBAR_ICONSIZE));
+    labelConnectionsIcon->setCursor(Qt::PointingHandCursor);
     labelBlocksIcon = new QLabel();
 #ifdef ENABLE_WALLET
     if (enableWallet) {
-        frameBlocksLayout->addStretch();
         frameBlocksLayout->addWidget(unitDisplayControl);
-        frameBlocksLayout->addStretch();
         frameBlocksLayout->addWidget(labelEncryptionIcon);
-        frameBlocksLayout->addStretch();
         frameBlocksLayout->addWidget(labelStakingIcon);
-        frameBlocksLayout->addStretch();
         frameBlocksLayout->addWidget(labelAutoMintIcon);
     }
 #endif // ENABLE_WALLET
-    frameBlocksLayout->addStretch();
     labelNetworkInfo = new QLabel();
     labelNetworkInfo->setObjectName("labelNetworkInfo");
     frameBlocksLayout->addWidget(labelNetworkInfo);
-    frameBlocksLayout->addStretch();
     frameBlocksLayout->addWidget(labelConnectionsIcon);
-    frameBlocksLayout->addStretch();
     frameBlocksLayout->addWidget(labelBlocksIcon);
-    frameBlocksLayout->addStretch();
 
     // Progress bar and label for blocks download
     progressBarLabel = new QLabel();
@@ -307,17 +300,11 @@ BitcoinGUI::BitcoinGUI(const NetworkStyle* networkStyle, QWidget* parent) : QMai
     progressBarDownloadUpdate->setVisible(false);
     progressBarDownloadUpdate->setMaximum(100);
 
-    // Override style sheet for progress bar for styles that have a segmented progress bar,
-    // as they make the text unreadable (workaround for issue #1071)
-    // See https://qt-project.org/doc/qt-4.8/gallery.html
-    QString curStyle = QApplication::style()->metaObject()->className();
-    if (curStyle == "QWindowsStyle" || curStyle == "QWindowsXPStyle") {
-        progressBar->setStyleSheet(PROGRESS_BAR_STYLE);
-        progressBarDownloadUpdate->setStyleSheet(PROGRESS_BAR_STYLE);
-    }
-
+    statusBar()->setObjectName("WalletStatusBar");
+    progressBar->setMinimumWidth(180);
+    progressBar->setMaximumWidth(700);
     statusBar()->addWidget(progressBarLabel);
-    statusBar()->addWidget(progressBar);
+    statusBar()->addWidget(progressBar, 1);
     statusBar()->addWidget(progressBarDownloadUpdate);
     statusBar()->addPermanentWidget(frameBlocks);
 
@@ -517,9 +504,9 @@ void BitcoinGUI::createActions(const NetworkStyle* networkStyle)
     backupWalletAction->setStatusTip(tr("Backup wallet to another location"));
     changePassphraseAction = new QAction(QIcon(":/icons/" + theme + "/key"), tr("&Change Passphrase..."), this);
     changePassphraseAction->setStatusTip(tr("Change the passphrase used for wallet encryption"));
-    unlockWalletAction = new QAction(tr("&Unlock Wallet..."), this);
+    unlockWalletAction = new QAction(QIcon(":/icons/" + theme + "/lock_open"), tr("&Unlock Wallet..."), this);
     unlockWalletAction->setToolTip(tr("Unlock wallet"));
-    lockWalletAction = new QAction(tr("&Lock Wallet"), this);
+    lockWalletAction = new QAction(QIcon(":/icons/" + theme + "/lock_closed"), tr("&Lock Wallet"), this);
     signMessageAction = new QAction(QIcon(":/icons/" + theme + "/edit"), tr("Sign &message..."), this);
     signMessageAction->setStatusTip(tr("Sign messages with your ColossusXT addresses to prove you own them"));
     verifyMessageAction = new QAction(QIcon(":/icons/" + theme + "/transaction_0"), tr("&Verify message..."), this);
@@ -597,41 +584,166 @@ void BitcoinGUI::createActions(const NetworkStyle* networkStyle)
 #endif // ENABLE_WALLET
 }
 
-// FOLLOW-UP 11a task 1 + FOLLOW-UP 13 phase C: reserve a uniform icon slot on every
-// dropdown item so the text of icon-less items (e.g. "Blockchain explorer" in Tools) starts
-// at the same x as items that carry an icon, and add a ~10px gap between icon and text.
-// Qt 5.6 exposes neither QMenu::setIconSize nor an icon-to-text spacing in the stylesheet,
-// so the gap is created by widening each icon pixmap with a transparent right margin (the
-// icon column width = max icon width, which pushes the text right). Icon-less items get a
-// transparent placeholder of the same total width to stay aligned. Display-only (no text,
-// no wallet logic). The 12px left/right padding is applied via the QMenu::item rule.
-static void colxReserveMenuIconSlot(QMenu* menu)
+// Menu icons are drawn as distinct monochrome symbols so the menu stays
+// consistent without flattening coloured source art into indistinct shapes.
+enum class MenuSymbol {
+    Information, Terminal, Network, Peers, Repair, Bootstrap, Edit, AddressBook,
+    Folder, Explorer, Open, Save, Sign, Verify, Multi, Exit,
+    Encrypt, Passphrase, Unlock, Lock, Bip38, MultiSend, Options, AboutColx, AboutQt
+};
+
+static QIcon colxMenuIcon(MenuSymbol symbol)
 {
-    if (!menu) {
-        return;
-    }
-    const int SLOT = 16; // reserved icon slot width
-    const int GAP = 10;  // icon-to-text gap (phase C)
-    QPixmap blank(SLOT + GAP, SLOT);
-    blank.fill(Qt::transparent);
-    const QIcon blankIcon(blank);
-    foreach (QAction* action, menu->actions()) {
-        if (action->isSeparator()) {
-            continue;
+    using S = MenuSymbol;
+    QPixmap pixmap(54, 54);
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.scale(2.25, 2.25);
+    painter.setPen(QPen(QColor("#a7b6c4"), 1.65, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    painter.setBrush(Qt::NoBrush);
+    QPainterPath path;
+    switch (symbol) {
+    case S::Information:
+        painter.drawEllipse(QRectF(3, 3, 18, 18));
+        painter.drawPoint(QPointF(12, 8));
+        painter.drawLine(QPointF(12, 11), QPointF(12, 17));
+        break;
+    case S::Terminal:
+        painter.drawRoundedRect(QRectF(2.5, 3.5, 19, 17), 3, 3);
+        painter.drawLine(QPointF(6, 9), QPointF(9, 12));
+        painter.drawLine(QPointF(9, 12), QPointF(6, 15));
+        painter.drawLine(QPointF(12, 15), QPointF(18, 15));
+        break;
+    case S::Network:
+    case S::Multi:
+        painter.drawLine(QPointF(12, 12), QPointF(5, 6));
+        painter.drawLine(QPointF(12, 12), QPointF(19, 6));
+        painter.drawLine(QPointF(12, 12), QPointF(5, 18));
+        painter.drawLine(QPointF(12, 12), QPointF(19, 18));
+        painter.drawEllipse(QPointF(12, 12), 2.5, 2.5);
+        for (const QPointF& point : {QPointF(5,6), QPointF(19,6), QPointF(5,18), QPointF(19,18)})
+            painter.drawEllipse(point, 2, 2);
+        break;
+    case S::Peers:
+        for (int i=0;i<3;++i) {
+            painter.drawEllipse(QPointF(6, 6 + i*6), 1.6, 1.6);
+            painter.drawLine(QPointF(11, 6 + i*6), QPointF(19, 6 + i*6));
         }
-        QIcon ic = action->icon();
-        if (ic.isNull()) {
-            action->setIcon(blankIcon);
-            continue;
+        break;
+    case S::Repair:
+        painter.drawEllipse(QRectF(4, 4, 14, 14));
+        painter.drawLine(QPointF(8, 8), QPointF(14, 14));
+        painter.drawLine(QPointF(7, 17), QPointF(4, 20));
+        break;
+    case S::Bootstrap:
+        painter.drawArc(QRectF(3, 8, 18, 12), 0, 180*16);
+        painter.drawArc(QRectF(7, 4, 12, 14), 0, 180*16);
+        painter.drawLine(QPointF(12, 12), QPointF(12, 19));
+        painter.drawLine(QPointF(9, 16), QPointF(12, 19));
+        painter.drawLine(QPointF(15, 16), QPointF(12, 19));
+        break;
+    case S::Edit:
+    case S::Sign:
+        path.moveTo(5, 17); path.lineTo(16, 6); path.lineTo(19, 9); path.lineTo(8, 20); path.lineTo(4, 21); path.closeSubpath();
+        painter.drawPath(path);
+        painter.drawLine(QPointF(13, 9), QPointF(16, 12));
+        break;
+    case S::AddressBook:
+        painter.drawRoundedRect(QRectF(5, 3, 15, 18), 2, 2);
+        painter.drawLine(QPointF(2, 7), QPointF(5, 7));
+        painter.drawLine(QPointF(2, 12), QPointF(5, 12));
+        painter.drawLine(QPointF(2, 17), QPointF(5, 17));
+        painter.drawEllipse(QPointF(12.5, 9), 2.1, 2.1);
+        painter.drawArc(QRectF(8.5, 12, 8, 6), 0, 180*16);
+        break;
+    case S::Folder:
+        path.moveTo(3, 7); path.lineTo(10, 7); path.lineTo(12, 9); path.lineTo(21, 9);
+        path.lineTo(19, 19); path.lineTo(4, 19); path.closeSubpath(); painter.drawPath(path);
+        break;
+    case S::Explorer:
+        painter.drawEllipse(QRectF(3.5, 3.5, 12, 12));
+        painter.drawLine(QPointF(13, 13), QPointF(20, 20));
+        break;
+    case S::Open:
+        painter.drawRect(QRectF(4, 3.5, 12, 17));
+        painter.drawLine(QPointF(10, 12), QPointF(21, 12));
+        painter.drawLine(QPointF(17, 8), QPointF(21, 12));
+        painter.drawLine(QPointF(17, 16), QPointF(21, 12));
+        break;
+    case S::Save:
+        painter.drawRoundedRect(QRectF(4, 3.5, 16, 17), 2, 2);
+        painter.drawRect(QRectF(8, 4, 8, 6));
+        painter.drawRect(QRectF(8, 14, 8, 6));
+        break;
+    case S::Verify:
+        painter.drawRect(QRectF(3.5, 4, 17, 16));
+        painter.drawLine(QPointF(7, 12), QPointF(10, 15));
+        painter.drawLine(QPointF(10, 15), QPointF(17, 8));
+        break;
+    case S::Exit:
+        painter.drawRect(QRectF(3, 4, 10, 16));
+        painter.drawLine(QPointF(9, 12), QPointF(21, 12));
+        painter.drawPolyline(QPolygonF({{17, 8}, {21, 12}, {17, 16}}));
+        break;
+    case S::Lock:
+    case S::Unlock:
+        painter.drawRoundedRect(QRectF(5, 10, 14, 11), 2, 2);
+        if (symbol == S::Unlock) painter.drawArc(QRectF(7, 2, 10, 12), 0, 180 * 16);
+        else painter.drawArc(QRectF(7, 3, 10, 14), 0, 180 * 16);
+        painter.drawLine(QPointF(7, 8), QPointF(7, 10));
+        painter.drawPoint(QPointF(12, 15));
+        break;
+    case S::Encrypt:
+        painter.drawPolygon(QPolygonF({{12, 2}, {20, 6}, {19, 15}, {16, 19}, {12, 22}, {8, 19}, {5, 15}, {4, 6}}));
+        painter.drawPolyline(QPolygonF({{8, 12}, {11, 15}, {16, 9}}));
+        break;
+    case S::Passphrase:
+        painter.drawEllipse(QRectF(3, 3, 10, 10));
+        painter.drawPolyline(QPolygonF({{11, 11}, {21, 21}, {17, 21}, {17, 17}, {14, 17}}));
+        break;
+    case S::Bip38:
+        painter.drawRoundedRect(QRectF(3, 4, 18, 16), 2, 2);
+        for (int x : {7, 12, 17}) {
+            painter.drawLine(QPointF(x, 8), QPointF(x, 12));
+            painter.drawPoint(QPointF(x, 16));
         }
-        QPixmap base = ic.pixmap(SLOT, SLOT);
-        QPixmap wide(base.width() + GAP, base.height());
-        wide.fill(Qt::transparent);
-        QPainter p(&wide);
-        p.drawPixmap(0, 0, base);
-        p.end();
-        action->setIcon(QIcon(wide));
+        break;
+    case S::MultiSend:
+        painter.drawPolyline(QPolygonF({{3, 12}, {9, 12}, {15, 5}, {21, 5}}));
+        painter.drawPolyline(QPolygonF({{9, 12}, {15, 19}, {21, 19}}));
+        for (int y : {5, 19})
+            painter.drawPolyline(QPolygonF({{18, qreal(y - 3)}, {21, qreal(y)}, {18, qreal(y + 3)}}));
+        break;
+    case S::Options:
+        for (int i = 0; i < 3; ++i) {
+            const int y = 5 + i * 7;
+            const int x = i == 1 ? 15 : 9;
+            painter.drawLine(QPointF(3, y), QPointF(x - 2, y));
+            painter.drawEllipse(QPointF(x, y), 2, 2);
+            painter.drawLine(QPointF(x + 2, y), QPointF(21, y));
+        }
+        break;
+    case S::AboutColx:
+        painter.drawPolyline(QPolygonF({{16, 5}, {14, 3}, {5, 3}, {3, 5}, {3, 13}, {5, 15}, {13, 15}, {16, 12}}));
+        painter.drawPolyline(QPolygonF({{8, 19}, {10, 21}, {19, 21}, {21, 19}, {21, 11}, {19, 9}, {11, 9}, {8, 12}}));
+        break;
+    case S::AboutQt:
+        painter.drawRoundedRect(QRectF(2.5, 4, 19, 16), 2, 2);
+        painter.drawEllipse(QRectF(5.5, 8, 7, 8));
+        painter.drawLine(QPointF(9.5, 13), QPointF(13, 17));
+        painter.drawPolyline(QPolygonF({{16, 8}, {16, 15}, {18.5, 15}}));
+        painter.drawLine(QPointF(14.5, 11), QPointF(18.5, 11));
+        break;
     }
+    painter.end();
+    return QIcon(pixmap);
+}
+
+static void addMenuAction(QMenu* menu, QAction* action, MenuSymbol symbol)
+{
+    action->setIcon(colxMenuIcon(symbol));
+    menu->addAction(action);
 }
 
 void BitcoinGUI::createMenuBar()
@@ -647,144 +759,85 @@ void BitcoinGUI::createMenuBar()
     // Configure the menus
     QMenu* file = appMenuBar->addMenu(tr("&File"));
     if (walletFrame) {
-        file->addAction(openAction);
-        file->addAction(backupWalletAction);
-        file->addAction(signMessageAction);
-        file->addAction(verifyMessageAction);
+        addMenuAction(file, openAction, MenuSymbol::Open);
+        addMenuAction(file, backupWalletAction, MenuSymbol::Save);
+        addMenuAction(file, signMessageAction, MenuSymbol::Sign);
+        addMenuAction(file, verifyMessageAction, MenuSymbol::Verify);
         file->addSeparator();
-        file->addAction(usedSendingAddressesAction);
-        file->addAction(usedReceivingAddressesAction);
+        addMenuAction(file, usedSendingAddressesAction, MenuSymbol::AddressBook);
+        addMenuAction(file, usedReceivingAddressesAction, MenuSymbol::AddressBook);
         file->addSeparator();
-        file->addAction(multisigCreateAction);
-        file->addAction(multisigSpendAction);
-        file->addAction(multisigSignAction);
+        addMenuAction(file, multisigCreateAction, MenuSymbol::Multi);
+        addMenuAction(file, multisigSpendAction, MenuSymbol::MultiSend);
+        addMenuAction(file, multisigSignAction, MenuSymbol::Sign);
         file->addSeparator();
     }
-    file->addAction(quitAction);
+    addMenuAction(file, quitAction, MenuSymbol::Exit);
 
     QMenu* settings = appMenuBar->addMenu(tr("&Settings"));
     if (walletFrame) {
-        settings->addAction(encryptWalletAction);
-        settings->addAction(changePassphraseAction);
-        settings->addAction(unlockWalletAction);
-        settings->addAction(lockWalletAction);
-        settings->addAction(bip38ToolAction);
-        settings->addAction(multiSendAction);
+        addMenuAction(settings, encryptWalletAction, MenuSymbol::Encrypt);
+        addMenuAction(settings, changePassphraseAction, MenuSymbol::Passphrase);
+        addMenuAction(settings, unlockWalletAction, MenuSymbol::Unlock);
+        addMenuAction(settings, lockWalletAction, MenuSymbol::Lock);
+        addMenuAction(settings, bip38ToolAction, MenuSymbol::Bip38);
+        addMenuAction(settings, multiSendAction, MenuSymbol::MultiSend);
         settings->addSeparator();
     }
-    settings->addAction(optionsAction);
+    addMenuAction(settings, optionsAction, MenuSymbol::Options);
 
     if (walletFrame) {
         QMenu* tools = appMenuBar->addMenu(tr("&Tools"));
-        tools->addAction(openInfoAction);
-        tools->addAction(openRPCConsoleAction);
-        tools->addAction(openNetworkAction);
-        tools->addAction(openPeersAction);
-        tools->addAction(openRepairAction);
-        tools->addAction(openBootstrapAction);
+        addMenuAction(tools, openInfoAction, MenuSymbol::Information);
+        addMenuAction(tools, openRPCConsoleAction, MenuSymbol::Terminal);
+        addMenuAction(tools, openNetworkAction, MenuSymbol::Network);
+        addMenuAction(tools, openPeersAction, MenuSymbol::Peers);
+        addMenuAction(tools, openRepairAction, MenuSymbol::Repair);
+        addMenuAction(tools, openBootstrapAction, MenuSymbol::Bootstrap);
         tools->addSeparator();
-        tools->addAction(openConfEditorAction);
-        tools->addAction(openMNConfEditorAction);
-        tools->addAction(showBackupsAction);
-        tools->addAction(openBlockExplorerAction);
-        colxReserveMenuIconSlot(tools);
+        addMenuAction(tools, openConfEditorAction, MenuSymbol::Edit);
+        addMenuAction(tools, openMNConfEditorAction, MenuSymbol::Edit);
+        addMenuAction(tools, showBackupsAction, MenuSymbol::Folder);
+        addMenuAction(tools, openBlockExplorerAction, MenuSymbol::Explorer);
     }
 
     QMenu* help = appMenuBar->addMenu(tr("&Help"));
-    help->addAction(showHelpMessageAction);
+    addMenuAction(help, showHelpMessageAction, MenuSymbol::Terminal);
     help->addSeparator();
-    help->addAction(aboutAction);
-    help->addAction(aboutQtAction);
-
-    // FOLLOW-UP 11a task 1: uniform icon slot + column width on all four dropdowns.
-    // (tools is handled inside its walletFrame block above, where it is in scope.)
-    colxReserveMenuIconSlot(file);
-    colxReserveMenuIconSlot(settings);
-    colxReserveMenuIconSlot(help);
+    addMenuAction(help, aboutAction, MenuSymbol::AboutColx);
+    addMenuAction(help, aboutQtAction, MenuSymbol::AboutQt);
 }
 
 void BitcoinGUI::createToolBars()
 {
-    QString theme = GUIUtil::getThemeName();
-
     if (walletFrame) {
-        QToolBar* toolbar = new QToolBar(tr("Tabs toolbar"));
-        toolbar->setObjectName("Main-Toolbar"); // Name for CSS addressing
-        toolbar->setToolButtonStyle(Qt::ToolButtonTextOnly);
-        
-        // Add smaller logo at the start of the toolbar
-        QLabel* logo = new QLabel(this);
-        logo->setObjectName("ToolbarLogo");
-        logo->setMinimumSize(QSize(80, 30));
-        // Scale the horizontal wordmark down to a header height (was rendering at natural 720px = too bombastic).
-        QPixmap logoPixmap(":/images/default/logo");
-        logoPixmap = logoPixmap.scaledToHeight(40, Qt::SmoothTransformation);
-        logo->setPixmap(logoPixmap);
-        logo->setFixedSize(logoPixmap.size());
-        toolbar->addWidget(logo);
+        auto* container = new QWidget(this);
+        auto* layout = new QVBoxLayout(container);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->setSpacing(0);
 
-        // Push the nav + lock group to the right, away from the logo (website header).
-        QWidget* spacerLeft = new QWidget();
-        spacerLeft->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-        toolbar->addWidget(spacerLeft);
-
+        auto* header = new WalletHeader(tr("Tabs toolbar"), container);
+        QToolBar* toolbar = header->navigation;
         toolbar->addAction(overviewAction);
         toolbar->addAction(sendCoinsAction);
         toolbar->addAction(receiveCoinsAction);
         toolbar->addAction(historyAction);
         toolbar->addAction(privacyAction);
-
         if (masternodeAction)
             toolbar->addAction(masternodeAction);
-
         if (governanceAction)
             toolbar->addAction(governanceAction);
-
-        // Lock/unlock button on the right side of the header (website style).
-        QWidget* spacer = new QWidget();
-        spacer->setFixedWidth(12); // small gap between nav and lock, keeps them grouped right
-        toolbar->addWidget(spacer);
-
-        lockButton = new QToolButton(this);
-        lockButton->setObjectName("LockButton");
-        lockButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-        lockButton->setIconSize(QSize(18, 18)); // toolbar iconSize is 0; set explicitly so the lock shows
-        lockButton->setCursor(Qt::PointingHandCursor);
-        lockButton->setText(tr("Unlock Wallet"));
-        connect(lockButton, SIGNAL(clicked()), walletFrame, SLOT(toggleLockWallet()));
-        toolbar->addWidget(lockButton);
-
-        toolbar->setMovable(false); // remove unused icon in upper left corner
-        toolbar->setOrientation(Qt::Horizontal);
-        toolbar->setIconSize(QSize(0, 0)); // No icons, text only
-        // FOLLOW-UP 7 task 8: QToolBar::setIconSize propagates to every QToolButton in
-        // the toolbar (including addWidget ones), so the (0,0) above reset the lock
-        // button's icon size and hid the lock icon. Re-assert it here, after the reset.
-        // FOLLOW-UP 9 task 5: also re-assert ToolButtonTextBesideIcon so the Phosphor
-        // lock/lock-open icon stays visible next to the text even though the toolbar
-        // itself is ToolButtonTextOnly (nav buttons remain text-only). Text unchanged.
-        if (lockButton) {
-            lockButton->setIconSize(QSize(18, 18));
-            lockButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-        }
         overviewAction->setChecked(true);
-        
-        QLayout* lay = toolbar->layout();
-        for(int i = 0; i < lay->count(); ++i)
-            lay->itemAt(i)->setAlignment(Qt::AlignLeft);
 
-        /** Create additional container for toolbar and walletFrame and make it the central widget.
-            This is a workaround mostly for toolbar styling on Mac OS but should work fine for every other OSes too.
-        */
-        QVBoxLayout* layout = new QVBoxLayout;
-        layout->addWidget(toolbar);
-        layout->addWidget(walletFrame);
-        layout->setSpacing(0);
-        layout->setContentsMargins(QMargins());
-        layout->setDirection(QBoxLayout::TopToBottom);
-        QWidget* containerWidget = new QWidget();
-        containerWidget->setLayout(layout);
-        setCentralWidget(containerWidget);
+        lockButton = header->lock;
+        lockButton->setText(tr("Unlock Wallet"));
+        lockButton->setIcon(WalletHeader::lockIcon(":/icons/" + GUIUtil::getThemeName() + "/lock_closed"));
+        connect(lockButton, SIGNAL(clicked()), walletFrame, SLOT(toggleLockWallet()));
+
+        layout->addWidget(header);
+        layout->addWidget(new GlowLine(container));
+        layout->addWidget(walletFrame, 1);
+        setCentralWidget(container);
     }
 
     // FOLLOW-UP 13 phase B: apply saved (or default 75% centred) window geometry.
@@ -1530,7 +1583,7 @@ void BitcoinGUI::setEncryptionStatus(int status)
             lockButton->show();
             lockButton->setText(tr("Lock Wallet"));
             lockButton->setToolTip(tr("Lock wallet"));
-            lockButton->setIcon(QIcon(":/icons/" + theme + "/lock_open"));
+            lockButton->setIcon(WalletHeader::lockIcon(":/icons/" + theme + "/lock_open"));
         }
         break;
     case WalletModel::UnlockedForAnonymizationOnly:
@@ -1546,7 +1599,7 @@ void BitcoinGUI::setEncryptionStatus(int status)
             lockButton->show();
             lockButton->setText(tr("Lock Wallet"));
             lockButton->setToolTip(tr("Lock wallet"));
-            lockButton->setIcon(QIcon(":/icons/" + theme + "/lock_open"));
+            lockButton->setIcon(WalletHeader::lockIcon(":/icons/" + theme + "/lock_open"));
         }
         break;
     case WalletModel::Locked:
@@ -1562,7 +1615,7 @@ void BitcoinGUI::setEncryptionStatus(int status)
             lockButton->show();
             lockButton->setText(tr("Unlock Wallet"));
             lockButton->setToolTip(tr("Unlock wallet"));
-            lockButton->setIcon(QIcon(":/icons/" + theme + "/lock_closed"));
+            lockButton->setIcon(WalletHeader::lockIcon(":/icons/" + theme + "/lock_closed"));
         }
         break;
     }

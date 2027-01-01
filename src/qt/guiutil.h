@@ -225,6 +225,9 @@ QString getIconPath(const QString& name);
 /** Return default text color for the current theme */
 QColor getForegroundColor();
 
+/** High-contrast feedback for status text in both built-in themes. */
+QString feedbackStyle(bool success);
+
 /* Convert QString to OS specific boost path through UTF-8 */
 boost::filesystem::path qstringToBoostPath(const QString& path);
 

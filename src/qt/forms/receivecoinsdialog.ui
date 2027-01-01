@@ -11,11 +11,14 @@
    </rect>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout" stretch="0">
+   <property name="spacing"><number>0</number></property>
+   <property name="bottomMargin"><number>16</number></property>
+   <property name="rightMargin"><number>24</number></property>
+   <property name="topMargin"><number>18</number></property>
+   <property name="leftMargin"><number>24</number></property>
    <item>
     <layout class="QVBoxLayout" name="verticalLayout_Master" stretch="0,1">
-     <property name="spacing">
-      <number>0</number>
-     </property>
+     <property name="spacing"><number>12</number></property>
      <item>
       <widget class="QFrame" name="frame_Header">
        <layout class="QVBoxLayout" name="verticalLayout_8">
@@ -37,14 +40,14 @@
            <widget class="QLabel" name="labelOverviewHeaderLeft">
             <property name="minimumSize">
              <size>
-              <width>464</width>
-              <height>60</height>
+              <width>0</width>
+              <height>36</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
               <width>16777215</width>
-              <height>60</height>
+              <height>36</height>
              </size>
             </property>
             <property name="font">
@@ -55,7 +58,7 @@
              </font>
             </property>
             <property name="text">
-             <string>RECEIVE</string>
+             <string>Receive</string>
             </property>
            </widget>
           </item>
@@ -76,14 +79,14 @@
            <widget class="QLabel" name="labelOverviewHeaderRight">
             <property name="minimumSize">
              <size>
-              <width>464</width>
-              <height>60</height>
+              <width>0</width>
+              <height>36</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
               <width>16777215</width>
-              <height>60</height>
+              <height>36</height>
              </size>
             </property>
             <property name="font">
@@ -106,19 +109,12 @@
      </item>
      <item>
       <widget class="QFrame" name="frame_BG">
-       <layout class="QVBoxLayout" name="verticalLayout_5">
-        <property name="leftMargin">
-         <number>6</number>
-        </property>
-        <property name="topMargin">
-         <number>6</number>
-        </property>
-        <property name="rightMargin">
-         <number>6</number>
-        </property>
-        <property name="bottomMargin">
-         <number>6</number>
-        </property>
+       <layout class="QVBoxLayout" name="verticalLayout_5" stretch="0,1">
+        <property name="spacing"><number>12</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="leftMargin"><number>0</number></property>
         <item>
          <widget class="HudCard" name="frame2">
           <property name="sizePolicy">
@@ -134,8 +130,15 @@
            <enum>QFrame::Sunken</enum>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_3">
+           <property name="spacing"><number>10</number></property>
+           <property name="bottomMargin"><number>14</number></property>
+           <property name="rightMargin"><number>18</number></property>
+           <property name="topMargin"><number>14</number></property>
+           <property name="leftMargin"><number>18</number></property>
            <item>
             <layout class="QGridLayout" name="gridLayout">
+             <property name="verticalSpacing"><number>8</number></property>
+             <property name="horizontalSpacing"><number>12</number></property>
              <item row="7" column="2">
               <widget class="QCheckBox" name="reuseAddress">
                <property name="toolTip">
@@ -244,6 +247,7 @@
              </item>
              <item row="8" column="2">
               <layout class="QHBoxLayout" name="horizontalLayout">
+               <property name="spacing"><number>10</number></property>
                <item>
                 <widget class="QPushButton" name="receiveButton">
                  <property name="minimumSize">
@@ -299,19 +303,6 @@
                </item>
               </layout>
              </item>
-             <item row="9" column="2">
-              <spacer name="verticalSpacer">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>20</width>
-                 <height>40</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
             </layout>
            </item>
           </layout>
@@ -331,7 +322,12 @@
           <property name="frameShadow">
            <enum>QFrame::Raised</enum>
           </property>
-          <layout class="QVBoxLayout" name="verticalLayout_2">
+          <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,1,1,0">
+           <property name="spacing"><number>12</number></property>
+           <property name="bottomMargin"><number>16</number></property>
+           <property name="rightMargin"><number>18</number></property>
+           <property name="topMargin"><number>16</number></property>
+           <property name="leftMargin"><number>18</number></property>
            <item>
             <widget class="QLabel" name="label_6">
              <property name="font">
@@ -341,7 +337,7 @@
               </font>
              </property>
              <property name="text">
-              <string>Requested payments history</string>
+              <string>Payment request history</string>
              </property>
             </widget>
            </item>
@@ -396,7 +392,22 @@
             </widget>
            </item>
            <item>
+            <widget class="QLabel" name="emptyHistoryLabel">
+             <property name="wordWrap"><bool>true</bool></property>
+             <property name="text">
+              <string>No payment requests yet</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
             <layout class="QHBoxLayout" name="horizontalLayout_2">
+             <property name="spacing"><number>10</number></property>
              <item>
               <widget class="QPushButton" name="showRequestButton">
                <property name="enabled">

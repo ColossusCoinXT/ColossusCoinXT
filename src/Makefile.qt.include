@@ -156,7 +156,11 @@ BITCOIN_QT_H = \
   qt/blockexplorer.h \
   qt/clientmodel.h \
   qt/coincontroldialog.h \
+  qt/coincontrolcolumns.h \
   qt/coincontroltreewidget.h \
+  qt/colxformat.h \
+  qt/colxicons.h \
+  qt/colxwidgets.h \
   qt/csvmodelwriter.h \
   qt/obfuscationconfig.h \
   qt/editaddressdialog.h \
@@ -206,6 +210,7 @@ BITCOIN_QT_H = \
   qt/walletframe.h \
   qt/walletmodel.h \
   qt/walletmodeltransaction.h \
+  qt/wallettable.h \
   qt/walletview.h \
   qt/winshutdownmonitor.h \
   qt/zpivcontroldialog.h
@@ -421,6 +426,10 @@ endif
 
 RES_IMAGES = \
   qt/res/images/default/about.png \
+  qt/res/images/default/chevron-down.xpm \
+  qt/res/images/default/chevron-up.xpm \
+  qt/res/images/default/check.xpm \
+  qt/res/images/default/overview-logo.png \
   qt/res/images/default/splash.png \
   qt/res/images/default/splash_testnet.png \
   qt/res/images/default/colx_logo_horizontal.png \

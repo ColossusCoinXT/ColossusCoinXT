@@ -5,6 +5,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "askpassphrasedialog.h"
+#include "colxwidgets.h"
 #include "ui_askpassphrasedialog.h"
 
 #include "guiconstants.h"
@@ -26,11 +27,16 @@ AskPassphraseDialog::AskPassphraseDialog(Mode mode, QWidget* parent, WalletModel
                                                                                                             fCapsLock(false)
 {
     ui->setupUi(this);
-    this->setStyleSheet(GUIUtil::loadStyleSheet());
 
-    // Primary tier for the OK button via CSS (object name only, no text change).
-    if (ui->buttonBox->button(QDialogButtonBox::Ok))
-        ui->buttonBox->button(QDialogButtonBox::Ok)->setObjectName(QStringLiteral("unlockOkButton"));
+    // Give each password mode room to reflow on narrow displays. Hidden fields
+    // continue to be hidden by the mode switch below, and password echo stays masked.
+    ui->verticalLayout->setContentsMargins(18, 16, 18, 14);
+    ui->verticalLayout->setSpacing(12);
+    ui->formLayout->setHorizontalSpacing(14);
+    ui->formLayout->setVerticalSpacing(9);
+    ui->warningLabel->setProperty("role", "securityWarning");
+
+    styleDialogButton(ui->buttonBox->button(QDialogButtonBox::Ok), QStringLiteral("unlockOkButton"));
 
     ui->passEdit1->setMinimumSize(ui->passEdit1->sizeHint());
     ui->passEdit2->setMinimumSize(ui->passEdit2->sizeHint());

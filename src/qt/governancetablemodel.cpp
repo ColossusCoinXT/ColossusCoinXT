@@ -6,6 +6,8 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "governancetablemodel.h"
+#include "guiutil.h"
+#include "wallettable.h"
 #include "masternode-budget.h"
 #include "masternodeconfig.h"
 #include "obfuscation.h"
@@ -63,6 +65,8 @@ QVariant GovernanceTableModel::headerData(int section, Qt::Orientation orientati
                 return tr("URL");
             case TableColumns::hash:
                 return tr("Info");
+            case TableColumns::vote_distribution:
+                return tr("Vote balance");
             }
         }
     }
@@ -85,6 +89,16 @@ QVariant GovernanceTableModel::data(const QModelIndex& index, int role) const
         return dataFont(index);
     else if (role == Qt::ForegroundRole)
         return dataForeground(index);
+    else if (role == Qt::ToolTipRole && index.column() == TableColumns::vote_distribution && index.row() < data_.size()) {
+        const QStringList& row = data_.at(index.row());
+        return tr("Yes %1  ·  No %2  ·  Abstain %3").arg(row.at(vote_yes), row.at(vote_no), row.at(vote_distribution));
+    }
+    else if (role == Qt::UserRole && index.column() == TableColumns::vote_distribution && index.row() < data_.size()) {
+        const QStringList& row = data_.at(index.row());
+        return QVariantList() << row.at(TableColumns::vote_yes).toInt()
+                              << row.at(TableColumns::vote_no).toInt()
+                              << row.at(TableColumns::vote_distribution).toInt();
+    }
     else
         return QVariant();
 }
@@ -94,7 +108,7 @@ QVariant GovernanceTableModel::dataDisplay(const QModelIndex& index) const
     const int i = index.row();
     const int j = index.column();
 
-    if (j == TableColumns::link || j == TableColumns::hash)
+    if (j == TableColumns::link || j == TableColumns::hash || j == TableColumns::vote_distribution)
         return QVariant();
 
     if (i >= 0 && i < data_.size())
@@ -112,15 +126,18 @@ QVariant GovernanceTableModel::dataDecoration(const QModelIndex& index) const
 QVariant GovernanceTableModel::dataAlignment(const QModelIndex& index) const
 {
     if (index.column() == TableColumns::name)
-        return Qt::AlignLeft + Qt::AlignVCenter;
-    else
-        return Qt::AlignCenter;
+        return int(Qt::AlignLeft | Qt::AlignVCenter);
+    if (index.column() == TableColumns::monthly_payment || index.column() == TableColumns::total_payment)
+        return int(Qt::AlignRight | Qt::AlignVCenter);
+    return int(Qt::AlignCenter);
 }
 
 QVariant GovernanceTableModel::dataFont(const QModelIndex& index) const
 {
     const int i = index.row();
     const int j = index.column();
+    if (j == TableColumns::monthly_payment || j == TableColumns::total_payment)
+        return WalletTableDelegate::amountFont();
     if (j == TableColumns::vote_yes || j == TableColumns::vote_no || j == TableColumns::vote_absolute) {
         if (dataAt(i, j) != "0") {
             QFont fontBold;
@@ -134,21 +151,23 @@ QVariant GovernanceTableModel::dataFont(const QModelIndex& index) const
 
 QVariant GovernanceTableModel::dataForeground(const QModelIndex& index) const
 {
-    const QRgb green(0x008007);
+    static const bool light = GUIUtil::getThemeName() == "light";
+    const QColor green(light ? "#136f5a" : "#6fd3b7");
+    const QColor red(light ? "#a72d32" : "#ef8585");
     const int i = index.row();
     const int j = index.column();
     if (j == TableColumns::vote_yes) {
         if (dataAt(i, j) != "0")
-            return QColor(green);
+            return green;
     } else if (j == TableColumns::vote_no) {
         if (dataAt(i, j) != "0")
-            return QColor(Qt::red);
+            return red;
     } else if (j == TableColumns::vote_absolute) {
         int n = dataAt(i, j).toInt();
         if (n > 0)
-            return QColor(green);
+            return green;
         else if (n < 0)
-            return QColor(Qt::red);
+            return red;
     }
 
     return QVariant();
@@ -156,7 +175,7 @@ QVariant GovernanceTableModel::dataForeground(const QModelIndex& index) const
 
 std::vector<int> GovernanceTableModel::columnWidth() const
 {
-    return {100, 90, 90, 50, 50, 50, 120, 120, 50, 50};
+    return {144, 96, 96, 56, 56, 64, 190, 190, 54, 54, 130};
 }
 
 void GovernanceTableModel::updateModel()
@@ -192,6 +211,7 @@ QStringList GovernanceTableModel::proposal2string(const CBudgetProposal& pp) con
     ret.push_back(QString::fromStdString(FormatMoney(pp.GetAmount() * pp.GetTotalPaymentCount())));
     ret.push_back(QString::fromStdString(pp.GetURL()));
     ret.push_back(QString::fromStdString(pp.GetHash().ToString())); // hash
+    ret.push_back(QString::number(pp.GetAbstains()));
 
     assert(ret.size() == TableColumns::column_count);
     return ret;
@@ -214,15 +234,15 @@ bool GovernanceTableModel::passFilter(
         bool showPrevious,
         const QString& filter) const
 {
-    // reject previous if needed
     if (!showPrevious && nHeight > 0 && nHeight > pp.GetBlockEnd())
         return false;
 
     if (filter.trimmed().isEmpty())
         return true;
 
-    for (const QString& s : pps)
-        if (s.contains(filter, Qt::CaseInsensitive))
+    // The distribution is visual only. Keep the original search fields.
+    for (int column = 0; column <= TableColumns::hash; ++column)
+        if (pps.at(column).contains(filter, Qt::CaseInsensitive))
             return true;
 
     return false;

@@ -34,10 +34,7 @@ class ReceiveCoinsDialog : public QDialog
 
 public:
     enum ColumnWidths {
-        DATE_COLUMN_WIDTH = 130,
-        LABEL_COLUMN_WIDTH = 120,
-        AMOUNT_MINIMUM_COLUMN_WIDTH = 160,
-        MINIMUM_COLUMN_WIDTH = 130
+        DATE_COLUMN_WIDTH = 176
     };
 
     explicit ReceiveCoinsDialog(QWidget* parent = 0);
@@ -55,11 +52,9 @@ protected:
 
 private:
     Ui::ReceiveCoinsDialog* ui;
-    GUIUtil::TableViewLastColumnResizingFixer* columnResizingFixer;
     WalletModel* model;
     QMenu* contextMenu;
     void copyColumnToClipboard(int column);
-    virtual void resizeEvent(QResizeEvent* event);
 
 private slots:
     void on_receiveButton_clicked();
@@ -72,6 +67,7 @@ private slots:
     void copyLabel();
     void copyMessage();
     void copyAmount();
+    void updateHistoryEmptyState();
 };
 
 #endif // BITCOIN_QT_RECEIVECOINSDIALOG_H

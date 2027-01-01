@@ -5,6 +5,7 @@
         <file alias="quit">res/icons/default/quit.png</file>
         <file alias="send">res/icons/default/send.png</file>
         <file alias="send_white">res/icons/default/send_white.png</file>
+        <file alias="explorer">res/icons/default/explorer.png</file>
         <file alias="info">res/icons/default/info.png</file>
         <file alias="link">res/icons/default/link.png</file>
         <file alias="send_dark">res/icons/default/send_dark.png</file>
@@ -138,6 +139,10 @@
         <file alias="light">res/css/light.css</file>
     </qresource>
     <qresource prefix="/images/default">
+        <file alias="chevron-down.xpm">res/images/default/chevron-down.xpm</file>
+        <file alias="chevron-up.xpm">res/images/default/chevron-up.xpm</file>
+        <file alias="check.xpm">res/images/default/check.xpm</file>
+        <file alias="overview-logo">res/images/default/overview-logo.png</file>
         <file alias="about">res/images/default/about.png</file>
         <file alias="colx_logo_horizontal">res/images/default/colx_logo_horizontal.png</file>
         <file alias="logo">res/images/default/logo.png</file>

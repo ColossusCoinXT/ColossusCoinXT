@@ -20,6 +20,10 @@
 #include "sync.h"
 #include "ui_interface.h"
 #include "wallet.h"
+#include "util.h"
+#include <QElapsedTimer>
+#include <QThread>
+#include <array>
 #include "walletdb.h" // for BackupWallet
 #include <stdint.h>
 
@@ -29,13 +33,56 @@
 
 using namespace std;
 
+class WalletBalanceTask : public QThread
+{
+public:
+    WalletBalanceTask(CWallet* wallet, unsigned generation) : wallet(wallet), generation(generation) {}
+
+    CWallet* const wallet;
+    const unsigned generation;
+    const CBlockIndex* tip = nullptr;
+    int txLocks = -1;
+    bool complete = false;
+    std::array<CAmount, 11> balances{};
+
+protected:
+    void run() override
+    {
+        QElapsedTimer timer;
+        timer.start();
+        {
+            // Use the same lock order as CWallet::GetLockedCoins.
+            TRY_LOCK(cs_main, mainLock);
+            if (!mainLock || isInterruptionRequested()) return;
+            TRY_LOCK(mempool.cs, mempoolLock);
+            if (!mempoolLock) return;
+            TRY_LOCK(wallet->cs_wallet, walletLock);
+            if (!walletLock) return;
+            tip = chainActive.Tip();
+            if (!tip) return;
+            txLocks = nCompleteTXLocks;
+            const bool watch = wallet->HaveWatchOnly();
+            balances = {{
+                wallet->GetBalance(), wallet->GetUnconfirmedBalance(), wallet->GetImmatureBalance(),
+                wallet->GetZerocoinBalance(false), wallet->GetUnconfirmedZerocoinBalance(), wallet->GetImmatureZerocoinBalance(),
+                watch ? wallet->GetWatchOnlyBalance() : 0,
+                watch ? wallet->GetUnconfirmedWatchOnlyBalance() : 0,
+                watch ? wallet->GetImmatureWatchOnlyBalance() : 0,
+                wallet->GetLockedCoins(), watch ? wallet->GetLockedWatchOnlyBalance() : 0
+            }};
+            complete = true;
+        }
+        LogPrint("qtperf", "Wallet balances: %d ms\n", timer.elapsed());
+    }
+};
+
 WalletModel::WalletModel(CWallet* wallet, OptionsModel* optionsModel, QObject* parent) : QObject(parent), wallet(wallet), optionsModel(optionsModel), addressTableModel(0),
                                                                                          transactionTableModel(0),
                                                                                          recentRequestsTableModel(0),
                                                                                          cachedBalance(0), cachedUnconfirmedBalance(0), cachedImmatureBalance(0),
                                                                                          cachedZerocoinBalance(0), cachedUnconfirmedZerocoinBalance(0), cachedImmatureZerocoinBalance(0),
-                                                                                         cachedEncryptionStatus(Unencrypted),
-                                                                                         cachedNumBlocks(0)
+                                                                                         cachedWatchOnlyBalance(0), cachedWatchUnconfBalance(0),
+                                                                                         cachedWatchImmatureBalance(0), cachedEncryptionStatus(Unencrypted)
 {
     fHaveWatchOnly = wallet->HaveWatchOnly();
     fHaveMultiSig = wallet->HaveMultiSig();
@@ -56,6 +103,11 @@ WalletModel::WalletModel(CWallet* wallet, OptionsModel* optionsModel, QObject* p
 WalletModel::~WalletModel()
 {
     unsubscribeFromCoreSignals();
+    if (balanceTask) {
+        balanceTask->requestInterruption();
+        balanceTask->wait();
+        delete balanceTask;
+    }
 }
 
 CAmount WalletModel::getBalance(const CCoinControl* coinControl) const
@@ -82,11 +134,6 @@ CAmount WalletModel::getUnconfirmedBalance() const
 CAmount WalletModel::getImmatureBalance() const
 {
     return wallet->GetImmatureBalance();
-}
-
-CAmount WalletModel::getLockedBalance() const
-{
-    return wallet->GetLockedCoins();
 }
 
 CAmount WalletModel::getZerocoinBalance() const
@@ -135,82 +182,83 @@ void WalletModel::updateStatus()
 
 void WalletModel::pollBalanceChanged()
 {
-    // Get required locks upfront. This avoids the GUI from getting stuck on
-    // periodical polls if the core is holding the locks for a longer time -
-    // for example, during a wallet rescan.
-    TRY_LOCK(cs_main, lockMain);
-    if (!lockMain)
-        return;
-    TRY_LOCK(wallet->cs_wallet, lockWallet);
-    if (!lockWallet)
-        return;
-
-    if (fForceCheckBalanceChanged || chainActive.Height() != cachedNumBlocks || nZeromintPercentage != cachedZeromintPercentage || cachedTxLocks != nCompleteTXLocks) {
-        fForceCheckBalanceChanged = false;
-
-        // Balance and number of transactions might have changed
-        cachedNumBlocks = chainActive.Height();
-        cachedZeromintPercentage = nZeromintPercentage;
-
-        checkBalanceChanged();
-        if (transactionTableModel) {
-            transactionTableModel->updateConfirmations();
+    bool refreshAll = false;
+    bool refreshStatus = false;
+    {
+        TRY_LOCK(cs_main, mainLock);
+        if (!mainLock) return;
+        const CBlockIndex* tip = chainActive.Tip();
+        const int txLocks = nCompleteTXLocks;
+        refreshAll = (observedTip && !chainActive.Contains(observedTip)) ||
+                     (observedTxLocks >= 0 && observedTxLocks != txLocks);
+        refreshStatus = (tip != observedTip || txLocks != observedTxLocks || fForceCheckBalanceChanged);
+        if (refreshStatus || observedZeromintPercentage != nZeromintPercentage) {
+            observedTip = tip;
+            observedTxLocks = txLocks;
+            observedZeromintPercentage = nZeromintPercentage;
+            fForceCheckBalanceChanged = false;
+            balanceRequested = true;
         }
+    }
+    if (refreshStatus && transactionTableModel)
+        transactionTableModel->scheduleConfirmations(refreshAll);
+    if (balanceRequested && !balanceTask) {
+        balanceRequested = false;
+        balanceTask = new WalletBalanceTask(wallet, balanceGeneration);
+        connect(balanceTask, &QThread::finished, this, &WalletModel::finishBalanceTask);
+        balanceTask->start();
     }
 }
 
 void WalletModel::emitBalanceChanged()
 {
-    // Force update of UI elements even when no values have changed
-    emit balanceChanged(cachedBalance, cachedUnconfirmedBalance, cachedImmatureBalance, 
+    if (!balanceReady) return;
+    emit balanceChanged(cachedBalance, cachedUnconfirmedBalance, cachedImmatureBalance,
                         cachedZerocoinBalance, cachedUnconfirmedZerocoinBalance, cachedImmatureZerocoinBalance,
                         cachedWatchOnlyBalance, cachedWatchUnconfBalance, cachedWatchImmatureBalance);
 }
 
 void WalletModel::checkBalanceChanged()
 {
-    TRY_LOCK(cs_main, lockMain);
-    if (!lockMain) return;
+    ++balanceGeneration;
+    balanceRequested = true;
+}
 
-    CAmount newBalance = getBalance();
-    CAmount newUnconfirmedBalance = getUnconfirmedBalance();
-    CAmount newImmatureBalance = getImmatureBalance();
-    CAmount newZerocoinBalance = getZerocoinBalance();
-    CAmount newUnconfirmedZerocoinBalance = getUnconfirmedZerocoinBalance();
-    CAmount newImmatureZerocoinBalance = getImmatureZerocoinBalance();
-    CAmount newWatchOnlyBalance = 0;
-    CAmount newWatchUnconfBalance = 0;
-    CAmount newWatchImmatureBalance = 0;
-    if (haveWatchOnly()) {
-        newWatchOnlyBalance = getWatchBalance();
-        newWatchUnconfBalance = getWatchUnconfirmedBalance();
-        newWatchImmatureBalance = getWatchImmatureBalance();
+void WalletModel::finishBalanceTask()
+{
+    WalletBalanceTask* result = balanceTask;
+    balanceTask = nullptr;
+    result->wait();
+    bool valid = result->complete && result->generation == balanceGeneration;
+    {
+        TRY_LOCK(cs_main, mainLock);
+        valid = valid && mainLock && result->tip == chainActive.Tip() &&
+                result->txLocks == nCompleteTXLocks;
     }
-
-    if (cachedBalance != newBalance || cachedUnconfirmedBalance != newUnconfirmedBalance || cachedImmatureBalance != newImmatureBalance ||
-        cachedZerocoinBalance != newZerocoinBalance || cachedUnconfirmedZerocoinBalance != newUnconfirmedZerocoinBalance || cachedImmatureZerocoinBalance != newImmatureZerocoinBalance ||
-        cachedWatchOnlyBalance != newWatchOnlyBalance || cachedWatchUnconfBalance != newWatchUnconfBalance || cachedWatchImmatureBalance != newWatchImmatureBalance ||
-        cachedTxLocks != nCompleteTXLocks ) {
-        cachedBalance = newBalance;
-        cachedUnconfirmedBalance = newUnconfirmedBalance;
-        cachedImmatureBalance = newImmatureBalance;
-        cachedZerocoinBalance = newZerocoinBalance;
-        cachedUnconfirmedZerocoinBalance = newUnconfirmedZerocoinBalance;
-        cachedImmatureZerocoinBalance = newImmatureZerocoinBalance;
-        cachedTxLocks = nCompleteTXLocks;
-        cachedWatchOnlyBalance = newWatchOnlyBalance;
-        cachedWatchUnconfBalance = newWatchUnconfBalance;
-        cachedWatchImmatureBalance = newWatchImmatureBalance;
-        emit balanceChanged(newBalance, newUnconfirmedBalance, newImmatureBalance, 
-                            newZerocoinBalance, newUnconfirmedZerocoinBalance, newImmatureZerocoinBalance,
-                            newWatchOnlyBalance, newWatchUnconfBalance, newWatchImmatureBalance);
+    if (valid) {
+        CAmount* values[] = {
+            &cachedBalance, &cachedUnconfirmedBalance, &cachedImmatureBalance,
+            &cachedZerocoinBalance, &cachedUnconfirmedZerocoinBalance, &cachedImmatureZerocoinBalance,
+            &cachedWatchOnlyBalance, &cachedWatchUnconfBalance, &cachedWatchImmatureBalance,
+            &cachedLockedBalance, &cachedLockedWatchOnly
+        };
+        bool changed = !balanceReady;
+        for (size_t i = 0; i < result->balances.size(); ++i) {
+            changed |= *values[i] != result->balances[i];
+            *values[i] = result->balances[i];
+        }
+        balanceReady = true;
+        if (changed) emitBalanceChanged();
+    } else {
+        balanceRequested = true;
     }
+    delete result;
 }
 
 void WalletModel::updateTransaction()
 {
-    // Balance and number of transactions might have changed
     fForceCheckBalanceChanged = true;
+    checkBalanceChanged();
 }
 
 void WalletModel::updateAddressBook(const QString& address, const QString& label, bool isMine, const QString& purpose, int status)
@@ -228,6 +276,7 @@ void WalletModel::updateAddressBook(const QString &pubCoin, const QString &isUse
 void WalletModel::updateWatchOnlyFlag(bool fHaveWatchonly)
 {
     fHaveWatchOnly = fHaveWatchonly;
+    checkBalanceChanged();
     emit notifyWatchonlyChanged(fHaveWatchonly);
 }
 
@@ -711,12 +760,14 @@ void WalletModel::lockCoin(COutPoint& output)
 {
     LOCK2(cs_main, wallet->cs_wallet);
     wallet->LockCoin(output);
+    checkBalanceChanged();
 }
 
 void WalletModel::unlockCoin(COutPoint& output)
 {
     LOCK2(cs_main, wallet->cs_wallet);
     wallet->UnlockCoin(output);
+    checkBalanceChanged();
 }
 
 void WalletModel::listLockedCoins(std::vector<COutPoint>& vOutpts)

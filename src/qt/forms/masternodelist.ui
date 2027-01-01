@@ -14,23 +14,14 @@
    <string>Form</string>
   </property>
   <layout class="QVBoxLayout" name="topLayout" stretch="0">
-   <property name="leftMargin">
-    <number>9</number>
-   </property>
-   <property name="topMargin">
-    <number>9</number>
-   </property>
-   <property name="rightMargin">
-    <number>9</number>
-   </property>
-   <property name="bottomMargin">
-    <number>9</number>
-   </property>
+   <property name="spacing"><number>0</number></property>
+   <property name="bottomMargin"><number>16</number></property>
+   <property name="rightMargin"><number>24</number></property>
+   <property name="topMargin"><number>18</number></property>
+   <property name="leftMargin"><number>24</number></property>
    <item>
     <layout class="QVBoxLayout" name="verticalLayout_Master" stretch="0,1">
-     <property name="spacing">
-      <number>0</number>
-     </property>
+     <property name="spacing"><number>12</number></property>
      <item>
       <widget class="QFrame" name="frame_Header">
        <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -52,14 +43,14 @@
            <widget class="QLabel" name="labelOverviewHeaderLeft">
             <property name="minimumSize">
              <size>
-              <width>464</width>
-              <height>60</height>
+              <width>0</width>
+              <height>36</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
               <width>16777215</width>
-              <height>60</height>
+              <height>36</height>
              </size>
             </property>
             <property name="font">
@@ -70,7 +61,7 @@
              </font>
             </property>
             <property name="text">
-             <string>MASTERNODES</string>
+             <string>Masternodes</string>
             </property>
            </widget>
           </item>
@@ -91,14 +82,14 @@
            <widget class="QLabel" name="labelOverviewHeaderRight">
             <property name="minimumSize">
              <size>
-              <width>464</width>
-              <height>60</height>
+              <width>0</width>
+              <height>36</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
               <width>16777215</width>
-              <height>60</height>
+              <height>36</height>
              </size>
             </property>
             <property name="font">
@@ -122,18 +113,11 @@
      <item>
       <widget class="QFrame" name="frame_BG">
        <layout class="QVBoxLayout" name="verticalLayout_3">
-        <property name="leftMargin">
-         <number>6</number>
-        </property>
-        <property name="topMargin">
-         <number>6</number>
-        </property>
-        <property name="rightMargin">
-         <number>6</number>
-        </property>
-        <property name="bottomMargin">
-         <number>6</number>
-        </property>
+        <property name="spacing"><number>12</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="leftMargin"><number>0</number></property>
         <item>
          <widget class="QFrame" name="frame_Content">
           <layout class="QVBoxLayout" name="verticalLayout">
@@ -159,10 +143,12 @@
              </property>
              <item row="0" column="0">
               <widget class="HudCard" name="frameList">
-               <layout class="QVBoxLayout" name="verticalLayout_2">
-                <property name="bottomMargin">
-                 <number>16</number>
-                </property>
+               <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,1,0">
+                <property name="spacing"><number>12</number></property>
+                <property name="bottomMargin"><number>15</number></property>
+                <property name="rightMargin"><number>16</number></property>
+                <property name="topMargin"><number>15</number></property>
+                <property name="leftMargin"><number>16</number></property>
                 <item>
                  <layout class="QHBoxLayout" name="horizontalLayout_note">
                   <property name="bottomMargin">
@@ -171,7 +157,7 @@
                   <item>
                    <widget class="QLabel" name="updateNote">
                     <property name="text">
-                     <string>Note: Status of your masternodes in local wallet can potentially be slightly incorrect.&lt;br /&gt;Always wait for wallet to sync additional data and then double check from another node&lt;br /&gt;if your node should be running but you still see &quot;MISSING&quot; in &quot;Status&quot; field.</string>
+                     <string>Local masternode status can be inaccurate. Wait for synchronization to finish. If a running node still shows MISSING, verify its status from another node.</string>
                     </property>
                    </widget>
                   </item>
@@ -181,46 +167,9 @@
                  <widget class="QTableWidget" name="tableWidgetMyMasternodes">
                   <property name="minimumSize">
                    <size>
-                    <width>695</width>
+                    <width>0</width>
                     <height>0</height>
                    </size>
-                  </property>
-                  <property name="palette">
-                   <palette>
-                    <active>
-                     <colorrole role="Text">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>51</red>
-                        <green>51</green>
-                        <blue>51</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </active>
-                    <inactive>
-                     <colorrole role="Text">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>51</red>
-                        <green>51</green>
-                        <blue>51</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </inactive>
-                    <disabled>
-                     <colorrole role="Text">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>85</red>
-                        <green>85</green>
-                        <blue>85</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </disabled>
-                   </palette>
                   </property>
                   <property name="editTriggers">
                    <set>QAbstractItemView::NoEditTriggers</set>
@@ -355,19 +304,6 @@
                      <string>0</string>
                     </property>
                    </widget>
-                  </item>
-                  <item>
-                   <spacer name="horizontalSpacer_5">
-                    <property name="orientation">
-                     <enum>Qt::Horizontal</enum>
-                    </property>
-                    <property name="sizeHint" stdset="0">
-                     <size>
-                      <width>40</width>
-                      <height>20</height>
-                     </size>
-                    </property>
-                   </spacer>
                   </item>
                  </layout>
                 </item>

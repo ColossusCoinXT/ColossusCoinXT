@@ -19,6 +19,7 @@ class QDateTimeEdit;
 class QFrame;
 class QItemSelectionModel;
 class QLineEdit;
+class QLabel;
 class QMenu;
 class QModelIndex;
 class QSignalMapper;
@@ -49,12 +50,10 @@ public:
     };
 
     enum ColumnWidths {
-        STATUS_COLUMN_WIDTH = 32,
-        WATCHONLY_COLUMN_WIDTH = 23,
-        DATE_COLUMN_WIDTH = 120,
-        TYPE_COLUMN_WIDTH = 240,
-        AMOUNT_MINIMUM_COLUMN_WIDTH = 150,
-        MINIMUM_COLUMN_WIDTH = 23
+        STATUS_COLUMN_WIDTH = 46,
+        WATCHONLY_COLUMN_WIDTH = 46,
+        DATE_COLUMN_WIDTH = 170,
+        TYPE_COLUMN_WIDTH = 248
     };
 
 private:
@@ -76,9 +75,7 @@ private:
 
     QWidget* createDateRangeWidget();
 
-    GUIUtil::TableViewLastColumnResizingFixer* columnResizingFixer;
-
-    virtual void resizeEvent(QResizeEvent* event);
+    QLabel* emptyLabel;
 
     bool eventFilter(QObject* obj, QEvent* event);
 

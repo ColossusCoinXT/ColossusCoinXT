@@ -32,34 +32,30 @@ bool TransactionFilterProxy::filterAcceptsRow(int sourceRow, const QModelIndex& 
 {
     QModelIndex index = sourceModel()->index(sourceRow, 0, sourceParent);
 
-    int type = index.data(TransactionTableModel::TypeRole).toInt();
-    QDateTime datetime = index.data(TransactionTableModel::DateRole).toDateTime();
-    bool involvesWatchAddress = index.data(TransactionTableModel::WatchonlyRole).toBool();
-    QString address = index.data(TransactionTableModel::AddressRole).toString();
-    QString label = index.data(TransactionTableModel::LabelRole).toString();
-    qint64 amount = llabs(index.data(TransactionTableModel::AmountRole).toLongLong());
-    int status = index.data(TransactionTableModel::StatusRole).toInt();
-
-    if (!showInactive && status == TransactionStatus::Conflicted)
+    if (!showInactive && index.data(TransactionTableModel::StatusRole).toInt() == TransactionStatus::Conflicted)
         return false;
-    if (!(TYPE(type) & typeFilter))
+    if (!(TYPE(index.data(TransactionTableModel::TypeRole).toInt()) & typeFilter))
         return false;
-    if (involvesWatchAddress && watchOnlyFilter == WatchOnlyFilter_No)
-        return false;
-    if (!involvesWatchAddress && watchOnlyFilter == WatchOnlyFilter_Yes)
-        return false;
-    if (datetime < dateFrom || datetime > dateTo)
-        return false;
-    if (!address.contains(addrPrefix, Qt::CaseInsensitive) && !label.contains(addrPrefix, Qt::CaseInsensitive))
-        return false;
-    if (amount < minAmount)
+    if (watchOnlyFilter != WatchOnlyFilter_All) {
+        bool watch = index.data(TransactionTableModel::WatchonlyRole).toBool();
+        if ((watch && watchOnlyFilter == WatchOnlyFilter_No) || (!watch && watchOnlyFilter == WatchOnlyFilter_Yes)) return false;
+    }
+    if (dateFrom != MIN_DATE || dateTo != MAX_DATE) {
+        QDateTime datetime = index.data(TransactionTableModel::DateRole).toDateTime();
+        if (datetime < dateFrom || datetime > dateTo) return false;
+    }
+    if (minAmount > 0 && llabs(index.data(TransactionTableModel::AmountRole).toLongLong()) < minAmount)
         return false;
 
+    if (!addrPrefix.isEmpty() &&
+        !index.data(TransactionTableModel::AddressRole).toString().contains(addrPrefix, Qt::CaseInsensitive) &&
+        !index.data(TransactionTableModel::LabelRole).toString().contains(addrPrefix, Qt::CaseInsensitive)) return false;
     return true;
 }
 
 void TransactionFilterProxy::setDateRange(const QDateTime& from, const QDateTime& to)
 {
+    if (dateFrom == from && dateTo == to) return;
     this->dateFrom = from;
     this->dateTo = to;
     invalidateFilter();
@@ -67,24 +63,28 @@ void TransactionFilterProxy::setDateRange(const QDateTime& from, const QDateTime
 
 void TransactionFilterProxy::setAddressPrefix(const QString& addrPrefix)
 {
+    if (this->addrPrefix == addrPrefix) return;
     this->addrPrefix = addrPrefix;
     invalidateFilter();
 }
 
 void TransactionFilterProxy::setTypeFilter(quint32 modes)
 {
+    if (typeFilter == modes) return;
     this->typeFilter = modes;
     invalidateFilter();
 }
 
 void TransactionFilterProxy::setMinAmount(const CAmount& minimum)
 {
+    if (minAmount == minimum) return;
     this->minAmount = minimum;
     invalidateFilter();
 }
 
 void TransactionFilterProxy::setWatchOnlyFilter(WatchOnlyFilter filter)
 {
+    if (watchOnlyFilter == filter) return;
     this->watchOnlyFilter = filter;
     invalidateFilter();
 }
@@ -96,6 +96,7 @@ void TransactionFilterProxy::setLimit(int limit)
 
 void TransactionFilterProxy::setShowInactive(bool showInactive)
 {
+    if (this->showInactive == showInactive) return;
     this->showInactive = showInactive;
     invalidateFilter();
 }

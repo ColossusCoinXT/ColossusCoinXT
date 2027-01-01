@@ -143,7 +143,7 @@ static std::string TxToRow(const CTransaction& tx, const CScript& Highlight = CS
     int n = sizeof(List) / sizeof(std::string) - 2;
 
     if (!Highlight.empty()) {
-        List[n++] = std::string("<font color=\"") + ((Delta > 0) ? "green" : "red") + "\">" + ValueToString(Delta, true) + "</font>";
+        List[n++] = std::string("<font color=\"") + ((Delta > 0) ? "#6fd3b7" : "#ef8585") + "\">" + ValueToString(Delta, true) + "</font>";
         *pSum += Delta;
         List[n++] = ValueToString(*pSum);
         return makeHTMLTableRow(List, n);
@@ -429,8 +429,6 @@ BlockExplorer::BlockExplorer(QWidget* parent) : QMainWindow(parent),
 {
     ui->setupUi(this);
 
-    this->setStyleSheet(GUIUtil::loadStyleSheet());
-
     // Dark window palette so no white strip shows behind the HTML content or the scroll area.
     QPalette pal = palette();
     pal.setColor(QPalette::Window, QColor(0x11, 0x1B, 0x23));
@@ -573,7 +571,7 @@ void BlockExplorer::setBlock(CBlockIndex* pBlock)
 
 void BlockExplorer::setContent(const std::string& Content)
 {
-    QString CSS = "body {font-size:12px; color:#eef2f5; background-color:#17212D;}\n a, span { font-family: monospace; }\n span.addr {color:#6FD3B7; font-weight: bold;}\n table tr td {padding: 3px; border: 1px solid #202B39; background-color: #17212D;}\n td.d0 {font-weight: bold; color:#eef2f5;}\n h2, h3 { white-space:nowrap; color:#6FD3B7;}\n a { color:#6FD3B7; text-decoration:none; }\n a.nav {color:#6FD3B7;}\n";
+    QString CSS = "body {font-family:Inter; font-size:13px; color:#eef2f5; background-color:#17212D;}\n a, span { font-family: 'JetBrains Mono', monospace; }\n span.addr {color:#6FD3B7; font-weight: bold;}\n table tr td {padding: 6px; border: 1px solid #202B39; background-color: #17212D;}\n td.d0 {font-weight: bold; color:#eef2f5;}\n h2, h3 { white-space:nowrap; color:#6FD3B7;}\n a { color:#6FD3B7; text-decoration:none; }\n a.nav {color:#6FD3B7;}\n";
     QString FullContent = "<html><head><style type=\"text/css\">" + CSS + "</style></head>" + "<body>" + Content.c_str() + "</body></html>";
     // printf(FullContent.toUtf8());
 

@@ -67,6 +67,7 @@ private:
         ("overview", "send", "receive", "transactions", "privacy", "masternode",
         "governance", "explorer"); empty string when the page has no nav entry. */
     QString navPageId(QWidget* page) const;
+    void showPage(QWidget* page);
 
     OverviewPage* overviewPage = nullptr;
     QWidget* transactionsPage = nullptr;

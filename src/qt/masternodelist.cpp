@@ -1,4 +1,5 @@
 #include "masternodelist.h"
+#include "wallettable.h"
 #include "ui_masternodelist.h"
 
 #include "activemasternode.h"
@@ -15,7 +16,50 @@
 #include "masternodeentrydialog.h"
 
 #include <QMessageBox>
+#include <QHeaderView>
 #include <QTimer>
+#include <QLabel>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QColor>
+#include <QStyle>
+#include <QPainter>
+#include <QApplication>
+
+class MasternodeStatusDelegate : public QStyledItemDelegate
+{
+public:
+    explicit MasternodeStatusDelegate(QObject* parent) : QStyledItemDelegate(parent) {}
+
+    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override
+    {
+        QStyleOptionViewItem cell(option);
+        initStyleOption(&cell, index);
+        const QString status = cell.text;
+        cell.text.clear();
+        const QStyle* style = cell.widget ? cell.widget->style() : QApplication::style();
+        style->drawControl(QStyle::CE_ItemViewItem, &cell, painter, cell.widget);
+
+        const bool enabled = status == QLatin1String("ENABLED");
+        const bool missing = status == QLatin1String("MISSING");
+        const QColor ink(enabled ? "#87e5c4" : missing ? "#f8bf82" : "#c2cfdb");
+        const QColor fill(enabled ? "#18372f" : missing ? "#38291f" : "#283440");
+        const int width = qMin(cell.rect.width() - 8, cell.fontMetrics.width(status) + 22);
+        if (width <= 0)
+            return;
+        QRect badge(0, 0, width, qMin(24, cell.rect.height()));
+        badge.moveCenter(cell.rect.center());
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(fill);
+        painter->drawRoundedRect(badge, 8, 8);
+        painter->setFont(cell.font);
+        painter->setPen(ink);
+        painter->drawText(badge, Qt::AlignCenter, cell.fontMetrics.elidedText(status, Qt::ElideRight, width - 8));
+        painter->restore();
+    }
+};
 
 CCriticalSection cs_masternodes;
 
@@ -37,39 +81,63 @@ static std::vector<MasternodeOutput> FindAvailableMasternodeOutputs()
 MasternodeList::MasternodeList(QWidget* parent) : QWidget(parent),
                                                   ui(new Ui::MasternodeList),
                                                   clientModel(0),
-                                                  walletModel(0)
+                                                  walletModel(0),
+                                                  totalCountLabel(nullptr),
+                                                  enabledCountLabel(nullptr),
+                                                  missingCountLabel(nullptr),
+                                                  syncStatusLabel(nullptr)
 {
     ui->setupUi(this);
 
-    // Keep the action row aligned with translated labels and scaled fonts.
-    QPushButton* actions[] = {ui->addButton, ui->modifyButton, ui->deleteButton,
-                              ui->startButton, ui->startAllButton, ui->startMissingButton,
-                              ui->UpdateButton};
-    QSize actionSize;
-    for (QPushButton* button : actions) {
-        button->ensurePolished();
-        actionSize = actionSize.expandedTo(button->sizeHint());
-    }
-    for (QPushButton* button : actions)
-        button->setFixedSize(actionSize);
     ui->horizontalLayout_5->setSpacing(6);
+    QFrame* actionDivider = new QFrame(ui->frameList);
+    actionDivider->setFrameShape(QFrame::VLine);
+    actionDivider->setFrameShadow(QFrame::Plain);
+    ui->horizontalLayout_5->insertWidget(3, actionDivider);
+    QFrame* refreshDivider = new QFrame(ui->frameList);
+    refreshDivider->setFrameShape(QFrame::VLine);
+    refreshDivider->setFrameShadow(QFrame::Plain);
+    ui->horizontalLayout_5->insertWidget(7, refreshDivider);
 
+    // Compact live summary cards and a persistent sync/provisional-data strip.
+    QHBoxLayout* summary = new QHBoxLayout;
+    summary->setSpacing(10);
+    const QString names[] = {tr("Total"), tr("Enabled"), tr("Missing"), tr("Node list")};
+    QLabel** values[] = {&totalCountLabel, &enabledCountLabel, &missingCountLabel, &syncStatusLabel};
+    for (int i = 0; i < 4; ++i) {
+        HudCard* card = new HudCard(ui->frameList);
+        card->setObjectName(QStringLiteral("masternodeSummaryCard"));
+        QVBoxLayout* content = new QVBoxLayout(card);
+        content->setContentsMargins(12, 8, 12, 8);
+        content->setSpacing(2);
+        QLabel* title = new QLabel(names[i], card);
+        title->setProperty("role", "muted");
+        *values[i] = new QLabel(QStringLiteral("—"), card);
+        (*values[i])->setProperty("role", "cardValue");
+        content->addWidget(title);
+        content->addWidget(*values[i]);
+        summary->addWidget(card, 1);
+    }
+    ui->verticalLayout_2->insertLayout(0, summary);
+    ui->updateNote->setWordWrap(true);
+    ui->updateNote->setProperty("role", "notice");
+    ui->horizontalLayout_5->insertStretch(8);
     ui->startButton->setEnabled(false);
 
-    int columnAliasWidth = 100;
-    int columnAddressWidth = 200;
-    int columnProtocolWidth = 80; // was 60: clipped the "Protocol" header
-    int columnStatusWidth = 80;
-    int columnActiveWidth = 130;
-    int columnLastSeenWidth = 130;
-
-    ui->tableWidgetMyMasternodes->setAlternatingRowColors(true);
-    ui->tableWidgetMyMasternodes->setColumnWidth(0, columnAliasWidth);
-    ui->tableWidgetMyMasternodes->setColumnWidth(1, columnAddressWidth);
-    ui->tableWidgetMyMasternodes->setColumnWidth(2, columnProtocolWidth);
-    ui->tableWidgetMyMasternodes->setColumnWidth(3, columnStatusWidth);
-    ui->tableWidgetMyMasternodes->setColumnWidth(4, columnActiveWidth);
-    ui->tableWidgetMyMasternodes->setColumnWidth(5, columnLastSeenWidth);
+    auto* nodes = ui->tableWidgetMyMasternodes;
+    new WalletTableDelegate(nodes, 1);
+    nodes->verticalHeader()->hide();
+    nodes->setTextElideMode(Qt::ElideMiddle);
+    nodes->setItemDelegateForColumn(3, new MasternodeStatusDelegate(nodes));
+    auto* header = nodes->horizontalHeader();
+    header->setMinimumSectionSize(82);
+    header->setSectionResizeMode(1, QHeaderView::Stretch);
+    header->setSectionResizeMode(6, QHeaderView::Stretch);
+    nodes->setColumnWidth(0, 130);
+    nodes->setColumnWidth(2, qMax(100, header->sectionSizeHint(2) + 10));
+    nodes->setColumnWidth(3, 158);
+    nodes->setColumnWidth(4, 144);
+    nodes->setColumnWidth(5, qMax(164, header->sectionSizeHint(5) + 10));
 
     ui->tableWidgetMyMasternodes->setContextMenuPolicy(Qt::CustomContextMenu);
 
@@ -77,7 +145,7 @@ MasternodeList::MasternodeList(QWidget* parent) : QWidget(parent),
     QAction* modifyAction = new QAction(tr("Modify"), this);
     QAction* deleteAction = new QAction(tr("Delete"), this);
 
-    contextMenu = new QMenu();
+    contextMenu = new QMenu(this);
     contextMenu->addAction(startAliasAction);
     contextMenu->addAction(modifyAction);
     contextMenu->addAction(deleteAction);
@@ -87,9 +155,6 @@ MasternodeList::MasternodeList(QWidget* parent) : QWidget(parent),
     connect(modifyAction, SIGNAL(triggered()), this, SLOT(on_modifyButton_clicked()));
     connect(deleteAction, SIGNAL(triggered()), this, SLOT(on_deleteButton_clicked()));
 
-    connect(ui->addButton, SIGNAL(triggered()), this, SLOT(on_addButton_clicked()));
-    connect(ui->modifyButton, SIGNAL(triggered()), this, SLOT(on_modifyButton_clicked()));
-    connect(ui->deleteButton, SIGNAL(triggered()), this, SLOT(on_deleteButton_clicked()));
 
     timer = new QTimer(this);
     connect(timer, SIGNAL(timeout()), this, SLOT(updateMyNodeList()));
@@ -231,16 +296,34 @@ void MasternodeList::updateMyMasternodeInfo(QString strAlias, QString strAddr, C
     ui->tableWidgetMyMasternodes->setItem(nNewRow, 4, activeSecondsItem);
     ui->tableWidgetMyMasternodes->setItem(nNewRow, 5, lastSeenItem);
     ui->tableWidgetMyMasternodes->setItem(nNewRow, 6, pubkeyItem);
+
+    statusItem->setToolTip(statusItem->text());
+    addrItem->setFont(WalletTableDelegate::amountFont());
+    pubkeyItem->setFont(WalletTableDelegate::amountFont());
+    if (!pmn || pmn->lastPing.sigTime <= 0)
+        lastSeenItem->setText(QStringLiteral("—"));
+    if (!pmn)
+        protocolItem->setText(QStringLiteral("—"));
 }
 
 void MasternodeList::updateMyNodeList(bool fForce)
 {
+    if (!fForce && !isVisible()) return;
     static int64_t nTimeMyListUpdated = 0;
 
     // automatically update my masternode list only once in MY_MASTERNODELIST_UPDATE_SECONDS seconds,
     // this update still can be triggered manually at any time via button click
     int64_t nSecondsTillUpdate = nTimeMyListUpdated + MY_MASTERNODELIST_UPDATE_SECONDS - GetTime();
     ui->secondsLabel->setText(tr("%1 s").arg(qMax<qint64>(0, nSecondsTillUpdate)));
+
+    const bool synced = masternodeSync.IsMasternodeListSynced();
+    const QString state = synced ? "success" : "warning";
+    if (syncStatusLabel->property("state").toString() != state) {
+        syncStatusLabel->setText(synced ? tr("Synced") : tr("Syncing"));
+        syncStatusLabel->setProperty("state", state);
+        syncStatusLabel->style()->unpolish(syncStatusLabel);
+        syncStatusLabel->style()->polish(syncStatusLabel);
+    }
 
     if (nSecondsTillUpdate > 0 && !fForce) return;
     nTimeMyListUpdated = GetTime();
@@ -257,6 +340,16 @@ void MasternodeList::updateMyNodeList(bool fForce)
     }
     ui->tableWidgetMyMasternodes->setSortingEnabled(true);
 
+    int enabled = 0, missing = 0;
+    for (int row = 0; row < ui->tableWidgetMyMasternodes->rowCount(); ++row) {
+        QTableWidgetItem* item = ui->tableWidgetMyMasternodes->item(row, 3);
+        if (!item) continue;
+        if (item->text() == QLatin1String("ENABLED")) ++enabled;
+        if (item->text() == QLatin1String("MISSING")) ++missing;
+    }
+    totalCountLabel->setText(QString::number(ui->tableWidgetMyMasternodes->rowCount()));
+    enabledCountLabel->setText(QString::number(enabled));
+    missingCountLabel->setText(QString::number(missing));
     // reset "timer"
     ui->secondsLabel->setText(tr("%1 s").arg(MY_MASTERNODELIST_UPDATE_SECONDS));
 }

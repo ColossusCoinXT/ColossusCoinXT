@@ -4,7 +4,8 @@
 
 #include "transactiontablemodel.h"
 
-#include "colxformat.h"
+#include "colxicons.h"
+#include "wallettable.h"
 #include "addresstablemodel.h"
 #include "guiconstants.h"
 #include "guiutil.h"
@@ -23,8 +24,12 @@
 #include <QDateTime>
 #include <QDebug>
 #include <QHash>
+#include <QFont>
 #include <QIcon>
 #include <QList>
+#include <QElapsedTimer>
+#include <QTimer>
+#include <set>
 
 // FOLLOW-UP 13 phase D: cache QIcons by name so the transaction list does not re-decode a
 // PNG from the resource on every data() call (per row per repaint). Cache-only; the icons
@@ -82,20 +87,37 @@ public:
      * this is sorted by sha256.
      */
     QList<TransactionRecord> cachedWallet;
+    // Hashes remain stable when insertions shift the rows of the source model.
+    std::set<uint256> pending;
+    bool refreshAll = false;
+    bool scheduled = false;
+
+    void track(TransactionRecord& rec, const CWalletTx& tx)
+    {
+        rec.updateStatus(tx);
+        if (rec.status.status != TransactionStatus::Confirmed)
+            pending.insert(rec.hash);
+    }
 
     /* Query entire wallet anew from core.
      */
     void refreshWallet()
     {
         qDebug() << "TransactionTablePriv::refreshWallet";
+        QElapsedTimer elapsed;
+        elapsed.start();
         cachedWallet.clear();
+        pending.clear();
         {
-            LOCK2(cs_main, wallet->cs_wallet);
+            LOCK3(cs_main, mempool.cs, wallet->cs_wallet);
             for (std::map<uint256, CWalletTx>::iterator it = wallet->mapWallet.begin(); it != wallet->mapWallet.end(); ++it) {
-                if (TransactionRecord::showTransaction(it->second))
-                    cachedWallet.append(TransactionRecord::decomposeTransaction(wallet, it->second));
+                if (!TransactionRecord::showTransaction(it->second)) continue;
+                auto records = TransactionRecord::decomposeTransaction(wallet, it->second);
+                for (auto& rec : records) track(rec, it->second);
+                cachedWallet.append(records);
             }
         }
+        LogPrint("qtperf", "Transaction load: %d rows in %d ms\n", size(), elapsed.elapsed());
     }
 
     /* Update our model of the wallet incrementally, to synchronize our model of the wallet
@@ -134,21 +156,14 @@ public:
                 break;
             }
             if (showTransaction) {
-                //LOCK2(cs_main, wallet->cs_wallet);
-                // DLOCKSFIX: order of locks: cs_main, mempool.cs, cs_wallet
-                // mempool.cs is acquired within index(int idx) and at each iteration, 
-                // it makes sense to pull it out in here (and no obvious issues or downsides?)
-                LOCK3(cs_main, mempool.cs, wallet->cs_wallet);
-
-                // Find transaction in wallet
-                std::map<uint256, CWalletTx>::iterator mi = wallet->mapWallet.find(hash);
-                if (mi == wallet->mapWallet.end()) {
-                    qWarning() << "TransactionTablePriv::updateWallet : Warning: Got CT_NEW, but transaction is not in wallet";
-                    break;
+                QList<TransactionRecord> toInsert;
+                {
+                    LOCK3(cs_main, mempool.cs, wallet->cs_wallet);
+                    auto mi = wallet->mapWallet.find(hash);
+                    if (mi == wallet->mapWallet.end()) break;
+                    toInsert = TransactionRecord::decomposeTransaction(wallet, mi->second);
+                    for (auto& rec : toInsert) track(rec, mi->second);
                 }
-                // Added -- insert at the right position
-                QList<TransactionRecord> toInsert =
-                    TransactionRecord::decomposeTransaction(wallet, mi->second);
                 if (!toInsert.isEmpty()) /* only if something to insert */
                 {
                     parent->beginInsertRows(QModelIndex(), lowerIndex, lowerIndex + toInsert.size() - 1);
@@ -168,12 +183,15 @@ public:
             }
             // Removed -- remove entire transaction from table
             parent->beginRemoveRows(QModelIndex(), lowerIndex, upperIndex - 1);
+            pending.erase(hash);
             cachedWallet.erase(lower, upper);
             parent->endRemoveRows();
             break;
         case CT_UPDATED:
-            // Miscellaneous updates -- nothing to do, status update will take care of this, and is only computed for
-            // visible transactions.
+            if (inModel) {
+                pending.insert(hash);
+                parent->scheduleConfirmations();
+            }
             break;
         }
     }
@@ -183,10 +201,12 @@ public:
         return cachedWallet.size();
     }
 
-    TransactionRecord* index(int idx)
+    TransactionRecord* index(int idx, bool refresh = true)
     {
         if (idx >= 0 && idx < cachedWallet.size()) {
             TransactionRecord* rec = &cachedWallet[idx];
+
+            if (!refresh) return rec;
 
             // Get required locks upfront. This avoids the GUI from getting
             // stuck if the core is holding the locks for a longer time - for
@@ -266,14 +286,58 @@ void TransactionTableModel::updateTransaction(const QString& hash, int status, b
     priv->updateWallet(updated, status, showTransaction);
 }
 
+void TransactionTableModel::scheduleConfirmations(bool all)
+{
+    priv->refreshAll |= all;
+    if (priv->scheduled) return;
+    priv->scheduled = true;
+    QTimer::singleShot(40, this, SLOT(updateConfirmations()));
+}
+
 void TransactionTableModel::updateConfirmations()
 {
-    // Blocks came in since last poll.
-    // Invalidate status (number of confirmations) and (possibly) description
-    //  for all rows. Qt is smart enough to only actually request the data for the
-    //  visible rows.
-    emit dataChanged(index(0, Status), index(priv->size() - 1, Status));
-    emit dataChanged(index(0, ToAddress), index(priv->size() - 1, ToAddress));
+    priv->scheduled = false;
+    if (!priv->size()) return;
+    QElapsedTimer elapsed;
+    elapsed.start();
+    QVector<QPair<int, int>> ranges;
+    {
+        TRY_LOCK(cs_main, mainLock);
+        if (!mainLock) return scheduleConfirmations();
+        TRY_LOCK(mempool.cs, poolLock);
+        if (!poolLock) return scheduleConfirmations();
+        TRY_LOCK(wallet->cs_wallet, walletLock);
+        if (!walletLock) return scheduleConfirmations();
+
+        std::set<uint256> work;
+        work.swap(priv->pending);
+        auto& rows = priv->cachedWallet;
+        const auto refresh = [&](int row) {
+            auto& rec = rows[row];
+            auto tx = wallet->mapWallet.find(rec.hash);
+            if (tx == wallet->mapWallet.end()) return;
+            priv->track(rec, tx->second);
+            if (!ranges.isEmpty() && ranges.last().second + 1 == row)
+                ranges.last().second = row;
+            else
+                ranges.append(qMakePair(row, row));
+        };
+        if (priv->refreshAll) {
+            for (int i = 0; i < rows.size(); ++i) refresh(i);
+            priv->refreshAll = false;
+        } else {
+            for (const auto& hash : work) {
+                int i = qLowerBound(rows.begin(), rows.end(), hash, TxLessThan()) - rows.begin();
+                while (i < rows.size() && rows.at(i).hash == hash) refresh(i++);
+            }
+        }
+    }
+    // Date is the sort key. A cross-column change forces both proxies to sort again.
+    for (const auto& range : ranges) {
+        emit dataChanged(index(range.first, Status), index(range.second, Status));
+    }
+    emit confirmationsRefreshed();
+    LogPrint("qtperf", "Confirmation refresh: %d ranges in %d ms\n", ranges.size(), elapsed.elapsed());
 }
 
 int TransactionTableModel::rowCount(const QModelIndex& parent) const
@@ -400,22 +464,26 @@ QString TransactionTableModel::formatTxType(const TransactionRecord* wtx) const
 
 QVariant TransactionTableModel::txAddressDecoration(const TransactionRecord* wtx) const
 {
+    static const bool light = GUIUtil::getThemeName() == "light";
     switch (wtx->type) {
     case TransactionRecord::Generated:
-    case TransactionRecord::StakeMint:
     case TransactionRecord::MNReward:
-        return colxCachedIcon("tx_mined");
+        return WalletIcons::icon(WalletIcons::Reward, light);
+    case TransactionRecord::StakeMint:
+    case TransactionRecord::ZerocoinMint:
+    case TransactionRecord::ZerocoinSpend_Change_zPiv:
+        return WalletIcons::icon(WalletIcons::Mint, light);
     case TransactionRecord::RecvWithObfuscation:
     case TransactionRecord::RecvWithAddress:
     case TransactionRecord::RecvFromOther:
     case TransactionRecord::RecvFromZerocoinSpend:
-        return colxCachedIcon("tx_input");
+        return WalletIcons::icon(WalletIcons::Received, light);
     case TransactionRecord::SendToAddress:
     case TransactionRecord::SendToOther:
     case TransactionRecord::ZerocoinSpend:
-        return colxCachedIcon("tx_output");
+        return WalletIcons::icon(WalletIcons::Sent, light);
     default:
-        return colxCachedIcon("tx_inout");
+        return WalletIcons::icon(WalletIcons::Transfer, light);
     }
 }
 
@@ -487,41 +555,24 @@ QString TransactionTableModel::formatTxAmount(const TransactionRecord* wtx, bool
 
 QVariant TransactionTableModel::txStatusDecoration(const TransactionRecord* wtx) const
 {
+    static const bool light = GUIUtil::getThemeName() == "light";
     switch (wtx->status.status) {
-    case TransactionStatus::OpenUntilBlock:
-    case TransactionStatus::OpenUntilDate:
-        return COLOR_TX_STATUS_OPENUNTILDATE;
-    case TransactionStatus::Offline:
-        return COLOR_TX_STATUS_OFFLINE;
-    case TransactionStatus::Unconfirmed:
-        return colxCachedIcon("transaction_0");
-    case TransactionStatus::Confirming:
-        switch (wtx->status.depth) {
-        case 1:
-            return colxCachedIcon("transaction_1");
-        case 2:
-            return colxCachedIcon("transaction_2");
-        case 3:
-            return colxCachedIcon("transaction_3");
-        case 4:
-            return colxCachedIcon("transaction_4");
-        default:
-            return colxCachedIcon("transaction_5");
-        };
     case TransactionStatus::Confirmed:
-        return colxCachedIcon("transaction_confirmed");
+        return WalletIcons::icon(WalletIcons::Confirmed, light);
     case TransactionStatus::Conflicted:
-        return colxCachedIcon("transaction_conflicted");
-    case TransactionStatus::Immature: {
-        int total = wtx->status.depth + wtx->status.matures_in;
-        int part = (wtx->status.depth * 4 / total) + 1;
-        return QIcon(GUIUtil::getIconPath(QString("transaction_%1").arg(part)));
-    }
     case TransactionStatus::MaturesWarning:
     case TransactionStatus::NotAccepted:
-        return colxCachedIcon("transaction_0");
+        return WalletIcons::icon(WalletIcons::Conflict, light);
+    case TransactionStatus::Confirming:
+    case TransactionStatus::Immature: {
+        const qint64 depth = wtx->status.depth;
+        const qint64 total = qMax<qint64>(1, depth + wtx->status.matures_in);
+        const int step = wtx->status.status == TransactionStatus::Immature
+            ? int(4 * depth / total) + 1 : int(depth);
+        return WalletIcons::icon(WalletIcons::Symbol(WalletIcons::Progress1 + qBound(1, step, 5) - 1), light);
+    }
     default:
-        return GUIUtil::getForegroundColor();
+        return WalletIcons::icon(WalletIcons::Pending, light);
     }
 }
 
@@ -535,19 +586,27 @@ QVariant TransactionTableModel::txWatchonlyDecoration(const TransactionRecord* w
 
 QString TransactionTableModel::formatTooltip(const TransactionRecord* rec) const
 {
-    QString tooltip = formatTxStatus(rec) + QString("\n") + formatTxType(rec);
-    if (rec->type == TransactionRecord::RecvFromOther || rec->type == TransactionRecord::SendToOther ||
-        rec->type == TransactionRecord::SendToAddress || rec->type == TransactionRecord::RecvWithAddress || rec->type == TransactionRecord::MNReward) {
-        tooltip += QString(" ") + formatTxToAddress(rec, true);
-    }
-    return tooltip;
+    QStringList lines;
+    lines << formatTxStatus(rec) << formatTxType(rec);
+    const QString destination = formatTxToAddress(rec, true).trimmed();
+    if (!destination.isEmpty())
+        lines << destination;
+    lines << BitcoinUnits::formatWithUnit(walletModel->getOptionsModel()->getDisplayUnit(),
+                                           rec->credit + rec->debit, true, BitcoinUnits::separatorAlways);
+    return lines.join("\n");
 }
 
 QVariant TransactionTableModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
-    TransactionRecord* rec = static_cast<TransactionRecord*>(index.internalPointer());
+    const int column = index.column();
+    const bool statusDependent = role == Qt::ForegroundRole || role == Qt::ToolTipRole ||
+        role == StatusTextRole || role == StatusRole || role == ConfirmedRole ||
+        role == FormattedAmountRole || role == Qt::DecorationRole ||
+        (role == Qt::EditRole && column == Status);
+    auto* rec = priv->index(index.row(), statusDependent);
+    if (!rec) return QVariant();
 
     switch (role) {
     case Qt::DecorationRole:
@@ -556,7 +615,7 @@ QVariant TransactionTableModel::data(const QModelIndex& index, int role) const
             return txStatusDecoration(rec);
         case Watchonly:
             return txWatchonlyDecoration(rec);
-        case ToAddress:
+        case Type:
             return txAddressDecoration(rec);
         }
         break;
@@ -568,9 +627,12 @@ QVariant TransactionTableModel::data(const QModelIndex& index, int role) const
             return formatTxType(rec);
         case ToAddress:
             return formatTxToAddress(rec, false);
-        case Amount:
-            // Display-only: 2 decimals, comma thousands, sign, no brackets.
-            return formatColxAmount(rec->credit + rec->debit, true);
+        case Amount: {
+            const int unit = walletModel->getOptionsModel()->getDisplayUnit();
+            QString text = BitcoinUnits::floorWithUnit(unit, rec->credit + rec->debit, true, BitcoinUnits::separatorAlways);
+            text.chop(BitcoinUnits::name(unit).size() + 1);
+            return text;
+        }
         }
         break;
     case Qt::EditRole:
@@ -594,25 +656,33 @@ QVariant TransactionTableModel::data(const QModelIndex& index, int role) const
         return formatTooltip(rec);
     case Qt::TextAlignmentRole:
         return column_alignments[index.column()];
-    case Qt::ForegroundRole:
-        // Conflicted, most probably orphaned
-        if (rec->status.status == TransactionStatus::Conflicted || rec->status.status == TransactionStatus::NotAccepted) {
-            return COLOR_CONFLICTED;
+    case Qt::FontRole:
+        if (index.column() == Amount)
+            return WalletTableDelegate::amountFont();
+        break;
+    case Qt::ForegroundRole: {
+        static const bool light = GUIUtil::getThemeName() == "light";
+        const auto status = rec->status.status;
+        if (status == TransactionStatus::Conflicted || status == TransactionStatus::NotAccepted ||
+            status == TransactionStatus::MaturesWarning)
+            return QColor(light ? "#a72d32" : "#ef8585");
+        if (index.column() == Amount) {
+            if (status != TransactionStatus::Confirmed)
+                return QColor(light ? "#955905" : "#e5b567");
+            const auto amount = rec->credit + rec->debit;
+            if (amount < 0)
+                return QColor(light ? "#a72d32" : "#ef8585");
+            if (amount > 0)
+                return QColor(light ? "#136f5a" : "#6fd3b7");
         }
-        // Unconfimed or immature
-        if ((rec->status.status == TransactionStatus::Unconfirmed) || (rec->status.status == TransactionStatus::Immature)) {
-            return COLOR_UNCONFIRMED;
-        }
-        if (index.column() == Amount && (rec->credit + rec->debit) < 0) {
-            return GUIUtil::getForegroundColor();
-        }
-        if (index.column() == ToAddress) {
+        if (index.column() == ToAddress)
             return addressColor(rec);
-        }
-
-        // To avoid overriding above conditional formats a default text color for this QTableView is not defined in stylesheet,
-        // so we must always return a color here
         return GUIUtil::getForegroundColor();
+    }
+    case StatusTextRole:
+        if (rec->status.status == TransactionStatus::Confirming)
+            return tr("%1 of %2 confirmations").arg(rec->status.depth).arg(TransactionRecord::RecommendedNumConfirmations);
+        return formatTxStatus(rec);
     case TypeRole:
         return rec->type;
     case DateRole:
@@ -674,9 +744,9 @@ QVariant TransactionTableModel::headerData(int section, Qt::Orientation orientat
 QModelIndex TransactionTableModel::index(int row, int column, const QModelIndex& parent) const
 {
     Q_UNUSED(parent);
-    TransactionRecord* data = priv->index(row);
+    TransactionRecord* data = priv->index(row, false);
     if (data) {
-        return createIndex(row, column, priv->index(row));
+        return createIndex(row, column, data);
     }
     return QModelIndex();
 }
@@ -745,6 +815,7 @@ static void ShowProgress(TransactionTableModel* ttm, const std::string& title, i
 
             vQueueNotifications[i].invoke(ttm);
         }
+        QMetaObject::invokeMethod(ttm, "rescanFinished", Qt::QueuedConnection);
         std::vector<TransactionNotification>().swap(vQueueNotifications); // clear
     }
 }

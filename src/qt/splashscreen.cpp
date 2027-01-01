@@ -10,10 +10,8 @@
 #include "networkstyle.h"
 #include "clientversion.h"
 #include "init.h"
-#include "networkstyle.h"
 #include "ui_interface.h"
 #include "util.h"
-#include "ui_interface.h"
 #include "version.h"
 
 #ifdef ENABLE_WALLET
@@ -33,13 +31,6 @@ SplashScreen::SplashScreen(Qt::WindowFlags f, const NetworkStyle* networkStyle) 
 
     // no window decorations
     setWindowFlags(Qt::FramelessWindowHint);
-    int paddingLeft = 14;
-    int paddingTop = 375;
-    int titleVersionVSpace = 17;
-    int titleCopyrightVSpace = 32;
-
-    float fontFactor = 1.0;
-
     // define text to place
     QString titleText = tr("ColossusXT Core");
     QString versionText = QString(tr("Version %1")).arg(QString::fromStdString(FormatFullVersion()));
@@ -48,53 +39,28 @@ SplashScreen::SplashScreen(Qt::WindowFlags f, const NetworkStyle* networkStyle) 
     QString copyrightTextColossusXT = QChar(0xA9) + QString(" 2015-%1 ").arg(COLX_COPYRIGHT_YEAR) + QString(tr("The ColossusXT Core developers"));
     QString titleAddText = networkStyle->getTitleAddText();
 
-    QString splashScreenPath = ":/images/" + GUIUtil::getThemeName() + "/splash";
-    if(GetBoolArg("-regtest", false))
-        splashScreenPath = ":/images/" + GUIUtil::getThemeName() + "/splash_testnet";
-    if(GetBoolArg("-testnet", false))
-        splashScreenPath = ":/images/" + GUIUtil::getThemeName() + "/splash_testnet";
-    QString font = QApplication::font().toString();
-
-    // load the bitmap for writing some text over it
-    pixmap = QPixmap(splashScreenPath);
-
-    QPainter pixPaint(&pixmap);
-    pixPaint.setPen(QColor(167, 178, 189));
-
-    // check font size and drawing with
-    pixPaint.setFont(QFont(font, 28 * fontFactor));
-    QFontMetrics fm = pixPaint.fontMetrics();
-    int titleTextWidth = fm.width(titleText);
-    if (titleTextWidth > 160) {
-        // strange font rendering, Arial probably not found
-        fontFactor = 0.75;
-    }
-
-    pixPaint.setFont(QFont(font, 28 * fontFactor));
-    fm = pixPaint.fontMetrics();
-    //titleTextWidth = fm.width(titleText);
-    pixPaint.drawText(paddingLeft, paddingTop, titleText);
-
-    pixPaint.setFont(QFont(font, 15 * fontFactor));
-    pixPaint.drawText(paddingLeft, paddingTop + titleVersionVSpace, versionText);
-
-    // draw copyright stuff
-    pixPaint.setFont(QFont(font, 10 * fontFactor));
-    pixPaint.drawText(paddingLeft, paddingTop + titleCopyrightVSpace, copyrightTextBtc);
-    pixPaint.drawText(paddingLeft, paddingTop + titleCopyrightVSpace + 12, copyrightTextDash);
-    pixPaint.drawText(paddingLeft, paddingTop + titleCopyrightVSpace + 24, copyrightTextColossusXT);
-
-    // draw additional text if special network
-    if (!titleAddText.isEmpty()) {
-        QFont boldFont = QFont(font, 10 * fontFactor);
-        boldFont.setWeight(QFont::Bold);
-        pixPaint.setFont(boldFont);
-        fm = pixPaint.fontMetrics();
-        int titleAddTextWidth = fm.width(titleAddText);
-        pixPaint.drawText(pixmap.width() - titleAddTextWidth - 10, pixmap.height() - 50, titleAddText);
-    }
-
-    pixPaint.end();
+    const bool testNetwork = GetBoolArg("-regtest", false) || GetBoolArg("-testnet", false);
+    const QString path = ":/images/" + GUIUtil::getThemeName() + (testNetwork ? "/splash_testnet" : "/splash");
+    pixmap = QPixmap(path);
+    QPainter painter(&pixmap);
+    const auto drawLine = [&painter](const QString& text, int top, int height, int size,
+                                     const QString& family, const QColor& color, int weight) {
+        QFont font(family);
+        font.setPixelSize(size);
+        font.setWeight(weight);
+        while (size > 9 && QFontMetrics(font).width(text) > 400)
+            font.setPixelSize(--size);
+        painter.setFont(font);
+        painter.setPen(color);
+        painter.drawText(QRect(40, top, 406, height), Qt::AlignLeft | Qt::AlignVCenter, text);
+    };
+    const QColor muted("#afbfce");
+    drawLine((titleText + " " + titleAddText).trimmed(), 311, 30, 22, "Space Grotesk", QColor("#eef2f5"), QFont::DemiBold);
+    drawLine(versionText, 343, 20, 13, "JetBrains Mono", QColor("#6fd3b7"), QFont::Normal);
+    drawLine(copyrightTextBtc, 373, 16, 11, "Inter", muted, QFont::Normal);
+    drawLine(copyrightTextDash, 389, 16, 11, "Inter", muted, QFont::Normal);
+    drawLine(copyrightTextColossusXT, 405, 16, 11, "Inter", muted, QFont::Normal);
+    painter.end();
 
     // Set window title
     setWindowTitle(titleText + " " + titleAddText);
@@ -173,9 +139,13 @@ void SplashScreen::paintEvent(QPaintEvent* event)
 {
     QPainter painter(this);
     painter.drawPixmap(0, 0, pixmap);
-    QRect r = rect().adjusted(5, 5, -5, -50);
+    // Keep progress clear of the version, copyright lines and artwork footer.
+    const QRect progress = rect().adjusted(452, 374, -40, -57);
+    QFont font("Inter");
+    font.setPixelSize(13);
+    painter.setFont(font);
     painter.setPen(curColor);
-    painter.drawText(r, curAlignment, curMessage);
+    painter.drawText(progress, curAlignment | Qt::TextWordWrap, curMessage);
 }
 
 void SplashScreen::closeEvent(QCloseEvent* event)

@@ -31,7 +31,7 @@
 
 QRImageWidget::QRImageWidget(QWidget* parent) : QLabel(parent), contextMenu(0)
 {
-    contextMenu = new QMenu();
+    contextMenu = new QMenu(this);
     QAction* saveImageAction = new QAction(tr("&Save Image..."), this);
     connect(saveImageAction, SIGNAL(triggered()), this, SLOT(saveImage()));
     contextMenu->addAction(saveImageAction);
@@ -91,6 +91,8 @@ ReceiveRequestDialog::ReceiveRequestDialog(QWidget* parent) : QDialog(parent),
                                                               model(0)
 {
     ui->setupUi(this);
+    ui->verticalLayout_3->setContentsMargins(18, 16, 18, 16);
+    ui->outUri->setMinimumHeight(140);
 
 #ifndef USE_QRCODE
     ui->btnSaveAs->setVisible(false);
@@ -134,10 +136,11 @@ void ReceiveRequestDialog::update()
     QString uri = GUIUtil::formatBitcoinURI(info);
     ui->btnSaveAs->setEnabled(false);
     QString html;
-    html += "<html><font face='verdana, arial, helvetica, sans-serif'>";
+    html += "<html><body style='font-family:Inter'>";
     html += "<b>" + tr("Payment information") + "</b><br>";
     html += "<b>" + tr("URI") + "</b>: ";
-    html += "<a style=\"color:#5B4C7C;\" href=\"" + uri + "\">" + GUIUtil::HtmlEscape(uri) + "</a><br>";
+    const QString linkColor = GUIUtil::getThemeName() == "light" ? "#136f5a" : "#6fd3b7";
+    html += "<a style=\"color:" + linkColor + ";\" href=\"" + GUIUtil::HtmlEscape(uri) + "\">" + GUIUtil::HtmlEscape(uri) + "</a><br>";
     html += "<b>" + tr("Address") + "</b>: " + GUIUtil::HtmlEscape(info.address) + "<br>";
     if (info.amount)
         html += "<b>" + tr("Amount") + "</b>: " + BitcoinUnits::formatWithUnit(model->getDisplayUnit(), info.amount) + "<br>";
@@ -145,7 +148,7 @@ void ReceiveRequestDialog::update()
         html += "<b>" + tr("Label") + "</b>: " + GUIUtil::HtmlEscape(info.label) + "<br>";
     if (!info.message.isEmpty())
         html += "<b>" + tr("Message") + "</b>: " + GUIUtil::HtmlEscape(info.message) + "<br>";
-    ui->outUri->setText(html);
+    ui->outUri->setHtml(html + "</body></html>");
 
 #ifdef USE_QRCODE
     ui->lblQRCode->setText("");

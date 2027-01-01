@@ -3,6 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "sendcoinsconfirmationdialog.h"
+#include "colxwidgets.h"
 
 #include <QDialogButtonBox>
 #include <QFrame>
@@ -21,14 +22,19 @@ SendCoinsConfirmationDialog::SendCoinsConfirmationDialog(const QString& prompt,
     setModal(true);
 
     QVBoxLayout* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(20, 18, 20, 16);
+    layout->setSpacing(14);
     QLabel* promptLabel = new QLabel(prompt, this);
+    promptLabel->setProperty("role", "securityWarning");
     promptLabel->setWordWrap(true);
     promptLabel->setTextFormat(Qt::RichText);
     layout->addWidget(promptLabel);
 
     QLabel* recipientLabel = new QLabel(recipients.join("<br />"), this);
     recipientLabel->setTextFormat(Qt::RichText);
+    recipientLabel->setContentsMargins(12, 10, 12, 10);
     recipientLabel->setWordWrap(true);
+    recipientLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     recipientLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     recipientLabel->setObjectName("recipientList");
     recipientLabel->adjustSize();
@@ -50,13 +56,13 @@ SendCoinsConfirmationDialog::SendCoinsConfirmationDialog(const QString& prompt,
     QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Yes | QDialogButtonBox::Cancel,
                                                       Qt::Horizontal, this);
     buttons->button(QDialogButtonBox::Yes)->setAutoDefault(false);
-    buttons->button(QDialogButtonBox::Yes)->setObjectName(QStringLiteral("confirmSendButton")); // primary tier via CSS
+    styleDialogButton(buttons->button(QDialogButtonBox::Yes), QStringLiteral("confirmSendButton"));
     cancelButton = buttons->button(QDialogButtonBox::Cancel);
     cancelButton->setDefault(true);
     cancelButton->setAutoDefault(true);
     connect(buttons, SIGNAL(accepted()), this, SLOT(accept()));
     connect(buttons, SIGNAL(rejected()), this, SLOT(reject()));
     layout->addWidget(buttons);
-    resize(560, 440);
+    resize(560, recipients.size() == 1 ? 300 : 440);
 }
 

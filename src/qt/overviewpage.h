@@ -10,7 +10,7 @@
 #include <QWidget>
 
 class ClientModel;
-class TransactionFilterProxy;
+class RecentTransactionModel;
 class TxViewDelegate;
 class WalletModel;
 
@@ -21,6 +21,7 @@ class OverviewPage;
 
 QT_BEGIN_NAMESPACE
 class QModelIndex;
+class QLabel;
 QT_END_NAMESPACE
 
 /** Overview ("home") page widget */
@@ -49,13 +50,10 @@ signals:
     void heroSendClicked();
     void heroReceiveClicked();
 
-protected:
-    void resizeEvent(QResizeEvent* event) override;
-
 private:
     QTimer* timer;
     Ui::OverviewPage* ui;
-    QWidget* gridBackground = nullptr;
+    QLabel* emptyTransactions = nullptr;
     ClientModel* clientModel;
     WalletModel* walletModel;
     CAmount currentBalance;
@@ -72,7 +70,7 @@ private:
     void getPercentage(CAmount nTotalBalance, CAmount nZerocoinBalance, QString& sPIVPercentage, QString& szPIVPercentage);
 
     TxViewDelegate* txdelegate;
-    TransactionFilterProxy* filter;
+    RecentTransactionModel* filter;
 
 private slots:
     void updateDisplayUnit();

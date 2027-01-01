@@ -17,6 +17,7 @@
 #include <QTreeWidgetItem>
 
 class WalletModel;
+class CoinControlColumns;
 
 class MultisigDialog;
 class CCoinControl;
@@ -48,6 +49,7 @@ public:
 
 private:
     Ui::CoinControlDialog* ui;
+    CoinControlColumns* columns;
     WalletModel* model;
     int sortColumn;
     Qt::SortOrder sortOrder;
@@ -63,7 +65,6 @@ private:
     QString strPad(QString, int, QString);
     void sortView(int, Qt::SortOrder);
     void updateView();
-    void resizeColumnsToFit(); // FOLLOW-UP 7 task 2: fit visible columns to content
 
     enum {
         COLUMN_CHECKBOX,
