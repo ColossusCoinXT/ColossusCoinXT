@@ -172,6 +172,10 @@ void HelpMessageDialog::on_okButton_accepted()
 /** "Shutdown" window */
 ShutdownWindow::ShutdownWindow(QWidget* parent, Qt::WindowFlags f) : QWidget(parent, f)
 {
+    // Themed by the ShutdownWindow rule in the stylesheet; without this the plain QWidget
+    // keeps the system background and the theme's light text becomes unreadable.
+    setObjectName("ShutdownWindow");
+    setAttribute(Qt::WA_StyledBackground, true);
     QVBoxLayout* layout = new QVBoxLayout();
     layout->addWidget(new QLabel(
         tr("ColossusXT Core is shutting down...") + "<br /><br />" +

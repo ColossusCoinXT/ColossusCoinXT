@@ -7,6 +7,7 @@ QWidget {
     selection-background-color: #286254;
 }
 QMainWindow, QDialog, QMessageBox { background: #101720; }
+QWidget#ShutdownWindow { background: #101720; }
 QDialog#SendCoinsDialog, QDialog#ReceiveCoinsDialog, QDialog#PrivacyDialog,
 QScrollArea, QScrollArea > QWidget > QWidget, QStackedWidget,
 QLabel, QFrame#frame_BG, QFrame#frame_Content, QFrame#frame_Header {
