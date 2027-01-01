@@ -18,7 +18,6 @@
 <p align="center">
   <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/releases/tag/v1.2.6"><img src="https://img.shields.io/github/v/release/ColossusCoinXT/ColossusCoinXT?display_name=tag&label=release" alt="Latest release"></a>
   <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/releases/tag/v1.2.6"><img src="https://img.shields.io/github/downloads/ColossusCoinXT/ColossusCoinXT/v1.2.6/total?label=downloads%20v1.2.6" alt="Downloads of v1.2.6"></a>
-  <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/actions/workflows/qt.yml"><img src="https://github.com/ColossusCoinXT/ColossusCoinXT/actions/workflows/qt.yml/badge.svg?branch=1.2.6" alt="Qt wallet build status"></a>
   <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/blob/1.2.6/COPYING"><img src="https://img.shields.io/github/license/ColossusCoinXT/ColossusCoinXT" alt="License"></a>
   <a href="https://github.com/ColossusCoinXT/ColossusCoinXT/commits/1.2.6"><img src="https://img.shields.io/github/last-commit/ColossusCoinXT/ColossusCoinXT/1.2.6?label=last%20commit" alt="Last commit"></a>
 </p>
@@ -130,7 +129,7 @@ Run `colx-qt -help` for all options. The status bar shows the block height and p
 
 ## Build from source
 
-The commands below are the ones the CI workflow runs on every push, on Ubuntu 22.04 (x86-64):
+These commands build the wallet and run the tests on Ubuntu 22.04 (x86-64):
 
 ```bash
 sudo apt-get update
