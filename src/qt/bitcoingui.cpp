@@ -881,8 +881,9 @@ void BitcoinGUI::setClientModel(ClientModel* clientModel)
         // this is probably preferred but overkill, there's a timer that should do the work, and rare case.
         //connect(clientModel, SIGNAL(numBlocksChanged(int)), this, SLOT(setAutoMintStatus()));
 
-        //Show trayIcon
-        if (trayIcon)
+        //Show trayIcon. Qt 5.12 (Ubuntu 20.04) crashes in QSystemTrayIcon::setVisible when the
+        //platform has no system tray (e.g. offscreen), so only show it when a tray is available.
+        if (trayIcon && QSystemTrayIcon::isSystemTrayAvailable())
         {
           trayIcon->show();
         }
