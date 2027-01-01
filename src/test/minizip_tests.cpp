@@ -8,9 +8,16 @@
 
 #include <string>
 #include <fstream>
-#include <unistd.h>
 #include <boost/test/unit_test.hpp>
 #include <boost/filesystem/operations.hpp>
+
+#ifdef WIN32
+// geteuid() and /root are POSIX-only. The permission checks are skipped on Windows.
+static bool PosixNonRoot() { return false; }
+#else
+#include <unistd.h>
+static bool PosixNonRoot() { return geteuid() != 0; }
+#endif
 
 using namespace std;
 using namespace boost;
@@ -38,7 +45,7 @@ BOOST_AUTO_TEST_CASE(zip_unzip_test)
     // write protected path. Only meaningful when not running as root: root can
     // write to /root, so the archive would be created and the assertion below
     // would not hold. As root this scenario cannot be reproduced.
-    if (geteuid() != 0) {
+    if (PosixNonRoot()) {
         BOOST_CHECK_MESSAGE(!ZipCreate("/root/data.zip", datadir, err), err);
     }
 
@@ -85,7 +92,7 @@ BOOST_AUTO_TEST_CASE(zip_unzip_test)
 
     // write protected output dir. Only meaningful when not running as root
     // (root can write to /root), see the note on the ZipCreate check above.
-    if (geteuid() != 0) {
+    if (PosixNonRoot()) {
         BOOST_CHECK_MESSAGE(!ZipExtract(zipfile, "/root", err), err);
     }
 
