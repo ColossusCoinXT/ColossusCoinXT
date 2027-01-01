@@ -21,7 +21,9 @@
 #include <stdio.h>
 
 #include <QCloseEvent>
+#include <QColor>
 #include <QLabel>
+#include <QPalette>
 #include <QRegExp>
 #include <QTextTable>
 #include <QTextCursor>
@@ -63,11 +65,21 @@ HelpMessageDialog::HelpMessageDialog(QWidget* parent, bool about) : QDialog(pare
         ui->aboutMessage->setTextFormat(Qt::RichText);
         ui->scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         text = version + "\n" + licenseInfo;
-        ui->aboutMessage->setText(version + "<br><br>" + licenseInfoHTML);
+        ui->aboutMessage->setText("<b>" + GUIUtil::HtmlEscape(version) + "</b><br><br>" + licenseInfoHTML);
         ui->aboutMessage->setWordWrap(true);
+        // FOLLOW-UP 14 phase D: the About dialog's license/URL links render in the accent
+        // colour, not the default blue. The rich-text engine takes the colour from the
+        // palette Link role (the stylesheet "QDialog a" rule does not reach into the
+        // QLabel's rich-text content). Link text itself is untouched (rule R1).
+        {
+            QPalette aboutPal = ui->aboutMessage->palette();
+            aboutPal.setColor(QPalette::Link, QColor(0x6F, 0xD3, 0xB7));
+            aboutPal.setColor(QPalette::LinkVisited, QColor(0x6F, 0xD3, 0xB7));
+            ui->aboutMessage->setPalette(aboutPal);
+        }
         ui->helpMessage->setVisible(false);
     } else {
-        setWindowTitle(tr("Command-line options"));
+        setWindowTitle(tr("ColossusXT Core - Command-line options"));
         QString header = tr("Usage:") + "\n" +
                          "  colx-qt [" + tr("command-line options") + "]                     " + "\n";
         QTextCursor cursor(ui->helpMessage->document());
@@ -78,7 +90,7 @@ HelpMessageDialog::HelpMessageDialog(QWidget* parent, bool about) : QDialog(pare
 
         std::string strUsage = HelpMessage(HMM_BITCOIN_QT);
         strUsage += HelpMessageGroup(tr("UI Options:").toStdString());
-        strUsage += HelpMessageOpt("-choosedatadir", strprintf(tr("Choose data directory on startup (default: %u)").toStdString(), DEFAULT_CHOOSE_DATADIR));
+        strUsage += HelpMessageOpt("-choosedatadir", strprintf(tr("Choose a data directory at startup unless -datadir is set (default: %u)").toStdString(), DEFAULT_CHOOSE_DATADIR));
         strUsage += HelpMessageOpt("-lang=<lang>", tr("Set language, for example \"de_DE\" (default: system locale)").toStdString());
         strUsage += HelpMessageOpt("-min", tr("Start minimized").toStdString());
         strUsage += HelpMessageOpt("-rootcertificates=<file>", tr("Set SSL root certificates for payment request (default: -system-)").toStdString());

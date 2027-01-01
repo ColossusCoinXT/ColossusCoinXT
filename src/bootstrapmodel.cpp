@@ -44,7 +44,7 @@ std::atomic<int> BootstrapModel::instanceNumber_(0);
 //
 
 /** compute the 256-bit hash of the ifstream */
-inline std::string Hash(ifstream& ifs)
+static std::string Hash(ifstream& ifs, const std::atomic<bool>& cancelled)
 {
     const std::size_t CHUNK = 4096;
 
@@ -58,13 +58,15 @@ inline std::string Hash(ifstream& ifs)
 
         std::string input;
         input.resize(CHUNK, 0);
-        while (!ifs.eof()) {
+        while (ifs && !cancelled) {
             ifs.read(&input[0], CHUNK);
             if (ifs.gcount() <= CHUNK)
                 SHA256_Update(&sha256, input.c_str(), ifs.gcount());
             else
                 assert(false);
         }
+        if (cancelled || ifs.bad() || !ifs.eof())
+            return {};
         SHA256_Final(hash, &sha256);
 
         std::stringstream ss;
@@ -175,9 +177,11 @@ bool BootstrapModel::RunStageI(std::string& err)
         else if (!CleanUp(err))
             return false;
         else if (bootstrapMode_ == BootstrapMode::file) {
+            ResetState();
             workerThread_.reset(new thread([this](){ RunFromFileThread(); }));
             return true;
         } else if (bootstrapMode_ == BootstrapMode::cloud) {
+            ResetState();
             workerThread_.reset(new thread([this](){ RunFromCloudThread(); }));
             return true;
         } else {
@@ -226,6 +230,7 @@ bool BootstrapModel::RunStageII(std::string& err)
             return false;
         }
         else {
+            ResetState();
             workerThread_.reset(new thread([this](){ RunStageIIThread(); }));
             return true;
         }
@@ -334,7 +339,6 @@ void BootstrapModel::RunFromFileThread()
     LogPrintf("%s thread start\n", thName);
 
     try {
-        ResetState();
         RunFromFileImpl(GetBootstrapFilePath(), latestRunError_);
     } catch (const std::exception& e) {
         latestRunError_ = e.what();
@@ -359,7 +363,6 @@ void BootstrapModel::RunFromCloudThread()
     LogPrintf("%s thread start\n", thName);
 
     try {
-        ResetState();
         RunFromCloudImpl(latestRunError_);
     } catch (const std::exception& e) {
         latestRunError_ = e.what();
@@ -384,7 +387,6 @@ void BootstrapModel::RunStageIIThread()
     LogPrintf("%s thread start\n", thName);
 
     try {
-        ResetState();
         RunStageIIImpl(latestRunError_);
     } catch (const std::exception& e) {
         latestRunError_ = e.what();
@@ -414,6 +416,11 @@ bool BootstrapModel::RunFromFileImpl(const boost::filesystem::path& zipPath, std
     if (!VerifySignature(zipPath, err))
         return error("%s : %s", __func__, err);
 
+    if (IsCancelled()) {
+        err = "Bootstrap cancelled";
+        return false;
+    }
+
     NotifyBootstrapProgress(strprintf("Unzipping %s...", zipPath.string()), 0);
 
     const path bootstrapDirPath = datadirPath_ / BOOTSTRAP_DIR_NAME;
@@ -428,6 +435,11 @@ bool BootstrapModel::RunFromFileImpl(const boost::filesystem::path& zipPath, std
         return error("%s : %s", __func__, err);
     }
 
+    if (IsCancelled()) {
+        err = "Bootstrap cancelled";
+        return false;
+    }
+
     NotifyBootstrapProgress(strprintf("Verifying %s...", bootstrapDirPath.string()), 0);
 
     if (!VerifyBootstrapFolder(bootstrapDirPath, err))
@@ -435,6 +447,11 @@ bool BootstrapModel::RunFromFileImpl(const boost::filesystem::path& zipPath, std
 
     if (!VerifyNetworkType(bootstrapDirPath, err))
         return error("%s : %s", __func__, err);
+
+    if (IsCancelled()) {
+        err = "Bootstrap cancelled";
+        return false;
+    }
 
     if (!BootstrapVerifiedCreate(zipPath, bootstrapDirPath / BOOTSTRAP_VERIFIED, err))
         return error("%s : %s", __func__, err);
@@ -465,27 +482,27 @@ bool BootstrapModel::RunFromCloudImpl(std::string& err)
 
     NotifyBootstrapProgress(strprintf("Downloading %s", url), 0);
 
-    int speed = 0, bytes = 0;
-    using time_point = std::chrono::system_clock::time_point;
-    time_point tp1 = std::chrono::system_clock::now();
+    int64_t speed = 0, bytes = 0;
+    using time_point = std::chrono::steady_clock::time_point;
+    time_point tp1 = std::chrono::steady_clock::now();
     bool success = CURLDownloadToFile(url, tmpPath,
         [this, &speed, &bytes, &tp1](double total, double now)->int{
         if (cancel_)
             return CURL_CANCEL_DOWNLOAD;
         else {
-            time_point tp2 = std::chrono::system_clock::now();
+            time_point tp2 = std::chrono::steady_clock::now();
             size_t sec = std::chrono::duration_cast<std::chrono::seconds>(tp2 - tp1).count();
             if (sec > 5) {
                 speed = (now - bytes) / sec;
                 bytes = now;
-                tp1 = std::chrono::system_clock::now();
+                tp1 = std::chrono::steady_clock::now();
             }
 
             if (now > 0 && total > 0 && total >= now)
                 progress_ = static_cast<int>(100.0 * now / total);
 
             string str = strprintf("Downloading %s (%s/s)",
-                HumanReadableSize(static_cast<int>(now), false), HumanReadableSize(speed, false));
+                HumanReadableSize(static_cast<int64_t>(now), false), HumanReadableSize(speed, false));
 
             NotifyBootstrapProgress(str, progress_);
             return CURL_CONTINUE_DOWNLOAD;
@@ -601,23 +618,28 @@ bool BootstrapModel::VerifyNetworkType(const boost::filesystem::path& bootstrapD
 
 bool BootstrapModel::BootstrapVerifiedCreate(const boost::filesystem::path& zipPath, const boost::filesystem::path& verifiedPath, std::string& err) const
 {
-    ofstream ofs(verifiedPath.string());
-    if (ofs.is_open()) {
-        Finally ofsClose([&ofs](){ ofs.close(); });
-
-        string hash;
-        ifstream ifs(zipPath.string());
-        if (ifs.is_open()) {
-            Finally ifsClose([&ifs](){ ifs.close(); });
-            hash = Hash(ifs);
-        }
-
-        ofs << hash;
-        return true;
-    } else {
-        err = strprintf("Unable to create %s", verifiedPath.string());
-        return error("%s : %s", __func__, err);
+    ifstream input(zipPath.string(), ios::binary);
+    if (!input) {
+        err = "Cannot open bootstrap archive";
+        return false;
     }
+    const string hash = Hash(input, cancel_);
+    if (hash.empty() || IsCancelled()) {
+        err = IsCancelled() ? "Bootstrap cancelled" : "Cannot read bootstrap archive";
+        return false;
+    }
+
+    // Stage II uses this marker. Publish it only after a complete write.
+    const path tmp = verifiedPath.string() + ".tmp";
+    ofstream output(tmp.string());
+    output << hash;
+    output.close();
+    if (!output || IsCancelled()) {
+        err = IsCancelled() ? "Bootstrap cancelled" : "Cannot write bootstrap marker";
+        return false;
+    }
+    rename(tmp, verifiedPath);
+    return true;
 }
 
 bool BootstrapModel::BootstrapVerifiedCheck(const boost::filesystem::path& verifiedPath, std::string& err) const

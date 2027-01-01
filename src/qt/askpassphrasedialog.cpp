@@ -28,6 +28,10 @@ AskPassphraseDialog::AskPassphraseDialog(Mode mode, QWidget* parent, WalletModel
     ui->setupUi(this);
     this->setStyleSheet(GUIUtil::loadStyleSheet());
 
+    // Primary tier for the OK button via CSS (object name only, no text change).
+    if (ui->buttonBox->button(QDialogButtonBox::Ok))
+        ui->buttonBox->button(QDialogButtonBox::Ok)->setObjectName(QStringLiteral("unlockOkButton"));
+
     ui->passEdit1->setMinimumSize(ui->passEdit1->sizeHint());
     ui->passEdit2->setMinimumSize(ui->passEdit2->sizeHint());
     ui->passEdit3->setMinimumSize(ui->passEdit3->sizeHint());

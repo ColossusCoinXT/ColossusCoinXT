@@ -10,12 +10,16 @@
 
 #include "util.h"
 #include "uritests.h"
+#include "syncstatustests.h"
+#include "amountformattests.h"
 
 #ifdef ENABLE_WALLET
 #include "paymentservertests.h"
+#include "sendcoinsconfirmationtests.h"
+#include "backuppathtests.h"
 #endif
 
-#include <QCoreApplication>
+#include <QApplication>
 #include <QObject>
 #include <QTest>
 
@@ -35,13 +39,25 @@ int main(int argc, char *argv[])
 
     // Don't remove this, it's needed to access
     // QCoreApplication:: in the tests
-    QCoreApplication app(argc, argv);
+    QApplication app(argc, argv);
     app.setApplicationName("COLX-Qt-test");
 
     URITests test1;
     if (QTest::qExec(&test1) != 0)
         fInvalid = true;
+    SyncStatusTests syncStatusTests;
+    if (QTest::qExec(&syncStatusTests) != 0)
+        fInvalid = true;
+    AmountFormatTests amountFormatTests;
+    if (QTest::qExec(&amountFormatTests) != 0)
+        fInvalid = true;
 #ifdef ENABLE_WALLET
+    BackupPathTests backuppathtests;
+    if (QTest::qExec(&backuppathtests) != 0)
+        fInvalid = true;
+    SendCoinsConfirmationTests sendcoinsconfirmationtests;
+    if (QTest::qExec(&sendcoinsconfirmationtests) != 0)
+        fInvalid = true;
     PaymentServerTests test2;
     if (QTest::qExec(&test2) != 0)
         fInvalid = true;

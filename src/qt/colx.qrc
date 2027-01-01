@@ -40,6 +40,7 @@
         <file alias="governance">res/icons/default/governance.png</file>
         <file alias="export">res/icons/default/export.png</file>
         <file alias="synced">res/icons/default/synced.png</file>
+        <file alias="notsynced">res/icons/default/notsynced.png</file>
         <file alias="remove">res/icons/default/remove.png</file>
         <file alias="tx_mined">res/icons/default/tx_mined.png</file>
         <file alias="tx_input">res/icons/default/tx_input.png</file>
@@ -52,7 +53,9 @@
         <file alias="unit_tmcolx">res/icons/default/unit_tmcolx.png</file>
         <file alias="unit_tucolx">res/icons/default/unit_tucolx.png</file>
         <file alias="lock_closed">res/icons/default/lock_closed.png</file>
+        <file alias="lock_closed@2x">res/icons/default/lock_closed@2x.png</file>
         <file alias="lock_open">res/icons/default/lock_open.png</file>
+        <file alias="lock_open@2x">res/icons/default/lock_open@2x.png</file>
         <file alias="key">res/icons/default/key.png</file>
         <file alias="filesave">res/icons/default/filesave.png</file>
         <file alias="qrcode">res/icons/default/qrcode.png</file>
@@ -104,6 +107,7 @@
         <file alias="governance">res/icons/light/governance.png</file>
         <file alias="export">res/icons/light/export.png</file>
         <file alias="synced">res/icons/light/synced.png</file>
+        <file alias="notsynced">res/icons/light/notsynced.png</file>
         <file alias="remove">res/icons/light/remove.png</file>
         <file alias="tx_mined">res/icons/light/tx_mined.png</file>
         <file alias="tx_input">res/icons/light/tx_input.png</file>
@@ -116,7 +120,9 @@
         <file alias="unit_tmcolx">res/icons/light/unit_tmcolx.png</file>
         <file alias="unit_tucolx">res/icons/light/unit_tucolx.png</file>
         <file alias="lock_closed">res/icons/light/lock_closed.png</file>
+        <file alias="lock_closed@2x">res/icons/light/lock_closed@2x.png</file>
         <file alias="lock_open">res/icons/light/lock_open.png</file>
+        <file alias="lock_open@2x">res/icons/light/lock_open@2x.png</file>
         <file alias="key">res/icons/light/key.png</file>
         <file alias="filesave">res/icons/light/filesave.png</file>
         <file alias="qrcode">res/icons/light/qrcode.png</file>
@@ -134,6 +140,7 @@
     <qresource prefix="/images/default">
         <file alias="about">res/images/default/about.png</file>
         <file alias="colx_logo_horizontal">res/images/default/colx_logo_horizontal.png</file>
+        <file alias="logo">res/images/default/logo.png</file>
         <file alias="downArrow">res/images/default/downArrow_dark.png</file>
         <file alias="downArrow_small">res/images/default/downArrow_small_dark.png</file>
         <file alias="downArrow_small_white">res/images/default/downArrow_small.png</file>
@@ -165,6 +172,13 @@
     </qresource>
     <qresource prefix="/fonts">
         <file alias="share-tech-mono-v7-latin-regular">res/fonts/share-tech-mono-v7-latin-regular.ttf</file>
+        <file alias="inter-400">res/fonts/inter-400.ttf</file>
+        <file alias="inter-500">res/fonts/inter-500.ttf</file>
+        <file alias="inter-600">res/fonts/inter-600.ttf</file>
+        <file alias="jetbrains-mono-400">res/fonts/jetbrains-mono-400.ttf</file>
+        <file alias="jetbrains-mono-500">res/fonts/jetbrains-mono-500.ttf</file>
+        <file alias="space-grotesk-500">res/fonts/space-grotesk-500.ttf</file>
+        <file alias="space-grotesk-600">res/fonts/space-grotesk-600.ttf</file>
     </qresource>
     <qresource prefix="/movies">
         <file alias="spinner-000">res/movies/spinner-000.png</file>

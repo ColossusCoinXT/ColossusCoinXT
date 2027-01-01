@@ -22,6 +22,7 @@ class WalletModel;
 class BlockExplorer;
 class MasternodeList;
 class GovernanceTable;
+class GridBackground;
 
 QT_BEGIN_NAMESPACE
 class QLabel;
@@ -62,6 +63,11 @@ private:
     ClientModel* clientModel = nullptr;
     WalletModel* walletModel = nullptr;
 
+    /** FOLLOW-UP 8 task 2: map a stacked-widget page to its top-nav page id
+        ("overview", "send", "receive", "transactions", "privacy", "masternode",
+        "governance", "explorer"); empty string when the page has no nav entry. */
+    QString navPageId(QWidget* page) const;
+
     OverviewPage* overviewPage = nullptr;
     QWidget* transactionsPage = nullptr;
     ReceiveCoinsDialog* receiveCoinsPage = nullptr;
@@ -75,6 +81,12 @@ private:
 
     QProgressDialog* progressDialog = nullptr;
     QLabel* transactionSum = nullptr;
+
+    // Website grid background painted behind every page (overview style carried to all screens).
+    GridBackground* gridBackground = nullptr;
+
+protected:
+    void resizeEvent(QResizeEvent* event) override;
 
 public slots:
     /** Switch to overview (home) page */

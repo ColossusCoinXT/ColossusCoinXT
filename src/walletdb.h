@@ -15,6 +15,7 @@
 #include "libzerocoin/Accumulator.h"
 #include "libzerocoin/Denominations.h"
 
+#include <boost/filesystem/path.hpp>
 #include <list>
 #include <stdint.h>
 #include <string>
@@ -172,6 +173,6 @@ private:
     bool WriteAccountingEntry(const uint64_t nAccEntryNum, const CAccountingEntry& acentry);
 };
 
-bool BackupWallet(const CWallet& wallet, const std::string& strDest);
+bool BackupWallet(const CWallet& wallet, const boost::filesystem::path& destination);
 
 #endif // BITCOIN_WALLETDB_H

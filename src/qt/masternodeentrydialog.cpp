@@ -71,7 +71,9 @@ void MasternodeEntryDialog::setupUI()
         throw std::runtime_error("MasternodeEntryDialog: ui has already been initialized");
 
     const int WIDTH = 140;
-    const char *stylesheet = "QLabel { color : black; }";
+    // Dark theme: field labels use the muted palette token (#a7b2bd, 7.5:1 on #17212D),
+    // matching the reference .form label convention.
+    const char *stylesheet = "QLabel { color : #a7b2bd; }";
 
     ui.labelAlias = new QLabel(this);
     ui.labelAlias->setFixedWidth(WIDTH);
@@ -113,6 +115,7 @@ void MasternodeEntryDialog::setupUI()
         ui.comboOutput->setCurrentIndex(0);
 
     ui.btnOk = new QPushButton(this);
+    ui.btnOk->setObjectName(QStringLiteral("okButton")); // FOLLOW-UP 7 task 9: primary gradient
     ui.btnOk->setText(tr("Ok"));
 
     ui.btnCancel = new QPushButton(this);

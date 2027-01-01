@@ -11,7 +11,9 @@
 #include "guiutil.h"
 
 #include <QDataWidgetMapper>
+#include <QDialogButtonBox>
 #include <QMessageBox>
+#include <QPushButton>
 
 EditAddressDialog::EditAddressDialog(Mode mode, QWidget* parent) : QDialog(parent),
                                                                    ui(new Ui::EditAddressDialog),
@@ -20,6 +22,9 @@ EditAddressDialog::EditAddressDialog(Mode mode, QWidget* parent) : QDialog(paren
                                                                    model(0)
 {
     ui->setupUi(this);
+    // FOLLOW-UP 7 task 9: name the OK button so the shared primary-gradient CSS rule applies.
+    if (ui->buttonBox->button(QDialogButtonBox::Ok))
+        ui->buttonBox->button(QDialogButtonBox::Ok)->setObjectName(QStringLiteral("okButton"));
 
     GUIUtil::setupAddressWidget(ui->addressEdit, this);
 

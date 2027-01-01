@@ -29,7 +29,7 @@ BOOST_AUTO_TEST_SUITE(minizip_tests)
 BOOST_AUTO_TEST_CASE(zip_unzip_test)
 {
     string err;
-    const string datadir("data");
+    const string datadir(filesystem::exists("test/data/README.md") ? "test/data" : "data");
     const string unzipdir("data_unzip");
     const string zipfile("data.zip");
 

@@ -7,18 +7,39 @@ COLX Core integration/staging repository
 <a href="https://discord.com/invite/pRbDzPd">
   <img src="https://img.shields.io/discord/380069131829116928?logo=discord" alt="chat on Discord">
 </a>
-<a href="https://github.com/ColossusCoinXT/ColossusCoinXT/releases/tag/v1.2.5">
-  <img src="https://img.shields.io/badge/version-1.2.5-green" alt="v1.2.5">
-</a>
+[Published releases](https://github.com/ColossusCoinXT/ColossusCoinXT/releases)
 
-COLX is a cutting edge cryptocurrency, with many features not available in most other cryptocurrencies.
-- [ColossusXT Whitepaper](https://www.colossusxt.io/whitepaper/): This paper is a living document.
-- Anonymized transactions using the [Privacy Protocol](https://pivx.org/privacy-protocol) (previously called Zerocoin Protocol).
-- Fast transactions featuring guaranteed zero confirmation transactions, we call it _SwiftX_.
-- Decentralized blockchain voting providing for consensus based advancement of the current Masternode
-  technology used to secure the network and provide the above features, each Masternode is secured
-  with collateral of 10 M COLX
+ColossusXT Core is the desktop wallet and full node for COLX. This branch
+contains **1.2.6 development builds**. Use published releases for regular use.
+A `-test` suffix identifies a development build without Git metadata.
 
+### Testing the desktop wallet
+
+Use a new, empty data directory. Never use a funded wallet for testing.
+The following example connects to mainnet with staking disabled. It does
+not change your usual wallet files. Some GUI preferences are shared.
+
+```powershell
+New-Item -ItemType Directory -Path .\colx-test-data -ErrorAction Stop
+.\colx-qt.exe "-datadir=$PWD\colx-test-data" -staking=0 -listen=0 -upnp=0 -checkforupdate=0
+```
+
+Open **Help → Command-line options** or run `colx-qt -help` for all options.
+Use `-version` to check the build. The status bar shows block height and peer
+count. Initial synchronization can take time.
+
+| Option | Effect |
+| --- | --- |
+| `-datadir=<dir>` | Use an existing data directory. |
+| `-choosedatadir` | Choose a directory on startup when no explicit path is supplied. |
+| `-bootstrap` | Download a blockchain snapshot at startup. |
+| `-bootstrap=<file>` | Import a trusted local ZIP at startup. |
+| `-checkforupdate=0` | Disable periodic update checks. |
+| `-staking=0` | Disable staking for this session. |
+
+You can also use **Tools → Blockchain Bootstrap**. Use bootstrap options only
+for the import session. Back up your wallet first. Archive signatures are not
+verified by this version. Use only a trusted snapshot.
 
 ### Coin Specs
 <table>
@@ -29,20 +50,21 @@ COLX is a cutting edge cryptocurrency, with many features not available in most 
 <tr><td>Proof type</td><td>Proof-of-Stake</td></tr>
 </table>
 
-ColossusXT is an open source, peer-to-peer, energy-saving, community driven, decentralized and modern PoS 3.0 Masternode-Cryptocurrency. ColossusXT has active wallet development and brings new features and active community involvement.
-
-### Building from source
-
-COLX Core builds from source on Linux, macOS and Windows. Quickstart for
-Ubuntu/Debian:
+### Building and testing on Ubuntu 22.04 x86-64
 
 ```bash
-sudo apt-get install build-essential libtool autotools-dev autoconf pkg-config \
-    libssl-dev libboost-all-dev
+sudo apt-get update
+sudo apt-get install build-essential libtool autotools-dev autoconf automake pkg-config \
+    python3 curl ca-certificates bsdmainutils zlib1g-dev qtbase5-dev qttools5-dev-tools \
+    libqt5svg5-dev libprotobuf-dev protobuf-compiler libqrencode-dev libqt5charts5-dev
+make -C depends -j2 HOST=x86_64-pc-linux-gnu NO_QT=1 NO_UPNP=1
 ./autogen.sh
-./configure
-make
+./configure --prefix="$PWD/depends/x86_64-pc-linux-gnu" --with-gui=qt5 --disable-bench
+make -j2
+QT_QPA_PLATFORM=offscreen make check
 ```
+
+Run the tests as an ordinary user. Some tests need network access.
 
 Full platform-specific instructions: [doc/build-unix.md](doc/build-unix.md),
 [doc/build-osx.md](doc/build-osx.md) and [doc/README_windows.txt](doc/README_windows.txt).

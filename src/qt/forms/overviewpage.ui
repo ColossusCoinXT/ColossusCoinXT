@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>OverviewPage</class>
  <widget class="QWidget" name="OverviewPage">
@@ -152,7 +151,7 @@
                 </font>
                </property>
                <property name="text">
-                <string/>
+                <string />
                </property>
                <property name="alignment">
                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -166,7 +165,7 @@
         </item>
         <item>
          <widget class="QFrame" name="frame_Content">
-          <layout class="QVBoxLayout" name="verticalLayout_Content">
+          <layout class="QVBoxLayout" name="verticalLayout_Content" stretch="0,1">
            <property name="leftMargin">
             <number>6</number>
            </property>
@@ -179,42 +178,7 @@
            <property name="bottomMargin">
             <number>0</number>
            </property>
-           <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_Content" stretch="1,1">
-             <property name="spacing">
-              <number>6</number>
-             </property>
-             <item>
-              <layout class="QVBoxLayout" name="verticalLayout_left" stretch="1">
-               <item>
-                <widget class="QFrame" name="frameObfuscation">
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="frameShape">
-                  <enum>QFrame::StyledPanel</enum>
-                 </property>
-                 <property name="frameShadow">
-                  <enum>QFrame::Raised</enum>
-                 </property>
-                 <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0,0">
-                  <property name="leftMargin">
-                   <number>0</number>
-                  </property>
-                  <property name="topMargin">
-                   <number>0</number>
-                  </property>
-                  <property name="rightMargin">
-                   <number>0</number>
-                  </property>
-                  <property name="bottomMargin">
-                   <number>0</number>
-                  </property>
-                  <item>
-                   <widget class="QFrame" name="frame_CombinedBalances">
+           <item><widget class="HudCard" name="frame_CombinedBalances">
                     <property name="minimumSize">
                      <size>
                       <width>470</width>
@@ -262,7 +226,7 @@
                           <string>The displayed information may be out of date. Your wallet automatically synchronizes with the COLX network after a connection is established, but this process has not completed yet.</string>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">QLabel { color: red; }</string>
+                          <string notr="true">QLabel { color: #F0D09F; }</string>
                          </property>
                          <property name="text">
                           <string notr="true">(out of sync)</string>
@@ -307,10 +271,12 @@
                       </widget>
                      </item>
                      <item>
-                      <layout class="QGridLayout" name="gridLayout_3">
-                       <property name="spacing">
-                        <number>12</number>
-                       </property>
+                      <layout class="QHBoxLayout" name="horizontalLayout_hero">
+                       <item>
+                        <layout class="QGridLayout" name="gridLayout_3">
+                         <property name="spacing">
+                          <number>12</number>
+                         </property>
                        <item row="1" column="0">
                         <widget class="QLabel" name="labelBalanceTextz">
                          <property name="text">
@@ -388,6 +354,52 @@
                          </property>
                         </spacer>
                        </item>
+                       <item row="3" column="0" colspan="2">
+                        <layout class="QHBoxLayout" name="horizontalLayout_heroButtons">
+                         <property name="spacing">
+                          <number>12</number>
+                         </property>
+                         <item>
+                          <widget class="QPushButton" name="heroSendButton">
+                           <property name="text">
+                            <string>&amp;Send</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="heroReceiveButton">
+                           <property name="text">
+                            <string>&amp;Receive</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <spacer name="horizontalSpacer_heroButtons">
+                           <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>40</width>
+                             <height>20</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
+                        </layout>
+                       </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <widget class="NetworkArt" name="networkArt">
+                         <property name="minimumSize">
+                          <size>
+                           <width>150</width>
+                           <height>150</height>
+                          </size>
+                         </property>
+                        </widget>
+                       </item>
                       </layout>
                      </item>
                      <item>
@@ -405,9 +417,7 @@
                      </item>
                     </layout>
                    </widget>
-                  </item>
-                  <item>
-                   <widget class="QFrame" name="frame_Balances">
+                  </item><item><layout class="QHBoxLayout" name="horizontalLayout_Content" stretch="2,1,2"><property name="spacing"><number>16</number></property><item><widget class="HudCard" name="frame_Balances">
                     <property name="frameShape">
                      <enum>QFrame::StyledPanel</enum>
                     </property>
@@ -438,13 +448,6 @@
                         </widget>
                        </item>
                        <item>
-                        <widget class="QLabel" name="labelPIVPercent">
-                         <property name="text">
-                          <string notr="true">0 %</string>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
                         <spacer name="horizontalSpacer_3">
                          <property name="orientation">
                           <enum>Qt::Horizontal</enum>
@@ -456,6 +459,13 @@
                           </size>
                          </property>
                         </spacer>
+                       </item>
+                       <item>
+                        <widget class="QLabel" name="labelPIVPercent">
+                         <property name="text">
+                          <string notr="true">0 %</string>
+                         </property>
+                        </widget>
                        </item>
                       </layout>
                      </item>
@@ -824,9 +834,7 @@
                      </item>
                     </layout>
                    </widget>
-                  </item>
-                  <item>
-                   <widget class="QFrame" name="frame_ZerocoinBalances">
+                  </item><item><widget class="HudCard" name="frame_ZerocoinBalances">
                     <property name="frameShape">
                      <enum>QFrame::StyledPanel</enum>
                     </property>
@@ -857,13 +865,6 @@
                         </widget>
                        </item>
                        <item>
-                        <widget class="QLabel" name="labelzPIVPercent">
-                         <property name="text">
-                          <string notr="true">0 %</string>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
                         <spacer name="horizontalSpacer_11">
                          <property name="orientation">
                           <enum>Qt::Horizontal</enum>
@@ -875,6 +876,13 @@
                           </size>
                          </property>
                         </spacer>
+                       </item>
+                       <item>
+                        <widget class="QLabel" name="labelzPIVPercent">
+                         <property name="text">
+                          <string notr="true">0 %</string>
+                         </property>
+                        </widget>
                        </item>
                       </layout>
                      </item>
@@ -1060,16 +1068,7 @@ Immature: confirmed, but less than 3 mints of the same denomination after it was
                      </item>
                     </layout>
                    </widget>
-                  </item>
-                 </layout>
-                </widget>
-               </item>
-              </layout>
-             </item>
-             <item>
-              <layout class="QVBoxLayout" name="verticalLayout_right" stretch="1">
-               <item>
-                <widget class="QFrame" name="frame_RecentTransactions">
+                  </item><item><widget class="HudCard" name="frame_RecentTransactions">
                  <property name="minimumSize">
                   <size>
                    <width>0</width>
@@ -1114,7 +1113,7 @@ Immature: confirmed, but less than 3 mints of the same denomination after it was
                        <string>The displayed information may be out of date. Your wallet automatically synchronizes with the COLX network after a connection is established, but this process has not completed yet.</string>
                       </property>
                       <property name="styleSheet">
-                       <string notr="true">QLabel { color: red; }</string>
+                       <string notr="true">QLabel { color: #F0D09F; }</string>
                       </property>
                       <property name="text">
                        <string notr="true">(out of sync)</string>
@@ -1172,8 +1171,14 @@ Immature: confirmed, but less than 3 mints of the same denomination after it was
                     <property name="frameShape">
                      <enum>QFrame::NoFrame</enum>
                     </property>
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                      <horstretch>0</horstretch>
+                      <verstretch>1</verstretch>
+                     </sizepolicy>
+                    </property>
                     <property name="verticalScrollBarPolicy">
-                     <enum>Qt::ScrollBarAlwaysOff</enum>
+                     <enum>Qt::ScrollBarAsNeeded</enum>
                     </property>
                     <property name="horizontalScrollBarPolicy">
                      <enum>Qt::ScrollBarAlwaysOff</enum>
@@ -1182,22 +1187,6 @@ Immature: confirmed, but less than 3 mints of the same denomination after it was
                      <enum>QAbstractItemView::NoSelection</enum>
                     </property>
                    </widget>
-                  </item>
-                  <item>
-                   <spacer name="verticalSpacer_2">
-                    <property name="orientation">
-                     <enum>Qt::Vertical</enum>
-                    </property>
-                    <property name="sizeType">
-                     <enum>QSizePolicy::Expanding</enum>
-                    </property>
-                    <property name="sizeHint" stdset="0">
-                     <size>
-                      <width>20</width>
-                      <height>40</height>
-                     </size>
-                    </property>
-                   </spacer>
                   </item>
                   <item>
                    <widget class="QLabel" name="labelAlerts">
@@ -1211,7 +1200,7 @@ Immature: confirmed, but less than 3 mints of the same denomination after it was
                      <string notr="true">background-color: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0, stop:0 #F0D0A0, stop:1 #F8D488); color:#000000;</string>
                     </property>
                     <property name="text">
-                     <string/>
+                     <string />
                     </property>
                     <property name="wordWrap">
                      <bool>true</bool>
@@ -1223,12 +1212,7 @@ Immature: confirmed, but less than 3 mints of the same denomination after it was
                   </item>
                  </layout>
                 </widget>
-               </item>
-              </layout>
-             </item>
-            </layout>
-           </item>
-          </layout>
+               </item></layout></item></layout>
          </widget>
         </item>
        </layout>
@@ -1238,6 +1222,18 @@ Immature: confirmed, but less than 3 mints of the same denomination after it was
    </item>
   </layout>
  </widget>
- <resources/>
- <connections/>
+ <customwidgets>
+  <customwidget>
+   <class>HudCard</class>
+   <extends>QFrame</extends>
+   <header>colxwidgets.h</header>
+  </customwidget>
+  <customwidget>
+   <class>NetworkArt</class>
+   <extends>QWidget</extends>
+   <header>colxwidgets.h</header>
+  </customwidget>
+ </customwidgets>
+ <resources />
+ <connections />
 </ui>

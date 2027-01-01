@@ -3,7 +3,7 @@
 // Copyright (c) 2014-2015 The Dash developers
 // Copyright (c) 2015-2017 The PIVX developers
 // Distributed under the MIT software license, see the accompanying
-// file COPYING or http://www.opensource.org/licenses/mit-license.php.
+// file COPYING or https://opensource.org/license/mit/.
 
 #if defined(HAVE_CONFIG_H)
 #include "config/colx-config.h"
@@ -388,8 +388,8 @@ std::string HelpMessage(HelpMessageMode mode)
 #endif
     strUsage += HelpMessageOpt("-txindex", strprintf(_("Maintain a full transaction index, used by the getrawtransaction rpc call (default: %u)"), 0));
     strUsage += HelpMessageOpt("-forcestart", _("Attempt to force blockchain corruption recovery") + " " + _("on startup"));
-    strUsage += HelpMessageOpt("-checkforupdate=<seconds>", _("Check periodically if new version of the software is available, default: 24h = 86400sec"));
-    strUsage += HelpMessageOpt("-bootstrap=<file>", _("Load blockchain snapshot from bootstrap file, if file is not specified - load from the cloud, cloud is default option"));
+    strUsage += HelpMessageOpt("-checkforupdate=<seconds>", _("Check for updates at this interval in seconds (default: 86400, 0 disables checks)"));
+    strUsage += HelpMessageOpt("-bootstrap[=<file>]", _("Load a blockchain snapshot at startup. Use -bootstrap to download it or -bootstrap=<file> to import a trusted local ZIP archive."));
 
     strUsage += HelpMessageGroup(_("Connection options:"));
     strUsage += HelpMessageOpt("-addnode=<ip>", _("Add a node to connect to and attempt to keep the connection open"));
@@ -526,8 +526,8 @@ std::string HelpMessage(HelpMessageMode mode)
     strUsage += HelpMessageOpt("-masternode=<n>", strprintf(_("Enable the client to act as a masternode (0-1, default: %u)"), 0));
     strUsage += HelpMessageOpt("-mnconf=<file>", strprintf(_("Specify masternode configuration file (default: %s)"), "masternode.conf"));
     strUsage += HelpMessageOpt("-mnconflock=<n>", strprintf(_("Lock masternodes from masternode configuration file (default: %u)"), 1));
-    strUsage += HelpMessageOpt("-masternodeprivkey=<n>", _("Set the masternode private key"));
-    strUsage += HelpMessageOpt("-masternodeaddr=<n>", strprintf(_("Set external address:port to get to this masternode (example: %s)"), "128.127.106.235:Params().GetDefaultPort()"));
+    strUsage += HelpMessageOpt("-masternodeprivkey=<key>", _("Set the masternode private key"));
+    strUsage += HelpMessageOpt("-masternodeaddr=<host:port>", _("Specify the external address and port of this masternode"));
     strUsage += HelpMessageOpt("-budgetvotemode=<mode>", _("Change automatic finalized budget voting behavior. mode=auto: Vote for only exact finalized budget match to my generated budget. (string, default: auto)"));
 
     strUsage += HelpMessageGroup(_("Zerocoin options:"));
@@ -584,11 +584,11 @@ std::string LicenseInfo()
            "\n" +
            FormatParagraph(strprintf(_("Copyright (C) 2015-%i The PIVX Core Developers"), COPYRIGHT_YEAR)) + "\n" +
            "\n" +
-           FormatParagraph(_("Copyright (C) 2017 The COLX Core Developers")) + "\n" +
+           FormatParagraph(strprintf(_("Copyright (C) 2015-%i The ColossusXT Core Developers"), COLX_COPYRIGHT_YEAR)) + "\n" +
            "\n" +
            FormatParagraph(_("This is experimental software.")) + "\n" +
            "\n" +
-           FormatParagraph(_("Distributed under the MIT software license, see the accompanying file COPYING or <http://www.opensource.org/licenses/mit-license.php>.")) + "\n" +
+           FormatParagraph(_("Distributed under the MIT software license, see the accompanying file COPYING or <https://opensource.org/license/mit/>.")) + "\n" +
            "\n" +
            FormatParagraph(_("This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit <https://www.openssl.org/> and cryptographic software written by Eric Young and UPnP software written by Thomas Bernard.")) +
            "\n";

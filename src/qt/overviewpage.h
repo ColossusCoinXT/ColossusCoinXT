@@ -44,10 +44,18 @@ public slots:
 
 signals:
     void transactionClicked(const QModelIndex& index);
+    // FOLLOW-UP 7 task 6: hero Send/Receive buttons on the overview navigate to the
+    // Send/Receive tabs (strictly UI navigation; wired in WalletView).
+    void heroSendClicked();
+    void heroReceiveClicked();
+
+protected:
+    void resizeEvent(QResizeEvent* event) override;
 
 private:
     QTimer* timer;
     Ui::OverviewPage* ui;
+    QWidget* gridBackground = nullptr;
     ClientModel* clientModel;
     WalletModel* walletModel;
     CAmount currentBalance;

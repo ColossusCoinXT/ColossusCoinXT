@@ -5,6 +5,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "sendcoinsdialog.h"
+#include "sendcoinsconfirmationdialog.h"
 #include "ui_sendcoinsdialog.h"
 
 #include "addresstablemodel.h"
@@ -12,6 +13,7 @@
 #include "bitcoinunits.h"
 #include "clientmodel.h"
 #include "coincontroldialog.h"
+#include "colxformat.h"
 #include "guiutil.h"
 #include "optionsmodel.h"
 #include "sendcoinsentry.h"
@@ -368,27 +370,28 @@ void SendCoinsDialog::send(QList<SendCoinsRecipient> recipients, QString strFee,
     if (model->GetActiveChainHeight() >= spork21 && txFee < spork21val * COIN) {
         QMessageBox::information(this, tr("Warning!"),
                                  tr("Network spam protection is on, please try sending again with minimum transaction fee of %1 COLX.").arg(spork21val), QMessageBox::Ok);
+        fNewRecipientAllowed = true;
         return;
     }
 
-    QString questionString = tr("Are you sure you want to send?");
-    questionString.append("<br /><br />%1");
+    QString prompt = tr("Are you sure you want to send?");
 
     if (txFee > 0) {
         // append fee string if a fee is required
-        questionString.append("<hr /><span style='color:#aa0000;'>");
-        questionString.append(BitcoinUnits::formatHtmlWithUnit(model->getOptionsModel()->getDisplayUnit(), txFee));
-        questionString.append("</span> ");
-        questionString.append(tr("are added as transaction fee"));
-        questionString.append(" ");
-        questionString.append(strFee);
+        prompt.append("<br /><br /><span style='color:#aa0000;'>");
+        prompt.append(BitcoinUnits::formatHtmlWithUnit(model->getOptionsModel()->getDisplayUnit(), txFee));
+        prompt.append("</span> ");
+        prompt.append(tr("are added as transaction fee"));
+        prompt.append(" ");
+        prompt.append(strFee);
 
         // append transaction size
-        questionString.append(" (" + QString::number((double)currentTransaction.getTransactionSize() / 1000) + " kB)");
+        prompt.append(" (" + QString::number((double)currentTransaction.getTransactionSize() / 1000) + " kB)");
     }
 
     // add total amount in all subdivision units
-    questionString.append("<hr />");
+    QString summary;
+    summary.append("<hr />");
     CAmount totalAmount = currentTransaction.getTotalTransactionAmount() + txFee;
     QStringList alternativeUnits;
     foreach (BitcoinUnits::Unit u, BitcoinUnits::availableUnits()) {
@@ -397,31 +400,13 @@ void SendCoinsDialog::send(QList<SendCoinsRecipient> recipients, QString strFee,
     }
 
     // Show total amount + all alternative units
-    questionString.append(tr("Total Amount = <b>%1</b><br />= %2")
+    summary.append(tr("Total Amount = <b>%1</b><br />= %2")
                               .arg(BitcoinUnits::formatHtmlWithUnit(model->getOptionsModel()->getDisplayUnit(), totalAmount))
                               .arg(alternativeUnits.join("<br />= ")));
 
-    // Limit number of displayed entries
-    int messageEntries = formatted.size();
-    int displayedEntries = 0;
-    for (int i = 0; i < formatted.size(); i++) {
-        if (i >= MAX_SEND_POPUP_ENTRIES) {
-            formatted.removeLast();
-            i--;
-        } else {
-            displayedEntries = i + 1;
-        }
-    }
-    questionString.append("<hr />");
-    questionString.append(tr("<b>(%1 of %2 entries displayed)</b>").arg(displayedEntries).arg(messageEntries));
-
-    // Display message box
-    QMessageBox::StandardButton retval = QMessageBox::question(this, tr("Confirm send coins"),
-        questionString.arg(formatted.join("<br />")),
-        QMessageBox::Yes | QMessageBox::Cancel,
-        QMessageBox::Cancel);
-
-    if (retval != QMessageBox::Yes) {
+    // Display every recipient in a bounded, scrollable confirmation dialog.
+    SendCoinsConfirmationDialog confirmation(prompt, formatted, summary, this);
+    if (confirmation.exec() != QDialog::Accepted) {
         fNewRecipientAllowed = true;
         return;
     }
@@ -576,7 +561,10 @@ void SendCoinsDialog::setBalance(const CAmount& balance, const CAmount& unconfir
     if (model && model->getOptionsModel()) {
         uint64_t bal = 0;
         bal = balance;
-        ui->labelBalance->setText(BitcoinUnits::formatWithUnit(model->getOptionsModel()->getDisplayUnit(), bal));
+        // Display-only: use the same formatter as the Overview (2 decimals,
+        // comma thousands). 1 COLX = 1e8 satoshi. The previous code divided by
+        // 1e6 and printed 6 decimals, which made the balance 100x too large.
+        ui->labelBalance->setText(formatColxBalance((qint64)bal));
     }
 }
 
@@ -912,7 +900,7 @@ void SendCoinsDialog::coinControlChangeEdited(const QString& text)
                 CoinControlDialog::coinControl->destChange = addr.Get();
             } else // Known change address
             {
-                ui->labelCoinControlChangeLabel->setStyleSheet("QLabel{color:black;}");
+                ui->labelCoinControlChangeLabel->setStyleSheet("QLabel{color:#eef2f5;}");
 
                 // Query label
                 QString associatedLabel = model->getAddressTableModel()->labelForAddress(text);

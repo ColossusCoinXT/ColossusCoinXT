@@ -556,7 +556,14 @@ UniValue getblockchaininfo(const UniValue& params, bool fHelp)
             "\nExamples:\n" +
             HelpExampleCli("getblockchaininfo", "") + HelpExampleRpc("getblockchaininfo", ""));
 
+    // The RPC listener can be ready before the block index has loaded.
+    std::string status;
+    if (RPCIsInWarmup(&status))
+        throw JSONRPCError(RPC_IN_WARMUP, status);
+
     LOCK(cs_main);
+    if (!chainActive.Tip())
+        throw JSONRPCError(RPC_IN_WARMUP, "Waiting for the active chain");
 
     UniValue obj(UniValue::VOBJ);
     obj.push_back(Pair("chain", Params().NetworkIDString()));

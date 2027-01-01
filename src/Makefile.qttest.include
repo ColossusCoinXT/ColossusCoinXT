@@ -7,14 +7,16 @@
 bin_PROGRAMS += qt/test/test_colx-qt
 TESTS += qt/test/test_colx-qt
 
-TEST_QT_MOC_CPP = qt/test/moc_uritests.cpp
+TEST_QT_MOC_CPP = qt/test/moc_uritests.cpp qt/test/moc_syncstatustests.cpp qt/test/moc_amountformattests.cpp
 
 if ENABLE_WALLET
-TEST_QT_MOC_CPP += qt/test/moc_paymentservertests.cpp
+TEST_QT_MOC_CPP += qt/test/moc_paymentservertests.cpp qt/test/moc_sendcoinsconfirmationtests.cpp qt/test/moc_backuppathtests.cpp
 endif
 
 TEST_QT_H = \
   qt/test/uritests.h \
+  qt/test/syncstatustests.h \
+  qt/test/amountformattests.h \
   qt/test/paymentrequestdata.h \
   qt/test/paymentservertests.h
 
@@ -24,9 +26,13 @@ qt_test_test_colx_qt_CPPFLAGS = $(AM_CPPFLAGS) $(BITCOIN_INCLUDES) $(BITCOIN_QT_
 qt_test_test_colx_qt_SOURCES = \
   qt/test/test_main.cpp \
   qt/test/uritests.cpp \
+  qt/test/syncstatustests.cpp \
+  qt/test/amountformattests.cpp \
   $(TEST_QT_H)
 if ENABLE_WALLET
 qt_test_test_colx_qt_SOURCES += \
+  qt/test/backuppathtests.cpp qt/test/backuppathtests.h \
+  qt/test/sendcoinsconfirmationtests.cpp qt/test/sendcoinsconfirmationtests.h \
   qt/test/paymentservertests.cpp
 endif
 

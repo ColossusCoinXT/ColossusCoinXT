@@ -158,10 +158,10 @@
               <number>2</number>
              </property>
              <item row="0" column="0">
-              <widget class="QFrame" name="frameList">
+              <widget class="HudCard" name="frameList">
                <layout class="QVBoxLayout" name="verticalLayout_2">
                 <property name="bottomMargin">
-                 <number>1</number>
+                 <number>16</number>
                 </property>
                 <item>
                  <layout class="QHBoxLayout" name="horizontalLayout_note">
@@ -331,7 +331,7 @@
                   <item>
                    <widget class="QPushButton" name="startMissingButton">
                     <property name="text">
-                     <string>Start &amp;MISSING</string>
+                     <string>Start &amp;missing</string>
                     </property>
                    </widget>
                   </item>
@@ -345,7 +345,7 @@
                   <item>
                    <widget class="QLabel" name="autoupdate_label">
                     <property name="text">
-                     <string>Status will be updated automatically in (sec):</string>
+                     <string>Refresh in</string>
                     </property>
                    </widget>
                   </item>
@@ -386,6 +386,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>HudCard</class>
+   <extends>QFrame</extends>
+   <header>colxwidgets.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

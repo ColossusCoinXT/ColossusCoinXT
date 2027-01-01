@@ -6,6 +6,8 @@
 
 #include "overviewpage.h"
 #include "ui_overviewpage.h"
+#include "colxwidgets.h"
+#include "colxformat.h"
 
 #include "context.h"
 #include "bitcoinunits.h"
@@ -23,15 +25,19 @@
 #include "autoupdatemodel.h"
 
 #include <QAbstractItemDelegate>
+#include <QColor>
+#include <QFont>
 #include <QPainter>
+#include <QPalette>
 #include <QSettings>
 #include <QTimer>
 #include <QMessageBox>
 #include <QPushButton>
 
-#define DECORATION_SIZE 48
+#define DECORATION_SIZE 36
 #define ICON_OFFSET 16
 #define NUM_ITEMS 9
+#define AMOUNT_RIGHT_PAD 16 // breathing room to the right of the amount (FOLLOW-UP 7 task 4)
 
 extern CWallet* pwalletMain;
 
@@ -54,8 +60,9 @@ public:
         int xspace = DECORATION_SIZE + 8;
         int ypad = 6;
         int halfheight = (mainRect.height() - 2 * ypad) / 2;
-        QRect amountRect(mainRect.left() + xspace, mainRect.top() + ypad, mainRect.width() - xspace - ICON_OFFSET, halfheight);
-        QRect addressRect(mainRect.left() + xspace, mainRect.top() + ypad + halfheight, mainRect.width() - xspace, halfheight);
+        // Line 1: address/label (left) + amount (right). Line 2: date (left, muted).
+        QRect line1Rect(mainRect.left() + xspace, mainRect.top() + ypad, mainRect.width() - xspace - ICON_OFFSET - AMOUNT_RIGHT_PAD, halfheight);
+        QRect line2Rect(mainRect.left() + xspace, mainRect.top() + ypad + halfheight, mainRect.width() - xspace, halfheight);
         icon.paint(painter, decorationRect);
 
         QDateTime date = index.data(TransactionTableModel::DateRole).toDateTime();
@@ -81,41 +88,56 @@ public:
             foreground = brush.color();
         }
 
+        // Line 1 left: address / label, bold. Mono family to match the balance figures.
         painter->setPen(foreground);
+        QFont addrFont = painter->font();
+        addrFont.setFamily("JetBrains Mono");
+        addrFont.setBold(true);
+        painter->setFont(addrFont);
         QRect boundingRect;
-        painter->drawText(addressRect, Qt::AlignLeft | Qt::AlignVCenter, address, &boundingRect);
+        painter->drawText(line1Rect, Qt::AlignLeft | Qt::AlignVCenter, address, &boundingRect);
+        addrFont.setBold(false);
+        painter->setFont(addrFont);
 
         if (index.data(TransactionTableModel::WatchonlyRole).toBool()) {
             QIcon iconWatchonly = qvariant_cast<QIcon>(index.data(TransactionTableModel::WatchonlyDecorationRole));
-            QRect watchonlyRect(boundingRect.right() + 5, mainRect.top() + ypad + halfheight, 16, halfheight);
+            QRect watchonlyRect(boundingRect.right() + 5, mainRect.top() + ypad, 16, halfheight);
             iconWatchonly.paint(painter, watchonlyRect);
         }
 
-        if(fConflicted) { // No need to check anything else for conflicted transactions
-            foreground = COLOR_CONFLICTED;
+        // Line 1 right: amount — teal for received, red for sent, muted for unconfirmed/conflicted.
+        QColor amountColor;
+        if (fConflicted) {
+            amountColor = COLOR_CONFLICTED;
         } else if (!confirmed || fImmature) {
-            foreground = COLOR_UNCONFIRMED;
+            amountColor = COLOR_UNCONFIRMED;
         } else if (amount < 0) {
-            foreground = GUIUtil::getForegroundColor();
+            amountColor = QColor(0xe0, 0x5c, 0x5c); // red — sent
         } else {
-            foreground = GUIUtil::getForegroundColor();
+            amountColor = QColor(0x6f, 0xd3, 0xb7); // teal — received
         }
-        painter->setPen(foreground);
-        QString amountText = BitcoinUnits::formatWithUnit(unit, amount, true, BitcoinUnits::separatorAlways);
-        if (!confirmed) {
-            amountText = QString("[") + amountText + QString("]");
+        painter->setPen(amountColor);
+        // Display-only: 2 decimals, comma thousands, sign prefix, no brackets.
+        {
+            QString amountText = formatColxAmount(amount) + " COLX";
+            painter->drawText(line1Rect, Qt::AlignRight | Qt::AlignVCenter, amountText);
         }
-        painter->drawText(amountRect, Qt::AlignRight | Qt::AlignVCenter, amountText);
 
-        painter->setPen(GUIUtil::getForegroundColor());
-        painter->drawText(amountRect, Qt::AlignLeft | Qt::AlignVCenter, GUIUtil::dateTimeStr(date));
+        // Line 2 left: date, muted, mono to match.
+        painter->setPen(QColor(0xa7, 0xb2, 0xbd));
+        QFont dateFont = painter->font();
+        dateFont.setFamily("JetBrains Mono");
+        dateFont.setBold(false);
+        painter->setFont(dateFont);
+        painter->drawText(line2Rect, Qt::AlignLeft | Qt::AlignVCenter, GUIUtil::dateTimeStr(date));
 
         painter->restore();
     }
 
     inline QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
     {
-        return QSize(DECORATION_SIZE, DECORATION_SIZE);
+        // Taller rows so the two text lines (label + date) get breathing room (website .tx li padding).
+        return QSize(DECORATION_SIZE, 52);
     }
 
     int unit;
@@ -141,14 +163,58 @@ OverviewPage::OverviewPage(QWidget* parent) : QWidget(parent),
     nDisplayUnit = 0; // just make sure it's not unitialized
     ui->setupUi(this);
 
+    // FOLLOW-UP 9 task 1: clean, stable startup layout. Push the zero-balance
+    // state through the same setBalance() code path used once the wallet loads,
+    // so the rows visible before the balances arrive are structurally identical
+    // to the loaded layout. This replaces the .ui placeholder values
+    // ("0.000 000 00 COLX" on every row) and hides the conditional rows
+    // (Pending / Locked / Immature) that used to flash before the balances load.
+    // The primary rows (Available, Total) are shown with 0.00 so the card never
+    // looks empty and the layout does not jump when the wallet loads.
+    // Display-only: the wallet's own balance math is untouched.
+    setBalance(0, 0, 0, 0, 0, 0, 0, 0, 0);
+    ColxStartupRows startupRows = colxStartupRows();
+    ui->labelBalance->setVisible(startupRows.available);
+    ui->labelBalanceText->setVisible(startupRows.available);
+    ui->labelBalancez->setVisible(startupRows.available);
+    ui->labelBalanceTextz->setVisible(startupRows.available);
+    ui->labelUnconfirmed->setVisible(startupRows.pending);
+    ui->labelPendingText->setVisible(startupRows.pending);
+    ui->labelLockedBalance->setVisible(startupRows.locked);
+    ui->labelLockedBalanceText->setVisible(startupRows.locked);
+    ui->labelImmature->setVisible(startupRows.immature);
+    ui->labelImmatureText->setVisible(startupRows.immature);
+
+    // Website-style grid background painted behind the page content (navy, teal glows, grid, scanlines).
+    gridBackground = new GridBackground(this);
+    gridBackground->setGeometry(rect());
+    gridBackground->lower();
+
     // Recent transactions
     ui->listTransactions->setItemDelegate(txdelegate);
     ui->listTransactions->setIconSize(QSize(DECORATION_SIZE, DECORATION_SIZE));
-    ui->listTransactions->setMinimumHeight(NUM_ITEMS * (DECORATION_SIZE + 2));
+    // Responsive: let the list fill the card height and scroll when needed.
+    ui->listTransactions->setMinimumHeight(100);
     ui->listTransactions->setAttribute(Qt::WA_MacShowFocusRect, false);
 
     connect(ui->listTransactions, SIGNAL(clicked(QModelIndex)), this, SLOT(handleTransactionClicked(QModelIndex)));
     connect(ui->labelAlerts, SIGNAL(linkActivated(QString)), this, SLOT(alertLinkActivated(QString)));
+
+    // FOLLOW-UP 14 phase D: the version banner sits on the warm #F0D09F fill, so its links
+    // are dark #111B23 (≈11.8:1 contrast) rather than the default blue. The rich-text engine
+    // takes the colour from the palette Link role; the stylesheet rule is a matching backup.
+    // Link text itself is untouched (rule R1).
+    {
+        QPalette alertPal = ui->labelAlerts->palette();
+        alertPal.setColor(QPalette::Link, QColor(0x11, 0x1B, 0x23));
+        alertPal.setColor(QPalette::LinkVisited, QColor(0x11, 0x1B, 0x23));
+        ui->labelAlerts->setPalette(alertPal);
+    }
+
+    // FOLLOW-UP 7 task 6: hero Send/Receive buttons emit navigation signals; WalletView
+    // wires them to the Send/Receive tabs (strictly UI navigation, no wallet logic).
+    connect(ui->heroSendButton, SIGNAL(clicked()), this, SIGNAL(heroSendClicked()));
+    connect(ui->heroReceiveButton, SIGNAL(clicked()), this, SIGNAL(heroReceiveClicked()));
 
     // init "out of sync" warning labels
     ui->labelWalletStatus->setText("(" + tr("out of sync") + ")");
@@ -167,6 +233,14 @@ void OverviewPage::handleTransactionClicked(const QModelIndex& index)
 OverviewPage::~OverviewPage()
 {
     delete ui;
+}
+
+void OverviewPage::resizeEvent(QResizeEvent* event)
+{
+    QWidget::resizeEvent(event);
+    if (gridBackground) {
+        gridBackground->setGeometry(rect());
+    }
 }
 
 void OverviewPage::getPercentage(CAmount nUnlockedBalance, CAmount nZerocoinBalance, QString& sPIVPercentage, QString& szPIVPercentage)
@@ -215,7 +289,10 @@ void OverviewPage::setBalance(const CAmount& balance, const CAmount& unconfirmed
     }
     // COLX Balance
     CAmount nTotalBalance = balance + unconfirmedBalance;
-    CAmount pivAvailableBalance = balance - immatureBalance - nLockedBalance;
+    // FOLLOW-UP 8 task 1: clamp Available so it is never negative. At startup the
+    // locked collateral is known while the balance is still 0, which used to show
+    // "-80,000,000.00 COLX". Display-only; the wallet's own balance math is untouched.
+    CAmount pivAvailableBalance = colxAvailableBalance(balance, immatureBalance, nLockedBalance);
     CAmount nTotalWatchBalance = watchOnlyBalance + watchUnconfBalance + watchImmatureBalance;    
     CAmount nUnlockedBalance = nTotalBalance - nLockedBalance;
     // zCOLX Balance

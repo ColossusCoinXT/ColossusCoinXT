@@ -25,8 +25,11 @@
 #include "masternodelist.h"
 #include "governancetable.h"
 #include "governancetablemodel.h"
+#include "colxwidgets.h"
 
 #include "ui_interface.h"
+
+#include <QResizeEvent>
 
 #include <QAction>
 #include <QActionGroup>
@@ -138,8 +141,19 @@ WalletView::WalletView(QWidget* parent) : QStackedWidget(parent)
         addWidget(governanceListPage);
     }
 
+    // Website grid background behind every page (overview style carried to all screens).
+    gridBackground = new GridBackground(this);
+    gridBackground->setGeometry(rect());
+    gridBackground->lower();
+
     // Clicking on a transaction on the overview pre-selects the transaction on the transaction history page
     connect(overviewPage, SIGNAL(transactionClicked(QModelIndex)), transactionView, SLOT(focusTransaction(QModelIndex)));
+
+    // FOLLOW-UP 7 task 6: the overview hero buttons navigate to the Send/Receive tabs
+    // (strictly UI navigation). gotoSendCoinsPage takes an optional address argument,
+    // so a lambda invokes it with no argument; gotoReceiveCoinsPage is argument-less.
+    connect(overviewPage, &OverviewPage::heroSendClicked, this, [this]() { gotoSendCoinsPage(); });
+    connect(overviewPage, &OverviewPage::heroReceiveClicked, this, [this]() { gotoReceiveCoinsPage(); });
 
     // Double-clicking on a transaction on the transaction history page shows details
     connect(transactionView, SIGNAL(doubleClicked(QModelIndex)), transactionView, SLOT(showDetails()));
@@ -157,6 +171,13 @@ WalletView::WalletView(QWidget* parent) : QStackedWidget(parent)
     connect(transactionView, SIGNAL(message(QString, QString, unsigned int)), this, SIGNAL(message(QString, QString, unsigned int)));
 }
 
+void WalletView::resizeEvent(QResizeEvent* event)
+{
+    QStackedWidget::resizeEvent(event);
+    if (gridBackground)
+        gridBackground->setGeometry(rect());
+}
+
 WalletView::~WalletView()
 {
 }
@@ -164,6 +185,14 @@ WalletView::~WalletView()
 void WalletView::setBitcoinGUI(BitcoinGUI* gui)
 {
     if (gui) {
+        // FOLLOW-UP 8 task 2: the top nav highlight must follow the current page no
+        // matter how it changed (nav bar, overview hero buttons, links). QStackedWidget
+        // fires currentChanged on every page switch, so sync the nav from there. The
+        // page->action mapping lives in BitcoinGUI::syncNavToPage.
+        connect(this, &QStackedWidget::currentChanged, this, [this, gui](int) {
+            gui->syncNavToPage(navPageId(currentWidget()));
+        });
+
         // Clicking on a transaction on the overview page simply sends you to transaction history page
         connect(overviewPage, SIGNAL(transactionClicked(QModelIndex)), gui, SLOT(gotoHistoryPage()));
 
@@ -176,6 +205,20 @@ void WalletView::setBitcoinGUI(BitcoinGUI* gui)
         // Pass through transaction notifications
         connect(this, SIGNAL(incomingTransaction(QString, int, CAmount, QString, QString)), gui, SLOT(incomingTransaction(QString, int, CAmount, QString, QString)));
     }
+}
+
+QString WalletView::navPageId(QWidget* page) const
+{
+    // FOLLOW-UP 8 task 2: identify which top-nav entry belongs to the given page.
+    if (page == overviewPage) return QStringLiteral("overview");
+    if (page == transactionsPage) return QStringLiteral("transactions");
+    if (page == privacyPage) return QStringLiteral("privacy");
+    if (page == receiveCoinsPage) return QStringLiteral("receive");
+    if (page == sendCoinsPage) return QStringLiteral("send");
+    if (page == explorerWindow) return QStringLiteral("explorer");
+    if (masternodeListPage && page == masternodeListPage) return QStringLiteral("masternode");
+    if (governanceListPage && page == governanceListPage) return QStringLiteral("governance");
+    return QString();
 }
 
 void WalletView::setClientModel(ClientModel* clientModel)

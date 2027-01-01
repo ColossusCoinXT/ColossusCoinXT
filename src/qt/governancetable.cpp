@@ -11,6 +11,7 @@
 #include "ui_interface.h"
 #include "tinyformat.h"
 #include "guiutil.h"
+#include "colxwidgets.h"
 
 #include <QFrame>
 #include <QMenu>
@@ -92,15 +93,19 @@ void GovernanceTable::setupUI()
     ui.proxyModel = new QSortFilterProxyModel(this);
 
     ui.voteYes = new QPushButton(this);
+    ui.voteYes->setObjectName(QStringLiteral("voteYesButton")); // for CSS
     ui.voteYes->setText(tr("Vote Yes"));
 
     ui.voteNo = new QPushButton(this);
+    ui.voteNo->setObjectName(QStringLiteral("voteNoButton")); // for CSS
     ui.voteNo->setText(tr("Vote No"));
 
     ui.voteAbstain = new QPushButton(this);
+    ui.voteAbstain->setObjectName(QStringLiteral("voteAbstainButton")); // for CSS
     ui.voteAbstain->setText(tr("Vote Abstain"));
 
     ui.btnUpdateTable = new QPushButton(this);
+    ui.btnUpdateTable->setObjectName(QStringLiteral("updateGovernanceButton")); // for CSS
     ui.btnUpdateTable->setText(tr("Update Governance"));
 
     QAction* actionVoteYes = new QAction(tr("Vote Yes"), this);
@@ -179,7 +184,14 @@ void GovernanceTable::setupLayout()
     layoutTop->addWidget(ui.labelNote);
     layoutTop->addItem(new QSpacerItem(1, 10, QSizePolicy::Expanding, QSizePolicy::Fixed));
     layoutTop->addLayout(layoutSearch);
-    layoutTop->addWidget(ui.tableProposal);
+    // FASE19: the table sits on a HudCard panel (website .card with HUD corners);
+    // the table itself is transparent so the card shows through.
+    HudCard* tableCard = new HudCard(this);
+    tableCard->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    QVBoxLayout* tableCardLayout = new QVBoxLayout(tableCard);
+    tableCardLayout->setContentsMargins(0, 0, 0, 0);
+    tableCardLayout->addWidget(ui.tableProposal);
+    layoutTop->addWidget(tableCard);
     layoutTop->addLayout(layoutButtons);
 
     // Combine all

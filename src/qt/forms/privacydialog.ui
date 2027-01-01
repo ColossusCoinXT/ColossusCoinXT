@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>PrivacyDialog</class>
  <widget class="QWidget" name="PrivacyDialog">
@@ -98,7 +97,7 @@
              </font>
             </property>
             <property name="text">
-             <string/>
+             <string />
             </property>
             <property name="alignment">
              <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -138,7 +137,7 @@
                <item>
                 <layout class="QHBoxLayout" name="horizontalLayout_left">
                  <item>
-                  <widget class="QFrame" name="verticalFrameLeft">
+                  <widget class="HudCard" name="verticalFrameLeft">
                    <layout class="QVBoxLayout" name="verticalLayout_2">
                     <item>
                      <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -375,7 +374,7 @@
                            </size>
                           </property>
                           <property name="styleSheet">
-                           <string notr="true"/>
+                           <string notr="true" />
                           </property>
                           <property name="text">
                            <string>Coin Control...</string>
@@ -593,7 +592,7 @@
                          <bool>true</bool>
                         </property>
                         <property name="plainText">
-                         <string notr="true"/>
+                         <string notr="true" />
                         </property>
                         <property name="backgroundVisible">
                          <bool>true</bool>
@@ -808,7 +807,7 @@ zCOLX are mature when they have more than 20 confirmations AND more than 2 mints
                            <string>Security Level for Zerocoin Transactions. More is better, but needs more time and resources.</string>
                           </property>
                           <property name="frameShape">
-                           <enum>QFrame::Box</enum>
+                           <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="text">
                            <string>Security Level:</string>
@@ -906,7 +905,7 @@ zCOLX are mature when they have more than 20 confirmations AND more than 2 mints
                              <string>Choose previously used address</string>
                             </property>
                             <property name="text">
-                             <string/>
+                             <string />
                             </property>
                             <property name="icon">
                              <iconset>
@@ -923,7 +922,7 @@ zCOLX are mature when they have more than 20 confirmations AND more than 2 mints
                              <string>Paste address from clipboard</string>
                             </property>
                             <property name="text">
-                             <string/>
+                             <string />
                             </property>
                             <property name="icon">
                              <iconset>
@@ -987,7 +986,7 @@ zCOLX are mature when they have more than 20 confirmations AND more than 2 mints
                            <number>0</number>
                           </property>
                           <item>
-                           <widget class="QLineEdit" name="zPIVpayAmount"/>
+                           <widget class="QLineEdit" name="zPIVpayAmount" />
                           </item>
                           <item>
                            <widget class="QLabel" name="labelzPIV">
@@ -1075,7 +1074,7 @@ zCOLX are mature when they have more than 20 confirmations AND more than 2 mints
                <item>
                 <layout class="QHBoxLayout" name="horizontalLayout_right">
                  <item>
-                  <widget class="QFrame" name="verticalFrameRight">
+                  <widget class="HudCard" name="verticalFrameRight">
                    <layout class="QVBoxLayout" name="verticalLayout_9">
                     <item>
                      <layout class="QVBoxLayout" name="verticalLayout_Right">
@@ -2352,7 +2351,7 @@ To change the percentage (no restart required):
          </size>
         </property>
         <property name="text">
-         <string/>
+         <string />
         </property>
         <property name="margin">
          <number>3</number>
@@ -2531,7 +2530,7 @@ To change the percentage (no restart required):
               </size>
              </property>
              <property name="styleSheet">
-              <string notr="true"/>
+              <string notr="true" />
              </property>
              <layout class="QHBoxLayout" name="horizontalLayoutCoinControl5_2">
               <property name="margin">
@@ -2608,7 +2607,7 @@ To change the percentage (no restart required):
                 </size>
                </property>
                <property name="text">
-                <string/>
+                <string />
                </property>
                <property name="margin">
                 <number>3</number>
@@ -2717,7 +2716,7 @@ To change the percentage (no restart required):
    <extends>QLineEdit</extends>
    <header>qvalidatedlineedit.h</header>
   </customwidget>
- </customwidgets>
- <resources/>
- <connections/>
+ <customwidget><class>HudCard</class><extends>QFrame</extends><header>colxwidgets.h</header></customwidget></customwidgets>
+ <resources />
+ <connections />
 </ui>

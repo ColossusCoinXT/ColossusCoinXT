@@ -18,6 +18,7 @@
 #include <QPoint>
 #include <QPushButton>
 #include <QSystemTrayIcon>
+#include <QToolButton>
 
 class ClientModel;
 class NetworkStyle;
@@ -31,6 +32,7 @@ class WalletFrame;
 class WalletModel;
 class MasternodeList;
 class BootstrapDialog;
+class QTimer;
 
 class CWallet;
 
@@ -67,6 +69,13 @@ public:
     bool addWallet(const QString& name, WalletModel* walletModel);
     bool setCurrentWallet(const QString& name);
     void removeAllWallets();
+
+    /** FOLLOW-UP 8 task 2: sync the top nav highlight to the page that is actually
+        shown. Called by WalletView on every QStackedWidget::currentChanged so the
+        highlight follows the current page on every path (nav bar, overview hero
+        buttons, links). `page` is the id from WalletView::navPageId; unknown ids
+        (e.g. the block explorer page) leave the highlight untouched. */
+    void syncNavToPage(const QString& page);
 #endif // ENABLE_WALLET
     bool enableWallet;
     bool fMultiSend = false;
@@ -88,10 +97,13 @@ private:
     QPushButton* labelEncryptionIcon = nullptr;
     QPushButton* labelConnectionsIcon = nullptr;
     QLabel* labelBlocksIcon = nullptr;
+    QLabel* labelNetworkInfo = nullptr;
+    QToolButton* lockButton = nullptr;
     QLabel* progressBarLabel = nullptr;
     QProgressBar* progressBar = nullptr;
     QProgressBar* progressBarDownloadUpdate = nullptr;
     QProgressDialog* progressDialog = nullptr;
+    QTimer* syncStatusTimer = nullptr;
 
     QMenuBar* appMenuBar = nullptr;
     QAction* overviewAction = nullptr;
@@ -174,6 +186,8 @@ public slots:
     void setNumConnections(int count);
     /** Set number of blocks shown in the UI */
     void setNumBlocks(int count);
+    /** Refresh synchronization status when the peer count changes */
+    void updateSyncStatus();
     /** Get restart command-line parameters and request restart */
     void handleRestart(QStringList args);
 

@@ -5,6 +5,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "walletmodel.h"
+#include "guiutil.h"
 
 #include "addresstablemodel.h"
 #include "guiconstants.h"
@@ -492,7 +493,7 @@ bool WalletModel::changePassphrase(const SecureString& oldPass, const SecureStri
 
 bool WalletModel::backupWallet(const QString& filename)
 {
-    return BackupWallet(*wallet, filename.toLocal8Bit().data());
+    return BackupWallet(*wallet, GUIUtil::qstringToBoostPath(filename));
 }
 
 // Handlers for core signals

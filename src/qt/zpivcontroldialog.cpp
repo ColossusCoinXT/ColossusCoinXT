@@ -8,6 +8,9 @@
 #include "main.h"
 #include "walletmodel.h"
 
+#include <QDialogButtonBox>
+#include <QPushButton>
+
 using namespace std;
 
 std::list<std::string> ZPivControlDialog::listSelectedMints;
@@ -19,6 +22,9 @@ ZPivControlDialog::ZPivControlDialog(QWidget *parent) :
     model(0)
 {
     ui->setupUi(this);
+    // FOLLOW-UP 7 task 9: name the OK button so the shared primary-gradient CSS rule applies.
+    if (ui->buttonBox->button(QDialogButtonBox::Ok))
+        ui->buttonBox->button(QDialogButtonBox::Ok)->setObjectName(QStringLiteral("okButton"));
     listMints.clear();
     privacyDialog = (PrivacyDialog*)parent;
 

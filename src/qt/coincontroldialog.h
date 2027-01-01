@@ -52,6 +52,7 @@ private:
     int sortColumn;
     Qt::SortOrder sortOrder;
     bool fMultisigEnabled;
+    bool fUpdatingCheckStates; // guard: re-entrancy when propagating group checkbox state to children
 
     QMenu* contextMenu;
     QTreeWidgetItem* contextMenuItem;
@@ -62,6 +63,7 @@ private:
     QString strPad(QString, int, QString);
     void sortView(int, Qt::SortOrder);
     void updateView();
+    void resizeColumnsToFit(); // FOLLOW-UP 7 task 2: fit visible columns to content
 
     enum {
         COLUMN_CHECKBOX,

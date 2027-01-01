@@ -24,6 +24,7 @@
 #include <QFileDialog>
 #include <QCloseEvent>
 #include <QDebug>
+#include <QTimer>
 
 using namespace std;
 
@@ -167,6 +168,13 @@ void BootstrapDialog::updateUI()
     ui.btnRun->setEnabled(!running &&
         (model_->GetBootstrapMode() == BootstrapMode::cloud || model_->BootstrapFilePathOk()));
 
+    if (cancelRequested_) {
+        ui.btnCancel->setEnabled(false);
+        ui.btnRun->setEnabled(false);
+        ui.btnHide->setEnabled(false);
+        ui.labelTitle->setText(tr("Cancellation requested. Waiting for the current operation to stop..."));
+    }
+
     if (running)
         ui.progress->show();
     else
@@ -223,6 +231,14 @@ void BootstrapDialog::closeEvent(QCloseEvent *event)
         event->ignore();
 }
 
+void BootstrapDialog::reject()
+{
+    // QDialog handles Escape by calling reject(), so route it through the same
+    // cancellation path as the window close button.
+    if (cancel())
+        QDialog::reject();
+}
+
 void BootstrapDialog::onBootstrapModelChanged()
 {
     try {
@@ -241,8 +257,9 @@ void BootstrapDialog::onBootstrapProgress(const QString& title, int nProgress)
 void BootstrapDialog::onBootstrapCompleted(bool success, const QString& error)
 {
     try {
-        if (model_->IsCancelled())
-            this->close();
+        if (model_->IsCancelled()) {
+            closeWhenIdle();
+        }
         else {
             if (success) {
                 if (startup_)
@@ -250,7 +267,7 @@ void BootstrapDialog::onBootstrapCompleted(bool success, const QString& error)
                 else
                     QMessageBox::information(this, this->windowTitle(), tr("Bootstrap successfully completed. Please restart your wallet."), QMessageBox::Ok, QMessageBox::Ok);
 
-                this->close();
+                closeWhenIdle();
             }
             else {
                 ShowError(error.toStdString());
@@ -340,7 +357,8 @@ void BootstrapDialog::onButtonHide()
 
 void BootstrapDialog::onButtonCancel()
 {
-    cancel();
+    if (cancel())
+        close();
 }
 
 void BootstrapDialog::ShowError(const string& msg)
@@ -355,17 +373,33 @@ bool BootstrapDialog::cancel()
 {
     try {
         if (model_->IsBootstrapRunning()) {
-            model_->Cancel();
-            model_->Wait();
+            if (!cancelRequested_) {
+                cancelRequested_ = true;
+                model_->Cancel();
+                ui.btnCancel->setEnabled(false);
+                ui.btnRun->setEnabled(false);
+                ui.btnHide->setEnabled(false);
+                ui.labelTitle->setText(tr("Cancellation requested. Waiting for the current operation to stop..."));
+            }
             return false;
         } else {
-            this->close();
+            cancelRequested_ = false;
             return true;
         }
     } catch (const exception& e) {
         ShowError(e.what());
         return false;
     }
+}
+
+void BootstrapDialog::closeWhenIdle()
+{
+    // Completion may be delivered just before the worker returns.
+    if (model_->IsBootstrapRunning()) {
+        QTimer::singleShot(25, this, SLOT(closeWhenIdle()));
+        return;
+    }
+    close();
 }
 
 void BootstrapDialog::bootstrapBlockchain(BootstrapModelPtr model)

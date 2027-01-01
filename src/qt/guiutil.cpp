@@ -878,6 +878,26 @@ QString loadStyleSheet()
     QString cssName;
     QString theme = settings.value("theme", "").toString();
 
+    // Check for external CSS file first (for development/testing)
+    // Look for: ./theme.css or ./<theme>.css next to the executable
+    QString exePath = QApplication::applicationDirPath();
+    QString externalCss;
+    
+    if(!theme.isEmpty()){
+        externalCss = exePath + "/" + theme + ".css";
+    } else {
+        externalCss = exePath + "/default.css";
+    }
+    
+    QFile externalFile(externalCss);
+    if (externalFile.open(QFile::ReadOnly)) {
+        // External CSS file found, use it
+        styleSheet = QLatin1String(externalFile.readAll());
+        externalFile.close();
+        return styleSheet;
+    }
+    
+    // Fall back to compiled resource
     if(!theme.isEmpty()){
         cssName = QString(":/css/") + theme; 
     }

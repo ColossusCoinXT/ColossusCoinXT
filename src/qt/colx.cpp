@@ -59,6 +59,8 @@
 #include <QFileInfo>
 #include <QString>
 #include <QFontDatabase>
+#include <QProxyStyle>
+#include <QStyle>
 
 #if defined(QT_STATICPLUGIN)
 #include <QtPlugin>
@@ -89,6 +91,27 @@ Q_IMPORT_PLUGIN(QCocoaIntegrationPlugin);
 // Declare meta types used for QMetaObject::invokeMethod
 Q_DECLARE_METATYPE(bool*)
 Q_DECLARE_METATYPE(CAmount)
+
+// FOLLOW-UP 14 phase C2 (rule R6): no access-key underlines anywhere — not on the menu bar
+// (F/S/T/H), not on buttons, not on tabs, and not after Alt is pressed. The "&" in the tr()
+// strings stays untouched, so the keyboard shortcuts keep working (Alt+F still opens File);
+// only the visible underline is suppressed. QProxyStyle wraps the platform style and reports
+// SH_UnderlineShortcut = 0, which every style (including QStyleSheetStyle, which delegates
+// styleHint to its base) honours. Display-only; no wallet/consensus logic.
+class ColxProxyStyle : public QProxyStyle
+{
+public:
+    explicit ColxProxyStyle(QStyle* base) : QProxyStyle(base) {}
+
+    int styleHint(StyleHint hint, const QStyleOption* option = 0,
+                  const QWidget* widget = 0, QStyleHintReturn* returnData = 0) const override
+    {
+        if (hint == SH_UnderlineShortcut) {
+            return 0; // R6: never draw the access-key underline.
+        }
+        return QProxyStyle::styleHint(hint, option, widget, returnData);
+    }
+};
 
 static void InitMessage(const std::string& message)
 {
@@ -558,6 +581,11 @@ int main(int argc, char* argv[])
 #endif
     BitcoinApplication app(argc, argv);
 
+    // FOLLOW-UP 14 phase C2 (rule R6): wrap the platform style so access-key underlines are
+    // never drawn (menu bar, buttons, tabs, dialogs — in every state, Alt included). The
+    // QProxyStyle takes ownership of the previous style; the app then owns the proxy.
+    QApplication::setStyle(new ColxProxyStyle(QApplication::style()));
+
     // Register meta types used for QMetaObject::invokeMethod
     qRegisterMetaType<bool*>();
     //   Need to pass name here as CAmount is a typedef (see http://qt-project.org/doc/qt-5/qmetatype.html#qRegisterMetaType)
@@ -571,21 +599,28 @@ int main(int argc, char* argv[])
     QApplication::setOrganizationDomain(QAPP_ORG_DOMAIN);
     QApplication::setApplicationName(QAPP_APP_NAME_DEFAULT);
 
-    QFile res(":/fonts/share-tech-mono-v7-latin-regular");
-    if (res.open(QIODevice::ReadOnly) == false)
-        QMessageBox::warning(0, QObject::tr("ColossusXT Core"), QObject::tr("Loading ColossusXT font file failed"));
-    else {
-        int id = QFontDatabase::addApplicationFontFromData(res.readAll());
-        if (id == -1)
-            QMessageBox::warning(0, QObject::tr("ColossusXT Core"), QObject::tr("Loading ColossusXT font failed"));
-        else {
-            QStringList familyList = QFontDatabase::applicationFontFamilies(id);
-            if (familyList.empty())
-                QMessageBox::warning(0, QObject::tr("ColossusXT Core"), QObject::tr("ColossusXT font list is empty"));
-            else
-                QApplication::setFont(QFont(familyList.front()));
+    // Load fonts: Share Tech Mono (legacy), Inter (sans), JetBrains Mono (mono), Space Grotesk (display)
+    const char* fontFiles[] = {
+        ":/fonts/share-tech-mono-v7-latin-regular",
+        ":/fonts/inter-400",
+        ":/fonts/inter-500",
+        ":/fonts/inter-600",
+        ":/fonts/jetbrains-mono-400",
+        ":/fonts/jetbrains-mono-500",
+        ":/fonts/space-grotesk-500",
+        ":/fonts/space-grotesk-600"
+    };
+    
+    for (const char* fontFile : fontFiles) {
+        QFile res(fontFile);
+        if (res.open(QIODevice::ReadOnly)) {
+            QFontDatabase::addApplicationFontFromData(res.readAll());
         }
     }
+    
+    // Set Inter as the default application font
+    QApplication::setFont(QFont("Inter", -1, QFont::Normal));
+    
     GUIUtil::SubstituteFonts(GetLangTerritory());
 
     /// 4. Initialization of translations, so that intro dialog is in user's language

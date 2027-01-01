@@ -120,7 +120,7 @@
          <number>6</number>
         </property>
         <item>
-         <widget class="QFrame" name="frame2">
+         <widget class="HudCard" name="frame2">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
             <horstretch>0</horstretch>
@@ -318,7 +318,7 @@
          </widget>
         </item>
         <item>
-         <widget class="QFrame" name="frame">
+         <widget class="HudCard" name="frame">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
             <horstretch>0</horstretch>
@@ -468,6 +468,11 @@
    <extends>QLineEdit</extends>
    <header>bitcoinamountfield.h</header>
    <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>HudCard</class>
+   <extends>QFrame</extends>
+   <header>colxwidgets.h</header>
   </customwidget>
  </customwidgets>
  <tabstops>

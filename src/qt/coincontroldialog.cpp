@@ -28,6 +28,7 @@
 #include <QDialogButtonBox>
 #include <QFlags>
 #include <QIcon>
+#include <QPushButton>
 #include <QSettings>
 #include <QString>
 #include <QTreeWidget>
@@ -43,7 +44,11 @@ CoinControlDialog::CoinControlDialog(QWidget* parent, bool fMultisigEnabled) : Q
                                                         model(0)
 {
     ui->setupUi(this);
+    // FOLLOW-UP 7 task 9: name the OK button so the shared primary-gradient CSS rule applies.
+    if (ui->buttonBox->button(QDialogButtonBox::Ok))
+        ui->buttonBox->button(QDialogButtonBox::Ok)->setObjectName(QStringLiteral("okButton"));
     this->fMultisigEnabled = fMultisigEnabled;
+    this->fUpdatingCheckStates = false;
 
     /* Open CSS when configured */
     this->setStyleSheet(GUIUtil::loadStyleSheet());
@@ -131,12 +136,17 @@ CoinControlDialog::CoinControlDialog(QWidget* parent, bool fMultisigEnabled) : Q
     // see https://github.com/bitcoin/bitcoin/issues/5716
     ui->treeWidget->headerItem()->setText(COLUMN_CHECKBOX, QString());
 
+    // FOLLOW-UP 7 task 2: the last visible column (Priority) stretches to fill the
+    // remainder; the other visible columns are fitted to their content in
+    // resizeColumnsToFit() once the rows are populated (see updateView).
+    ui->treeWidget->header()->setStretchLastSection(true);
     ui->treeWidget->setColumnWidth(COLUMN_CHECKBOX, 84);
-    ui->treeWidget->setColumnWidth(COLUMN_AMOUNT, 100);
+    ui->treeWidget->setColumnWidth(COLUMN_AMOUNT, 130);
     ui->treeWidget->setColumnWidth(COLUMN_LABEL, 170);
     ui->treeWidget->setColumnWidth(COLUMN_ADDRESS, 190);
-    ui->treeWidget->setColumnWidth(COLUMN_DATE, 80);
-    ui->treeWidget->setColumnWidth(COLUMN_CONFIRMATIONS, 100);
+    ui->treeWidget->setColumnWidth(COLUMN_TYPE, 90);
+    ui->treeWidget->setColumnWidth(COLUMN_DATE, 110);
+    ui->treeWidget->setColumnWidth(COLUMN_CONFIRMATIONS, 110);
     ui->treeWidget->setColumnWidth(COLUMN_PRIORITY, 100);
     ui->treeWidget->setColumnHidden(COLUMN_TXHASH, true);         // store transacton hash in this column, but dont show it
     ui->treeWidget->setColumnHidden(COLUMN_VOUT_INDEX, true);     // store vout index in this column, but dont show it
@@ -436,29 +446,50 @@ void CoinControlDialog::viewItemChanged(QTreeWidgetItem* item, int column)
 {
     if (column == COLUMN_CHECKBOX && item->text(COLUMN_TXHASH).length() == 64) // transaction hash is 64 characters (this means its a child node, so its not a parent node in tree mode)
     {
-        COutPoint outpt(uint256(item->text(COLUMN_TXHASH).toStdString()), item->text(COLUMN_VOUT_INDEX).toUInt());
+        if (!fUpdatingCheckStates) {
+            COutPoint outpt(uint256(item->text(COLUMN_TXHASH).toStdString()), item->text(COLUMN_VOUT_INDEX).toUInt());
 
-        if (item->checkState(COLUMN_CHECKBOX) == Qt::Unchecked)
-            coinControl->UnSelect(outpt);
-        else if (item->isDisabled()) // locked (this happens if "check all" through parent node)
-            item->setCheckState(COLUMN_CHECKBOX, Qt::Unchecked);
-        else
-            coinControl->Select(outpt);
+            if (item->checkState(COLUMN_CHECKBOX) == Qt::Unchecked)
+                coinControl->UnSelect(outpt);
+            else if (item->isDisabled()) // locked (this happens if "check all" through parent node)
+                item->setCheckState(COLUMN_CHECKBOX, Qt::Unchecked);
+            else
+                coinControl->Select(outpt);
 
-        // selection changed -> update labels
-        if (ui->treeWidget->isEnabled()){ // do not update on every click for (un)select all
+            // selection changed -> update labels
+            if (ui->treeWidget->isEnabled()){ // do not update on every click for (un)select all
+                CoinControlDialog::updateLabels(model, this);
+                updateDialogLabels();
+            }
+        }
+    }
+// Propagate group (parent) checkbox state to all enabled children.
+// Fixes: unchecking a parent node now also unchecks its children.
+#if QT_VERSION >= 0x050000
+    else if (column == COLUMN_CHECKBOX && item->childCount() > 0) {
+        Qt::CheckState state = item->checkState(COLUMN_CHECKBOX);
+        // Only propagate if parent was explicitly checked/unchecked, not when automatically set to PartiallyChecked by child clicks
+        if (!fUpdatingCheckStates && (state == Qt::Checked || state == Qt::Unchecked)) {
+            fUpdatingCheckStates = true;
+
+            for (int i = 0; i < item->childCount(); ++i) {
+                QTreeWidgetItem *child = item->child(i);
+                if (!child->isDisabled()) {
+                    child->setCheckState(COLUMN_CHECKBOX, state);
+                    
+                    // Explicitly update coinControl since child branch is skipped during propagation
+                    COutPoint outpt(uint256(child->text(COLUMN_TXHASH).toStdString()), child->text(COLUMN_VOUT_INDEX).toUInt());
+                    if (state == Qt::Unchecked)
+                        coinControl->UnSelect(outpt);
+                    else
+                        coinControl->Select(outpt);
+                }
+            }
+
+            fUpdatingCheckStates = false;
             CoinControlDialog::updateLabels(model, this);
             updateDialogLabels();
         }
-    }
-// todo: this is a temporary qt5 fix: when clicking a parent node in tree mode, the parent node
-//       including all childs are partially selected. But the parent node should be fully selected
-//       as well as the childs. Childs should never be partially selected in the first place.
-//       Please remove this ugly fix, once the bug is solved upstream.
-#if QT_VERSION >= 0x050000
-    else if (column == COLUMN_CHECKBOX && item->childCount() > 0) {
-        if (item->checkState(COLUMN_CHECKBOX) == Qt::PartiallyChecked && item->child(0)->checkState(COLUMN_CHECKBOX) == Qt::PartiallyChecked)
-            item->setCheckState(COLUMN_CHECKBOX, Qt::Checked);
     }
 #endif
 }
@@ -909,4 +940,17 @@ void CoinControlDialog::updateView()
     // sort view
     sortView(sortColumn, sortOrder);
     ui->treeWidget->setEnabled(true);
+
+    // FOLLOW-UP 7 task 2: now that rows are populated, fit the visible columns to
+    // their content so nothing is truncated (notably AMOUNT).
+    resizeColumnsToFit();
+}
+
+void CoinControlDialog::resizeColumnsToFit()
+{
+    // FOLLOW-UP 7 task 2: fit each visible data column (Amount .. Confirmations) to
+    // its widest cell. The checkbox column keeps its fixed width (checkbox + count)
+    // and the last visible column (Priority) stretches via setStretchLastSection(true).
+    for (int col = COLUMN_AMOUNT; col < COLUMN_PRIORITY; ++col)
+        ui->treeWidget->resizeColumnToContents(col);
 }

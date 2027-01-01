@@ -12,8 +12,10 @@
 
 #include <boost/filesystem.hpp>
 
+#include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QSettings>
 
 static const uint64_t GB_BYTES = 1000000000LL;
@@ -106,6 +108,9 @@ Intro::Intro(QWidget* parent) : QDialog(parent),
                                 signalled(false)
 {
     ui->setupUi(this);
+    // FOLLOW-UP 7 task 9: name the OK button so the shared primary-gradient CSS rule applies.
+    if (ui->buttonBox->button(QDialogButtonBox::Ok))
+        ui->buttonBox->button(QDialogButtonBox::Ok)->setObjectName(QStringLiteral("okButton"));
     ui->sizeWarningLabel->setText(ui->sizeWarningLabel->text().arg(GetBlockChainSize() / GB_BYTES));
     startThread();
 }

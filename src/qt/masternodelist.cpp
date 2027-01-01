@@ -41,11 +41,24 @@ MasternodeList::MasternodeList(QWidget* parent) : QWidget(parent),
 {
     ui->setupUi(this);
 
+    // Keep the action row aligned with translated labels and scaled fonts.
+    QPushButton* actions[] = {ui->addButton, ui->modifyButton, ui->deleteButton,
+                              ui->startButton, ui->startAllButton, ui->startMissingButton,
+                              ui->UpdateButton};
+    QSize actionSize;
+    for (QPushButton* button : actions) {
+        button->ensurePolished();
+        actionSize = actionSize.expandedTo(button->sizeHint());
+    }
+    for (QPushButton* button : actions)
+        button->setFixedSize(actionSize);
+    ui->horizontalLayout_5->setSpacing(6);
+
     ui->startButton->setEnabled(false);
 
     int columnAliasWidth = 100;
     int columnAddressWidth = 200;
-    int columnProtocolWidth = 60;
+    int columnProtocolWidth = 80; // was 60: clipped the "Protocol" header
     int columnStatusWidth = 80;
     int columnActiveWidth = 130;
     int columnLastSeenWidth = 130;
@@ -227,7 +240,7 @@ void MasternodeList::updateMyNodeList(bool fForce)
     // automatically update my masternode list only once in MY_MASTERNODELIST_UPDATE_SECONDS seconds,
     // this update still can be triggered manually at any time via button click
     int64_t nSecondsTillUpdate = nTimeMyListUpdated + MY_MASTERNODELIST_UPDATE_SECONDS - GetTime();
-    ui->secondsLabel->setText(QString::number(nSecondsTillUpdate));
+    ui->secondsLabel->setText(tr("%1 s").arg(qMax<qint64>(0, nSecondsTillUpdate)));
 
     if (nSecondsTillUpdate > 0 && !fForce) return;
     nTimeMyListUpdated = GetTime();
@@ -245,7 +258,7 @@ void MasternodeList::updateMyNodeList(bool fForce)
     ui->tableWidgetMyMasternodes->setSortingEnabled(true);
 
     // reset "timer"
-    ui->secondsLabel->setText("0");
+    ui->secondsLabel->setText(tr("%1 s").arg(MY_MASTERNODELIST_UPDATE_SECONDS));
 }
 
 void MasternodeList::LockCoin(

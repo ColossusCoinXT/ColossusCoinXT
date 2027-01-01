@@ -7,8 +7,11 @@
 #ifndef BITCOIN_QT_GUICONSTANTS_H
 #define BITCOIN_QT_GUICONSTANTS_H
 
-/* Milliseconds between model updates */
-static const int MODEL_UPDATE_DELAY = 250;
+/* Milliseconds between model updates.
+   FOLLOW-UP 13 phase D: raised 250->1000 to cut the constant 4 Hz GUI-thread polling
+   (balance/peer re-reads) that keeps the CPU busy while idle. Display-side refresh rate
+   only; no consensus/wallet logic changes. */
+static const int MODEL_UPDATE_DELAY = 1000;
 
 /* AskPassphraseDialog -- Maximum passphrase length */
 static const int MAX_PASSPHRASE_SIZE = 1024;
@@ -22,16 +25,16 @@ static const bool DEFAULT_SPLASHSCREEN = true;
 #define STYLE_INVALID "background:#FF8080"
 
 /* Transaction list -- unconfirmed transaction */
-#define COLOR_UNCONFIRMED QColor(160, 160, 160)
+#define COLOR_UNCONFIRMED QColor(167, 178, 189)  /* muted #a7b2bd */
 /* Transaction list -- bare address (without label) */
-#define COLOR_BAREADDRESS QColor(140, 140, 140)
+#define COLOR_BAREADDRESS QColor(167, 178, 189)  /* muted #a7b2bd */
 /* Transaction list -- TX status decoration - open until date */
-#define COLOR_TX_STATUS_OPENUNTILDATE QColor(64, 64, 255)
+#define COLOR_TX_STATUS_OPENUNTILDATE QColor(111, 211, 183)  /* teal #6fd3b7 */
 /* Transaction list -- TX status decoration - offline */
-#define COLOR_TX_STATUS_OFFLINE QColor(192, 192, 192)
+#define COLOR_TX_STATUS_OFFLINE QColor(167, 178, 189)  /* muted #a7b2bd */
 /* Transaction list -- TX status decoration - default color */
-#define COLOR_WHITE QColor(255, 255, 255)
-#define COLOR_BLACK QColor(0, 0, 0)
+#define COLOR_WHITE QColor(238, 242, 245)  /* text #eef2f5 */
+#define COLOR_BLACK QColor(15, 22, 32)     /* bg #0f1620 */
 /* Transaction list -- TX status decoration - conflicted */
 #define COLOR_CONFLICTED QColor(255, 63, 63)
 

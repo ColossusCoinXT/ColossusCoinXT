@@ -4,6 +4,8 @@
 
 #include "transactionview.h"
 
+#include "colxformat.h"
+#include "colxwidgets.h"
 #include "addresstablemodel.h"
 #include "bitcoinunits.h"
 #include "csvmodelwriter.h"
@@ -31,6 +33,7 @@
 #include <QScrollBar>
 #include <QSettings>
 #include <QSignalMapper>
+#include <QSizePolicy>
 #include <QTableView>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -136,10 +139,17 @@ TransactionView::TransactionView(QWidget* parent) :
     vlayout->setContentsMargins(0, 0, 0, 0);
     vlayout->setSpacing(0);
 
-    QTableView* view = new QTableView(this);
+    // FASE19: the table sits on a HudCard panel (website .card with HUD corners);
+    // the table itself is transparent so the card shows through.
+    HudCard* viewCard = new HudCard(this);
+    viewCard->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    QVBoxLayout* viewCardLayout = new QVBoxLayout(viewCard);
+    viewCardLayout->setContentsMargins(0, 0, 0, 0);
+    QTableView* view = new QTableView(viewCard);
+    viewCardLayout->addWidget(view);
     vlayout->addLayout(hlayout);
     vlayout->addWidget(createDateRangeWidget());
-    vlayout->addWidget(view);
+    vlayout->addWidget(viewCard);
     vlayout->setSpacing(0);
     int width = view->verticalScrollBar()->sizeHint().width();
 // Cover scroll bar width with spacing
@@ -483,7 +493,8 @@ void TransactionView::computeSum()
     foreach (QModelIndex index, selection) {
         amount += index.data(TransactionTableModel::AmountRole).toLongLong();
     }
-    QString strAmount(BitcoinUnits::formatWithUnit(nDisplayUnit, amount, true, BitcoinUnits::separatorAlways));
+    // Display-only: 2 decimals + comma thousands, sign prefix, no brackets.
+    QString strAmount = formatColxAmount(amount) + " COLX";
     if (amount < 0) strAmount = "<span style='color:red;'>" + strAmount + "</span>";
     emit trxAmount(strAmount);
 }

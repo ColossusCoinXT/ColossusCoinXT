@@ -45,6 +45,7 @@ public:
 protected:
     void showEvent(QShowEvent *event);
     void closeEvent(QCloseEvent *event);
+    void reject();
 
     void ShowError(const std::string& msg);
 
@@ -65,10 +66,12 @@ private slots:
     void onBootstrapModelChanged();
     void onBootstrapProgress(const QString& title, int nProgress);
     void onBootstrapCompleted(bool success, const QString& error);
+    void closeWhenIdle();
 
 private:
     BootstrapModelPtr model_;
     bool startup_ = false;
+    bool cancelRequested_ = false;
 
     struct {
         QLabel *labelTitle;

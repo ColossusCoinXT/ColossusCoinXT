@@ -901,7 +901,7 @@ void ThreadFlushWalletDB(const string& strFile)
     }
 }
 
-bool BackupWallet(const CWallet& wallet, const string& strDest)
+bool BackupWallet(const CWallet& wallet, const filesystem::path& destination)
 {
     if (!wallet.fFileBacked)
         return false;
@@ -916,11 +916,10 @@ bool BackupWallet(const CWallet& wallet, const string& strDest)
 
                 // Copy wallet.dat
                 filesystem::path pathSrc = GetDataDir() / wallet.strWalletFile;
-                filesystem::path pathDest(strDest);
-                if (filesystem::is_directory(pathDest))
-                    pathDest /= wallet.strWalletFile;
-
                 try {
+                    filesystem::path pathDest(destination);
+                    if (filesystem::is_directory(pathDest))
+                        pathDest /= wallet.strWalletFile;
 #if BOOST_VERSION >= 158000
                     filesystem::copy_file(pathSrc, pathDest, filesystem::copy_option::overwrite_if_exists);
 #else
@@ -928,10 +927,10 @@ bool BackupWallet(const CWallet& wallet, const string& strDest)
                     std::ofstream dst(pathDest.string(), std::ios::binary);
                     dst << src.rdbuf();
 #endif
-                    LogPrintf("copied wallet.dat to %s\n", pathDest.string());
+                    LogPrintf("Wallet backup completed\n");
                     return true;
                 } catch (const filesystem::filesystem_error& e) {
-                    LogPrintf("error copying wallet.dat to %s - %s\n", pathDest.string(), e.what());
+                    LogPrintf("Wallet backup failed: %s\n", e.code().message());
                     return false;
                 }
             }

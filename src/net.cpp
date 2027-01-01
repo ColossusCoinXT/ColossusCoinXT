@@ -1286,12 +1286,6 @@ void ThreadDNSAddressSeed()
 
 static bool DumpAddresses()
 {
-    static bool bFirstRun = true;
-    if (bFirstRun) {
-        MilliSleep(60 * 1000); // wait 1 min, give wallet time to start
-        bFirstRun = false;
-    }
-
     int64_t nStart = GetTimeMillis();
 
     CAddrDB adb;
@@ -1881,8 +1875,12 @@ void StartNode(boost::thread_group& threadGroup, CScheduler& scheduler)
     // Process messages
     threadGroup.create_thread(boost::bind(&TraceThread<void (*)()>, "msghand", &ThreadMessageHandler));
 
-    // Dump network addresses
-    threadGroup.create_thread(boost::bind(&LoopForever<bool (*)()>, "dumpaddr", &DumpAddresses, DUMP_ADDRESSES_INTERVAL * 1000));
+    // Delay only the periodic writer. StopNode must flush immediately even
+    // when shutdown interrupts the first minute of startup.
+    threadGroup.create_thread([]() {
+        MilliSleep(60 * 1000);
+        LoopForever("dumpaddr", &DumpAddresses, DUMP_ADDRESSES_INTERVAL * 1000);
+    });
 
     // Dump banned addresses
     scheduler.scheduleEvery(&DumpBanlist, DUMP_ADDRESSES_INTERVAL);

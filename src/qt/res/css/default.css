@@ -1,6 +1,8 @@
-/* new: bg: 151515, text: ffffff, dark green: #2db988, fade green: #2db988, light green: #34e8a9 */
-
+/* COLX Wallet Theme - Design tokens from docs/design/wallet-theme/style.css
+   Palette: website tokens from src/styles/global.css (bg #0f1620, panel #17212d, panel-2 #1d2a38, line #293645, text #eef2f5, muted #a7b2bd, teal #6fd3b7, green #4e9a62).
+   Fonts: Inter (app), JetBrains Mono (figures), Space Grotesk (headings). */
 WalletFrame {
+  background-color: #0f1620;
   background-image: url(':/images/default/walletFrame_bg');
   background-size: 100% 100%;
   background-position: bottom right;
@@ -13,179 +15,305 @@ margin-left:5px;
 }
 
 QStatusBar {
-background-color:#ffffff;
+background-color:#17212d;
+color:#a7b2bd;
+border-top:1px solid #293645;
 }
 
 .QFrame {
 background-color:transparent;
-border:0px solid #fff;
+border:0px solid #293645;
 }
 
 QMenuBar {
-background-color:#fff;
+background-color:#17212d;
+border-bottom:1px solid #293645;
 }
 
 QMenuBar::item {
-background-color:#fff;
-color:#333;
+background-color:#17212d;
+color:#ffffff;
+padding:6px 12px;
 }
 
 QMenuBar::item:selected {
-background-color:#f8f6f6;
+background-color:#1d2a38;
+color:#6fd3b7;
 }
 
 QMenu {
-background-color:#f8f6f6;
+background-color:#17212d;
+border:1px solid #293645;
+border-radius:6px;
 }
 
 QMenu::item {
-color:#333;
+color:#ffffff;
+/* FOLLOW-UP 8 task 3: ~12px horizontal padding on dropdown items (was 20px) so the
+   File/Settings/Tools/Help dropdowns read compact and consistent with the reference.
+   FOLLOW-UP 11a task 1: 12px left of the icon / 12px right of the longest text; vertical
+   padding 6px so the dropdown item height matches the top-bar (QMenuBar::item) items.
+   The icon slot itself is reserved in code (colxReserveMenuIconSlot) so icon-less items
+   align; the icon-to-text gap is Qt-style-controlled (see report). */
+padding:6px 12px;
 }
 
 QMenu::item:selected {
-background-color:#f2f0f0;
-color:#333;
+background-color:#1d2a38;
+color:#6fd3b7;
 }
 
-QToolBar {
-background-color:#252525;
-border:0px solid #000;
-padding:0;
+/* Dialogs */
+QDialog {
+background-color:#0f1620;
+color:#eef2f5;
+}
+
+QDialog QLabel {
+color:#eef2f5;
+}
+
+QDialog QTextEdit, QDialog QTextBrowser {
+background-color:#17212d;
+color:#eef2f5;
+border:1px solid #293645;
+border-radius:6px;
+}
+
+QDialog QPushButton {
+background-color:#17212d;
+color:#eef2f5;
+border:1px solid #293645;
+border-radius:6px;
+padding:8px 16px;
+}
+
+QDialog QPushButton:hover {
+background-color:#1d2a38;
+border-color:#6fd3b7;
+}
+
+QToolBar#Main-Toolbar {
+background-color:#0f1620;
+border:0px solid #293645;
+border-bottom:1px solid #293645;
+padding:8px 16px;
 margin:0;
 }
 
 ToolbarLogo {
-width: 190px;
-background-color:#252525;
-}
-QToolBar QToolButton { width: 194px; }
-
-QToolBar > QToolButton {
-background-color:#252525;
-border:0px solid #000;
-min-height:2.5em;
-padding: 0em 0.4em;
-font-weight:bold;
-color:#fff;
+width: 120px;
+height: 40px;
+background-color:transparent;
+margin-right:24px;
 }
 
-QToolBar > QToolButton:checked {
-background-color:#354f4f;
-color:#fff;
-font-weight:bold;
+QToolBar#Main-Toolbar QToolButton {
+background-color:transparent;
+border:0;
+border-radius:6px;
+min-height:36px;
+padding:8px 16px;
+font-weight:500;
+font-size:14px;
+color:#a7b2bd;
+font-family:'Inter', sans-serif;
+margin:0 4px;
+}
+
+QToolBar#Main-Toolbar QToolButton:hover {
+background-color:#17212d;
+color:#eef2f5;
+}
+
+QToolBar#Main-Toolbar QToolButton:checked {
+background-color:#17212d;
+color:#6fd3b7;
+font-weight:600;
+}
+
+QToolBar#Main-Toolbar QToolButton:focus {
+/* No underline (theme rule): focus is signalled with a teal tint instead. */
+background-color:rgba(111, 211, 183, 36);
+}
+
+/* Lock/unlock button on the right of the header. */
+QToolBar#Main-Toolbar QToolButton#LockButton {
+background-color:transparent;
+border:1px solid #6fd3b7;
+border-radius:8px;
+color:#6fd3b7;
+font-family:'Inter', sans-serif;
+font-weight:500;
+font-size:13px;
+padding:7px 16px;
+margin-left:8px;
+min-height:20px;
+}
+
+QToolBar#Main-Toolbar QToolButton#LockButton:hover {
+background-color:rgba(111, 211, 183, 36);
+color:#eef2f5;
+}
+
+QToolBar#Main-Toolbar QToolButton#LockButton:pressed {
+background-color:rgba(111, 211, 183, 70);
 }
 
 QProgressBar {
-color:#000000;
+color:#ffffff;
 font-size:10px;
-border:2px solid grey;
-border-radius:5px;
-background-color:transparent;
+border:1px solid #293645;
+border-radius:6px;
+background-color:#17212d;
 }
 
 QProgressBar::chunk {
-background-color:#34e8a9;
-width: 20px;
+background-color:qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0, stop: 0 #6fd3b7, stop: 1 #4e9a62);
+border-radius:5px;
 }
 
 QTabWidget {
-background-color:#f2f2f2;
+background-color:#0f1620;
 }
 
 QTabWidget::pane {
-background-color:#f2f2f2;
-border:1px solid #c2c2c2;
+background-color:#17212d;
+border:1px solid #293645;
+border-radius:6px;
 }
 
 QTabBar {
-background-color:#f2f2f2;
-color:#333;
+background-color:#17212d;
+color:#a7b2bd;
+}
+
+QTabBar::tab {
+background-color:#17212d;
+color:#a7b2bd;
+padding:8px 16px;
+border:1px solid #293645;
+border-bottom:none;
+border-radius:6px 6px 0 0;
+}
+
+QTabBar::tab:selected {
+background-color:#1d2a38;
+color:#6fd3b7;
+border-bottom:2px solid #6fd3b7;
 }
 
 QTabBar::tab:hover:!selected {
-background-color:#dedbe5;
+background-color:#1d2a38;
+color:#ffffff;
 }
 
 QWidget {
-selection-background-color:#34e8a9; /* Object highlight color */
-selection-color:#fff;
-outline:0; /* Remove Annoying Focus Rectangle */
+selection-background-color:#6fd3b7;
+selection-color:#0f1620;
+outline:0;
 }
 
 QGroupBox {
-background-color:#fcfcfc;
-color:#333;
+background-color:#17212d;
+color:#ffffff;
+border:1px solid #293645;
+border-radius:6px;
+margin-top:10px;
+padding-top:10px;
+}
+
+QGroupBox::title {
+subcontrol-origin: margin;
+subcontrol-position: top left;
+left:10px;
+padding:0 5px;
+color:#6fd3b7;
+font-family: 'Inter', sans-serif;
 }
 
 QToolTip {
-background-color:#dedbe5;
-color:#333;
+background-color:#1d2a38;
+color:#ffffff;
+border:1px solid #293645;
+border-radius:6px;
+padding:5px;
 }
 
 QTextEdit {
-background-color:#fff;
-color:#333;
+background-color:#0f1620;
+color:#ffffff;
+border:1px solid #293645;
+border-radius:6px;
+font-family: 'Inter', sans-serif;
 }
 
 /****************************************************************************************/
 
-QLabel { /* Base Text Size & Color */
+QLabel {
 font-size:11px;
-color:#333333;
-font-family: 'Share Tech Mono', monospace;
+color:#ffffff;
+font-family: 'Inter', sans-serif;
 }
 
-.QRadioButton { /* Radio Button Labels */
-color:#333333;
-font-family: 'Share Tech Mono', monospace;
+.QRadioButton {
+color:#ffffff;
+font-family: 'Inter', sans-serif;
 }
 
-.QCheckBox { /* Checkbox Labels */
-color:#333333;
+.QCheckBox {
+color:#ffffff;
 font-size:11px;
 background-color:transparent;
-font-family: 'Share Tech Mono', monospace;
+font-family: 'Inter', sans-serif;
 }
 
 .QCheckBox:hover {
 background-color:transparent;
 }
 
-.QValidatedLineEdit, .QLineEdit { /* Text Entry Fields */
-border: 1px solid #34e8a9;
-font-size:10px;
+.QValidatedLineEdit, .QLineEdit {
+border: 1px solid #293645;
+border-radius:6px;
+font-size:11px;
 min-height:25px;
 outline:0;
-padding:3px;
-background-color:#fcfcfc;
-color:#333333;
+padding:8px 12px;
+background-color:#0f1620;
+color:#ffffff;
+font-family: 'Inter', sans-serif;
 }
 
-.QLineEdit:!focus {
-font-size:11px;
+.QLineEdit:focus {
+border-color:#6fd3b7;
+box-shadow: 0 0 0 3px rgba(111, 211, 183, 0.15);
 }
 
 .QValidatedLineEdit:disabled, .QLineEdit:disabled {
-background-color:#f2f2f2;
+background-color:#17212d;
+color:#a7b2bd;
 }
 
 /****************************************************************************************/
 
-QPushButton { /* Global Button Style */
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #2db988, stop: .1 #2db988, stop: .95 #2db988, stop: 1 #2db988);
+QPushButton {
+background-color:qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0, stop: 0 #6fd3b7, stop: 1 #4e9a62);
 border:0;
-border-radius:3px;
-color:#ffffff;
+border-radius:6px;
+color:#0c1412;
 font-size:11px;
 font-weight:bold;
-padding-left:5px;
-padding-right:5px;
-padding-top:5px;
-padding-bottom:5px;
+font-family: 'Inter', sans-serif;
+padding-left:15px;
+padding-right:15px;
+padding-top:8px;
+padding-bottom:8px;
+letter-spacing:0.08em;
+text-transform:uppercase;
 }
 
 QPushButton:hover {
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #34e8a9, stop: .1 #34e8a9, stop: .95 #34e8a9, stop: 1 #34e8a9);
+background-color:qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0, stop: 0 #82e0c6, stop: 1 #5cab71);
 }
 
 QPushButton:focus {
@@ -194,25 +322,32 @@ outline:none;
 }
 
 QPushButton:pressed {
-border:1px solid #333;
+border:1px solid #293645;
 }
 
-QComboBox { /* Dropdown Menus */
-border:1px solid #34e8a9;
-padding: 3px 5px 3px 5px;
-background:#fcfcfc;
+QPushButton:disabled {
+background-color:#293645;
+color:#a7b2bd;
+}
+
+QComboBox {
+border:1px solid #293645;
+border-radius:6px;
+padding: 8px 12px;
+background:#0f1620;
 min-height:25px;
-color:#818181;
+color:#ffffff;
+font-family: 'Inter', sans-serif;
 }
 
 QComboBox:checked {
-background:#f2f2f2;
+background:#17212d;
 }
 
 QComboBox:editable {
-background:#2db988;
-color:#616161;
-border:0px solid transparent;
+background:#17212d;
+color:#ffffff;
+border:1px solid #293645;
 }
 
 QComboBox::drop-down {
@@ -225,12 +360,12 @@ border-image: url(':/images/default/downArrow') 0 0 0 0 stretch stretch;
 }
 
 QComboBox QListView {
-background:#fff;
+background:#17212d;
 font-size:11px;
-border:1px solid #333;
+border:1px solid #293645;
 padding-right:1px;
 padding-left:1px;
-color:#818181;
+color:#ffffff;
 }
 
 QComboBox QAbstractItemView::item {
@@ -238,16 +373,17 @@ margin:4px;
 }
 
 QComboBox::item {
-color:#818181;
+color:#ffffff;
 }
 
 QComboBox::item:alternate {
-background:#fff;
+background:#17212d;
 }
 
 QComboBox::item:selected {
 border:0px solid transparent;
-background:#f2f2f2;
+background:#1d2a38;
+color:#6fd3b7;
 }
 
 QComboBox::indicator {
@@ -258,22 +394,24 @@ selection-color:transparent;
 }
 
 QAbstractSpinBox {
-border:1px solid #34e8a9;
-padding: 3px 5px 3px 5px;
-background:#fcfcfc;
+border:1px solid #293645;
+border-radius:6px;
+padding: 8px 12px;
+background:#0f1620;
 min-height:25px;
-color:#818181;
+color:#ffffff;
+font-family: 'Inter', sans-serif;
 }
 
 QAbstractSpinBox::up-button {
 subcontrol-origin: border;
 subcontrol-position: top right;
 width:21px;
-background:#fcfcfc;
-border-left:0px;
-border-right:1px solid #34e8a9;
-border-top:1px solid #34e8a9;
-border-bottom:0px;
+background:#17212d;
+border-left:1px solid #293645;
+border-right:0px;
+border-top:0px;
+border-bottom:1px solid #293645;
 padding-right:1px;
 padding-left:5px;
 padding-top:2px;
@@ -287,11 +425,11 @@ QAbstractSpinBox::down-button {
 subcontrol-origin: border;
 subcontrol-position: bottom right;
 width:21px;
-background:#fcfcfc;
-border-top:0px;
-border-left:0px;
-border-right:1px solid #2db988;
-border-bottom:1px solid #2db988;
+background:#17212d;
+border-top:1px solid #293645;
+border-left:1px solid #293645;
+border-right:0px;
+border-bottom:0px;
 padding-right:1px;
 padding-left:5px;
 padding-bottom:2px;
@@ -303,24 +441,28 @@ image:url(':/images/default/downArrow_small');
 
 /****************************************************************************************/
 
-QHeaderView { /* Table Header */
+QHeaderView {
 background-color:transparent;
 outline:0;
 }
 
-QHeaderView::section { /* Table Header Sections */
+QHeaderView::section {
 qproperty-alignment:center;
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 0.25, stop: 0 #2db988, stop: 1 #2db988);
-color:#fff;
+background-color:#17212d;
+color:#a7b2bd;
 min-height:25px;
 font-weight:bold;
 font-size:10px;
 border:0;
-border-right:1px solid #fff;
+border-right:1px solid #293645;
+border-bottom:1px solid #293645;
 padding-left:5px;
 padding-right:5px;
 padding-top:2px;
 padding-bottom:2px;
+font-family: 'Inter', sans-serif;
+text-transform:uppercase;
+letter-spacing:0.14em;
 }
 
 QHeaderView::section:last {
@@ -332,105 +474,111 @@ background:transparent;
 border:0;
 }
 
-.QTableView { /* Table - has to be selected as a class otherwise it throws off QCalendarWidget */
-background:transparent;
-border:1px solid #333;
+.QTableView {
+background:#17212d;
+border:1px solid #293645;
+border-radius:6px;
 font-size:11px;
 }
 
-QTableView::item { /* Table Item */
-background-color:#fcfcfc;
-color:#333;
+QTableView::item {
+background-color:#17212d;
+color:#ffffff;
 font-size:10px;
+font-family: 'Inter', sans-serif;
 }
 
-QTableView::item:selected { /* Table Item Selected */
-background-color:#34e8a9;
-color:#fff;
+QTableView::item:selected {
+background-color:#1d2a38;
+color:#6fd3b7;
 }
 
-QTableWidget { /* Table Background */
-background-color:red; /*#fcfcfc;*/
-border:1px solid #333;
+QTableWidget {
+background-color:#17212d;
+border:1px solid #293645;
+border-radius:6px;
 font-size:11px;
 }
 
-QTableWidget:focus, QTableView, QTableView:focus { /* Remove focus outline */
+QTableWidget:focus, QTableView, QTableView:focus {
 outline:0;
-background:transparent;
+background:#17212d;
 }
 
-QTreeWidget { /* Tree Background */
-background-color:#fcfcfc;
-alternate-background-color:#f2f2f2;
-color:#333;
+QTreeWidget {
+background-color:#17212d;
+alternate-background-color:#1d2a38;
+color:#ffffff;
+border:1px solid #293645;
+border-radius:6px;
+font-family: 'Inter', sans-serif;
 }
 
-QScrollBar { /* Scroll Bar */
-
+QScrollBar {
 }
 
-QScrollBar:vertical { /* Vertical Scroll Bar Attributes */
+QScrollBar:vertical {
 border:0;
-background:#ffffff;
+background:#17212d;
 width:18px;
 margin:18px 0px 18px 0px;
 }
 
-QScrollBar:horizontal { /* Horizontal Scroll Bar Attributes */
+QScrollBar:horizontal {
 border:0;
-background:#ffffff;
+background:#17212d;
 height:18px;
 margin:0px 18px 0px 18px;
 }
 
-
-QScrollBar::handle:vertical { /* Scroll Bar Slider - vertical */
-background:#e0e0e0;
+QScrollBar::handle:vertical {
+background:#293645;
 min-height:10px;
+border-radius:6px;
 }
 
-QScrollBar::handle:horizontal { /* Scroll Bar Slider - horizontal */
-background:#e0e0e0;
+QScrollBar::handle:horizontal {
+background:#293645;
 min-width:10px;
+border-radius:6px;
 }
 
-QScrollBar::add-page, QScrollBar::sub-page { /* Scroll Bar Background */
-background:#F8F6F6;
+QScrollBar::add-page, QScrollBar::sub-page {
+background:#17212d;
 }
 
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical, QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { /* Define Arrow Button Dimensions */
-background-color:#F8F6F6;
-border: 1px solid #f2f0f0;
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical, QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+background-color:#17212d;
+border: 1px solid #293645;
 width:16px;
 height:16px;
 }
 
 QScrollBar::add-line:vertical:pressed, QScrollBar::sub-line:vertical:pressed, QScrollBar::add-line:horizontal:pressed, QScrollBar::sub-line:horizontal:pressed {
-background-color:#e0e0e0;
+background-color:#1d2a38;
 }
 
-QScrollBar::sub-line:vertical { /* Vertical - top button position */
+QScrollBar::sub-line:vertical {
 subcontrol-position:top;
 subcontrol-origin: margin;
 }
 
-QScrollBar::add-line:vertical { /* Vertical - bottom button position */
+QScrollBar::add-line:vertical {
 subcontrol-position:bottom;
 subcontrol-origin: margin;
 }
 
-QScrollBar::sub-line:horizontal { /* Vertical - left button position */
+QScrollBar::sub-line:horizontal {
 subcontrol-position:left;
 subcontrol-origin: margin;
 }
 
-QScrollBar::add-line:horizontal { /* Vertical - right button position */
+QScrollBar::add-line:horizontal {
 subcontrol-position:right;
 subcontrol-origin: margin;
 }
 
-QScrollBar:up-arrow, QScrollBar:down-arrow, QScrollBar:left-arrow, QScrollBar:right-arrow { /* Arrows Icon */
+QScrollBar:up-arrow, QScrollBar:down-arrow, QScrollBar:left-arrow, QScrollBar:right-arrow {
 width:10px;
 height:10px;
 }
@@ -451,64 +599,78 @@ QScrollBar:right-arrow {
 background-image: url(':/images/default/rightArrow_small');
 }
 
+QSlider::groove:horizontal {
+background-color:#293645;
+height:6px;
+border:0;
+border-radius:3px;
+}
+
 QSlider::handle:horizontal {
-background-color:#f2f2f2;
-border:1px solid #c2c2c2;
+background-color:#6fd3b7;
+border:1px solid #4e9a62;
 border-radius:10px;
+width:14px;
+margin:-5px 0;
 }
 
 QSlider::sub-page:horizontal {
-background-color:#34e8a9;
-border-color:#c2c2c2;
+background-color:#6fd3b7;
+border-color:#4e9a62;
 border-radius:3px;
 }
 
 QSlider::add-page:horizontal {
-background-color:#dedede;
-border:1px solid #c2c2c2;
+background-color:#293645;
+border:1px solid #293645;
 border-radius:3px;
 }
 
 /**************************** DIALOG BOXES **********************************************/
 
 QDialog {
-background-color: #f8f6f6;
+background-color: #0f1620;
 }
 
 QDialog .QTabWidget {
-border-bottom:1px solid #333;
+border-bottom:1px solid #293645;
 }
 
 QDialog .QTabWidget::pane {
-border: 1px solid #d7d7d7;
+border: 1px solid #293645;
+border-radius:6px;
 }
 
 QDialog .QTabWidget QTabBar::tab {
-background-color:#f2f0f0;
-color:#333;
+background-color:#17212d;
+color:#a7b2bd;
 padding-left:10px;
 padding-right:10px;
 padding-top:5px;
 padding-bottom:5px;
-border-top: 1px solid #d7d7d7;
+border-top: 1px solid #293645;
+border-left: 1px solid #293645;
+border-right: 1px solid #293645;
+border-bottom:none;
 }
 
 QDialog .QTabWidget QTabBar::tab:first {
-border-left: 1px solid #d7d7d7;
+border-left: 1px solid #293645;
 }
 
 QDialog .QTabWidget QTabBar::tab:last {
-border-right: 1px solid #d7d7d7;
+border-right: 1px solid #293645;
 }
 
 QDialog .QTabWidget QTabBar::tab:selected, QDialog .QTabWidget QTabBar::tab:hover {
-background-color:#ffffff;
-color:#333;
+background-color:#1d2a38;
+color:#6fd3b7;
+border-bottom:2px solid #6fd3b7;
 }
 
 QDialog .QTabWidget .QWidget {
-background-color:#fff;
-color:#333;
+background-color:#17212d;
+color:#ffffff;
 }
 
 QDialog .QTabWidget .QWidget QAbstractSpinBox {
@@ -535,20 +697,21 @@ font-weight:bold;
 }
 
 QDialog#OpenURIDialog QPushButton#selectFileButton {
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(250, 250, 250, 128), stop: .95 rgba(250, 250, 250, 255), stop: 1 #ebebeb);
-border:1px solid #d2d2d2;
-color:#616161;
+background-color:#17212d;
+border:1px solid #293645;
+color:#eef2f5;
 padding-left:10px;
 padding-right:10px;
 }
 
 QDialog#OpenURIDialog QPushButton#selectFileButton:hover {
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(240, 240, 240, 255), stop: .95 rgba(240, 240, 240, 255), stop: 1 #ebebeb);
-color:#333;
+background-color:#1d2a38;
+border-color:#6fd3b7;
+color:#eef2f5;
 }
 
 QDialog#OpenURIDialog QPushButton#selectFileButton:pressed {
-border:1px solid #9e9e9e;
+border:1px solid #6fd3b7;
 }
 
 /**************************** SIGN/ VERIFY MESSAGE DIALOG *******************************/
@@ -560,8 +723,9 @@ padding-right:10px;
 }
 
 QDialog#SignVerifyMessageDialog QPlainTextEdit { /* Message Signing Text */
-border:1px solid #34e8a9;
-background-color:#fff;
+border:1px solid #293645;
+background-color:#1d2a38;
+color:#eef2f5;
 }
 
 QDialog#SignVerifyMessageDialog QPushButton#pasteButton_SM { /* Paste Button */
@@ -582,20 +746,21 @@ padding-right:5px;
 }
 
 QDialog#SignVerifyMessageDialog QPushButton#clearButton_SM { /* Clear Button */
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(250, 250, 250, 128), stop: .95 rgba(250, 250, 250, 255), stop: 1 #ebebeb);
-border:1px solid #d2d2d2;
-color:#616161;
+background-color:#17212d;
+border:1px solid #293645;
+color:#eef2f5;
 padding-left:10px;
 padding-right:10px;
 }
 
 QDialog#SignVerifyMessageDialog QPushButton#clearButton_SM:hover {
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(240, 240, 240, 255), stop: .95 rgba(240, 240, 240, 255), stop: 1 #ebebeb);
-color:#333;
+background-color:#1d2a38;
+border-color:#6fd3b7;
+color:#eef2f5;
 }
 
 QDialog#SignVerifyMessageDialog QPushButton#clearButton_SM:pressed {
-border:1px solid #9e9e9e;
+border:1px solid #6fd3b7;
 }
 
 QDialog#SignVerifyMessageDialog QPushButton#addressBookButton_VM { /* Verify Message - Address Book Button */
@@ -606,77 +771,81 @@ padding-right:5px;
 }
 
 QDialog#SignVerifyMessageDialog QPushButton#clearButton_VM { /* Verify Message - Clear Button */
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(250, 250, 250, 128), stop: .95 rgba(250, 250, 250, 255), stop: 1 #ebebeb);
-border:1px solid #d2d2d2;
-color:#616161;
+background-color:#17212d;
+border:1px solid #293645;
+color:#eef2f5;
 padding-left:5px;
 padding-right:5px;
 }
 
 QDialog#SignVerifyMessageDialog QPushButton#clearButton_VM:hover {
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(240, 240, 240, 255), stop: .95 rgba(240, 240, 240, 255), stop: 1 #ebebeb);
-color:#333;
+background-color:#1d2a38;
+border-color:#6fd3b7;
+color:#eef2f5;
 }
 
 QDialog#SignVerifyMessageDialog QPushButton#clearButton_VM:pressed {
-border:1px solid #9e9e9e;
+border:1px solid #6fd3b7;
 }
 
 /**************************** SEND AND RECEIVE DIALOG ***********************************/
 
 QWidget#AddressBookPage {
-background-color:#F8F6F6;
+background-color:#0f1620;
 }
 
 QWidget#AddressBookPage QPushButton#newAddress { /* New Address Button */
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(250, 250, 250, 128), stop: .95 rgba(250, 250, 250, 255), stop: 1 #ebebeb);
-border:1px solid #d2d2d2;
-color:#616161;
+background-color:#17212d;
+border:1px solid #293645;
+color:#eef2f5;
 padding-left:10px;
 padding-right:10px;
 }
 
 QWidget#AddressBookPage QPushButton#newAddress:hover {
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(240, 240, 240, 255), stop: .95 rgba(240, 240, 240, 255), stop: 1 #ebebeb);
-color:#333;
+background-color:#1d2a38;
+border-color:#6fd3b7;
+color:#eef2f5;
 }
 
 QWidget#AddressBookPage QPushButton#newAddress:pressed {
-border:1px solid #9e9e9e;
+border:1px solid #6fd3b7;
 }
 
 QWidget#AddressBookPage QPushButton#copyAddress { /* Copy Address Button */
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(250, 250, 250, 128), stop: .95 rgba(250, 250, 250, 255), stop: 1 #ebebeb);
-border:1px solid #d2d2d2;
-color:#616161;
+background-color:#17212d;
+border:1px solid #293645;
+color:#eef2f5;
 padding-left:10px;
 padding-right:10px;
 }
 
 QWidget#AddressBookPage QPushButton#copyAddress:hover {
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(240, 240, 240, 255), stop: .95 rgba(240, 240, 240, 255), stop: 1 #ebebeb);
-color:#333;
+background-color:#1d2a38;
+border-color:#6fd3b7;
+color:#eef2f5;
 }
 
 QWidget#AddressBookPage QPushButton#copyAddress:pressed {
-border:1px solid #9e9e9e;
+border:1px solid #6fd3b7;
 }
 
 QWidget#AddressBookPage QPushButton#deleteAddress { /* Delete Address Button */
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(250, 250, 250, 128), stop: .95 rgba(250, 250, 250, 255), stop: 1 #ebebeb);
-border:1px solid #d2d2d2;
-color:#616161;
+background-color:#17212d;
+border:1px solid #293645;
+color:#eef2f5;
 padding-left:10px;
 padding-right:10px;
 }
 
 QWidget#AddressBookPage QPushButton#deleteAddress:hover {
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(240, 240, 240, 255), stop: .95 rgba(240, 240, 240, 255), stop: 1 #ebebeb);
-color:#333;
+background-color:#1d2a38;
+border-color:#6fd3b7;
+color:#eef2f5;
 }
 
 QWidget#AddressBookPage QPushButton#deleteAddress:pressed {
-border:1px solid #9e9e9e;
+border:1px solid #6fd3b7;
 }
 
 QWidget#AddressBookPage QTableView { /* Address Listing */
@@ -745,11 +914,11 @@ min-width:180px;
 }
 
 QDialog#RPCConsole QWidget#tab_peers QLabel#peerHeading { /* Peers Info Header */
-color:#2db988;
+color:#4e9a62;
 }
 
 QDialog#RPCConsole QTableView#peerWidget::item { /* Peers Table Items */
-color:#333;
+color:#eef2f5;
 font-size:11px;
 }
 
@@ -759,8 +928,8 @@ max-width:60px;
 
 QDialog#RPCConsole QTextEdit#messagesWidget { /* Console Messages Window */
 border:0;
-background-color:#fcfcfc;
-color:#333;
+background-color:#0f1620;
+color:#eef2f5;
 }
 
 QDialog#RPCConsole QLineEdit#lineEdit { /* Console Input */
@@ -774,18 +943,39 @@ padding-right:10px;
 }
 
 QDialog#RPCConsole .QGroupBox #line { /* Network In Line */
-background-color:#34e8a9;
+background-color:#6fd3b7;
 }
 
 QDialog#RPCConsole .QGroupBox #line_2 { /* Network Out Line */
-background:#fff;
+background:#4e9a62;
 }
 
 /**************************** HELP MENU *************************************************/
 
 /* Command Line Options Dialog */
+QDialog#HelpMessageDialog {
+background-color:#0f1620;
+}
+
 QDialog#HelpMessageDialog QScrollArea * {
-background-color:#fff;
+background-color:#0f1620;
+color:#eef2f5;
+}
+
+QDialog#HelpMessageDialog QScrollArea {
+background-color:#0f1620;
+border:0;
+}
+
+QDialog#HelpMessageDialog QLabel {
+color:#eef2f5;
+}
+
+QDialog#HelpMessageDialog QTextBrowser, QDialog#HelpMessageDialog QTextEdit {
+background-color:#17212d;
+color:#eef2f5;
+border:1px solid #293645;
+border-radius:6px;
 }
 
 QDialog#HelpMessageDialog QScrollBar:vertical, QDialog#HelpMessageDialog QScrollBar:horizontal {
@@ -863,7 +1053,7 @@ margin-left:16px;
 QWidget .QFrame#frame .QLabel#labelBalanceText { /* Available Balance Label */
 qproperty-alignment: 'AlignVCenter | AlignRight';
 min-width:160px;
-background-color:#2db988;
+background-color:#4e9a62;
 color:#fff;
 margin-right:5px;
 padding-right:5px;
@@ -876,7 +1066,7 @@ QWidget .QFrame#frame .QLabel#labelBalance { /* Available Balance */
 qproperty-alignment: 'AlignVCenter | AlignLeft';
 font-size:11px;
 font-weight:bold;
-color:#34e8a9;
+color:#6fd3b7;
 margin-left:0px;
 }
 
@@ -891,7 +1081,7 @@ qproperty-alignment: 'AlignVCenter | AlignRight';
 min-width:160px;
 font-size:11px;
 background-color:transparent;
-color:#2db988;
+color:#4e9a62;
 margin-right:5px;
 padding-right:5px;
 }
@@ -913,7 +1103,7 @@ qproperty-alignment: 'AlignVCenter | AlignRight';
 min-width:160px;
 font-size:11px;
 background-color:transparent;
-color:#2db988;
+color:#4e9a62;
 margin-right:5px;
 padding-right:5px;
 }
@@ -935,7 +1125,7 @@ qproperty-alignment: 'AlignVCenter | AlignRight';
 min-width:160px;
 font-size:11px;
 background-color:transparent;
-color:#2db988;
+color:#4e9a62;
 margin-right:5px;
 padding-right:5px;
 }
@@ -967,7 +1157,7 @@ qproperty-geometry: rect(10 0 431 35);
 QWidget .QFrame#frameObfuscation .QLabel#label_2 { /* Obfuscation Header */
 qproperty-alignment: 'AlignVCenter | AlignRight';
 min-width:160px;
-background-color:#2db988;
+background-color:#4e9a62;
 color:#fff;
 margin-right:5px;
 padding-right:5px;
@@ -997,7 +1187,7 @@ QWidget .QFrame#frameObfuscation #formLayoutWidget .QLabel#label_6 { /* Obfuscat
 qproperty-alignment: 'AlignVCenter | AlignRight';
 min-width:160px;
 background-color:transparent;
-color:#2db988;
+color:#4e9a62;
 margin-right:5px;
 padding-right:5px;
 }
@@ -1010,22 +1200,22 @@ QWidget .QFrame#frameObfuscation #formLayoutWidget .QLabel#label_7 { /* Obfuscat
 qproperty-alignment: 'AlignVCenter | AlignRight';
 min-width:160px;
 background-color:transparent;
-color:#2db988;
+color:#4e9a62;
 margin-right:5px;
 padding-right:5px;
 
 }
 
 QWidget .QFrame#frameObfuscation #formLayoutWidget .QProgressBar#obfuscationProgress { /* Obfuscation Completion */
-border: 1px solid #818181;
+border: 1px solid #293645;
 border-radius: 1px;
 margin-right:43px;
 text-align: right;
-color:#818181;
+color:#a7b2bd;
 }
 
 QWidget .QFrame#frameObfuscation #formLayoutWidget .QProgressBar#obfuscationProgress::chunk {
-background-color: #2db988;
+background-color: #4e9a62;
 width:1px;
 }
 
@@ -1033,7 +1223,7 @@ QWidget .QFrame#frameObfuscation #formLayoutWidget .QLabel#labelAnonymizedText {
 qproperty-alignment: 'AlignVCenter | AlignRight';
 min-width:160px;
 background-color:transparent;
-color:#2db988;
+color:#4e9a62;
 margin-right:5px;
 padding-right:5px;
 }
@@ -1046,7 +1236,7 @@ QWidget .QFrame#frameObfuscation #formLayoutWidget .QLabel#label_8 { /* Obfuscat
 qproperty-alignment: 'AlignVCenter | AlignRight';
 min-width:160px;
 background-color:transparent;
-color:#2db988;
+color:#4e9a62;
 margin-right:5px;
 padding-right:5px;
 }
@@ -1059,7 +1249,7 @@ QWidget .QFrame#frameObfuscation #formLayoutWidget .QLabel#label_9 { /* Obfuscat
 qproperty-alignment: 'AlignVCenter | AlignRight';
 min-width:160px;
 background-color:transparent;
-color:#2db988;
+color:#4e9a62;
 margin-right:5px;
 padding-right:5px;
 }
@@ -1107,40 +1297,42 @@ QWidget .QFrame#frameObfuscation .QPushButton#toggleObfuscation:hover {
 
 QWidget .QFrame#frameObfuscation .QPushButton#obfuscationAuto { /* Try Mix Button */
 qproperty-geometry: rect(120 314 140 25);
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(250, 250, 250, 128), stop: .95 rgba(250, 250, 250, 255), stop: 1 #ebebeb);
-border:1px solid #d2d2d2;
-color:#616161;
+background-color:#17212d;
+border:1px solid #293645;
+color:#eef2f5;
 min-height:25px;
 font-size:9px;
 padding:0px;
 }
 
 QWidget .QFrame#frameObfuscation .QPushButton#obfuscationAuto:hover {
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(240, 240, 240, 255), stop: .95 rgba(240, 240, 240, 255), stop: 1 #ebebeb);
-color:#333;
+background-color:#1d2a38;
+border-color:#6fd3b7;
+color:#eef2f5;
 }
 
 QWidget .QFrame#frameObfuscation .QPushButton#obfuscationAuto:pressed {
-border:1px solid #9e9e9e;
+border:1px solid #6fd3b7;
 }
 
 QWidget .QFrame#frameObfuscation .QPushButton#obfuscationReset { /* Reset Button */
 qproperty-geometry: rect(265 314 140 25);
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(250, 250, 250, 128), stop: .95 rgba(250, 250, 250, 255), stop: 1 #ebebeb);
-border:1px solid #d2d2d2;
-color:#616161;
+background-color:#17212d;
+border:1px solid #293645;
+color:#eef2f5;
 min-height:25px;
 font-size:9px;
 padding:0px;
 }
 
 QWidget .QFrame#frameObfuscation .QPushButton#obfuscationReset:hover {
-background-color:qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: .01 #f6f6f6, stop: .1 rgba(240, 240, 240, 255), stop: .95 rgba(240, 240, 240, 255), stop: 1 #ebebeb);
-color:#333;
+background-color:#1d2a38;
+border-color:#6fd3b7;
+color:#eef2f5;
 }
 
 QWidget .QFrame#frameObfuscation .QPushButton#obfuscationReset:pressed {
-border:1px solid #9e9e9e;
+border:1px solid #6fd3b7;
 }
 
 /**************************** RECENT TRANSACTIONS ***************************************/
@@ -1158,7 +1350,7 @@ background-repeat:none;
 
 QWidget .QFrame#frame_2 .QLabel#label_4 { /* Recent Transactions Label */
 min-width:180px;
-color:#2db988;
+color:#4e9a62;
 margin-left:67px;
 margin-top:83px;
 margin-right:5px;
@@ -1183,10 +1375,12 @@ font-size:11px;
 max-width:369px;
 margin-top:12px;
 margin-left:0px; /* CSS Voodoo - set to -66px to hide default transaction icons */
-color:#ccc;
+color:#eef2f5;
+background:transparent;
 }
 #listTransactions{
-color:#ccc;
+color:#eef2f5;
+background:transparent;
 }
 
 /**************************** SEND DIALOG ***********************************************/
@@ -1219,7 +1413,7 @@ min-height:25px;
 }
 
 QDialog#SendCoinsDialog .QFrame#frameCoinControl .QLabel#labelCoinControlFeatures { /* Coin Control Header */
-color:#2db988;
+color:#4e9a62;
 font-weight:bold;
 font-size:13px;
 }
@@ -1244,6 +1438,17 @@ margin-right:112px;
 }
 
 QDialog#SendCoinsDialog .QScrollArea#scrollArea .QWidget#scrollAreaWidgetContents { /* Send To Widget */
+background:transparent;
+}
+
+/* FOLLOW-UP 7 task 5: the Pay To scroll area now sits on a HudCard panel
+   (framePayTo). Keep the scroll area and its viewport transparent so the card's
+   #17212D fill and teal HUD corners show through behind the entries. */
+QDialog#SendCoinsDialog .QScrollArea#scrollArea {
+background:transparent;
+border:0;
+}
+QDialog#SendCoinsDialog .QScrollArea#scrollArea > QWidget {
 background:transparent;
 }
 
@@ -1344,18 +1549,18 @@ min-height:27px;
 /**************************** SEND COINS ENTRY ******************************************/
 
 QStackedWidget#SendCoinsEntry .QFrame#SendCoins > .QLabel { /* Send Coin Entry Labels */
-background-color:#2db988;
+background-color:transparent;
 min-width:102px;
 font-weight:bold;
 font-size:10px;
-color:#ffffff;
+color:#a7b2bd;
 min-height:25px;
 margin-right:5px;
 padding-right:5px;
 }
 
 QStackedWidget#SendCoinsEntry .QFrame#SendCoins .QLabel#amountLabel {
-background-color:#6a6a6a;
+background-color:transparent;
 }
 
 QStackedWidget#SendCoinsEntry .QValidatedLineEdit#payTo { /* Pay To Input Field */
@@ -1477,43 +1682,72 @@ color:#818181;
 background-color:transparent;
 }
 
+/* FOLLOW-UP 7 task 2: one font family/size across the Coin Selection content
+   (tree items, labels, buttons, radios). The table header keeps the wallet-wide
+   10px uppercase Inter style, so only the content is unified here. */
+QDialog#CoinControlDialog,
+QDialog#CoinControlDialog QLabel,
+QDialog#CoinControlDialog QPushButton,
+QDialog#CoinControlDialog QRadioButton,
+QDialog#CoinControlDialog .CoinControlTreeWidget#treeWidget,
+QDialog#CoinControlDialog .CoinControlTreeWidget#treeWidget::item,
+QDialog#CoinControlDialog .CoinControlTreeWidget#treeWidget::item:selected,
+QDialog#CoinControlDialog .CoinControlTreeWidget#treeWidget::item:checked {
+font-family:'Inter', sans-serif;
+font-size:12px;
+}
+
+/* FOLLOW-UP 7 task 2: (un)select and toggle-lock are tertiary (muted outline),
+   matching the A4 tertiary tier. OK stays primary via the #okButton rule. */
+QDialog#CoinControlDialog .QPushButton#pushButtonSelectAll,
+QDialog#CoinControlDialog .QPushButton#pushButtonToggleLock {
+border:1px solid #202B39;
+color:#a7b2bd;
+}
+QDialog#CoinControlDialog .QPushButton#pushButtonSelectAll:hover,
+QDialog#CoinControlDialog .QPushButton#pushButtonToggleLock:hover {
+background:rgba(32,43,57,120);
+}
+
 QDialog#CoinControlDialog QHeaderView::section:first { /* Bug Fix: the number "1" displays in this table for some reason... */
 color:transparent;
 }
 
 QDialog#CoinControlDialog .CoinControlTreeWidget#treeWidget { /* Coin Control Widget Container */
 outline:0;
-background-color:#ffffff;
-border:1px solid #333;
+background-color:#17212d;
+border:1px solid #293645;
+color:#eef2f5;
 }
 
 QDialog#CoinControlDialog .CoinControlTreeWidget#treeWidget::item {
+color:#eef2f5;
 }
 
 QDialog#CoinControlDialog .CoinControlTreeWidget#treeWidget::item:selected { /* Coin Control Item (selected) */
-background-color:#34e8a9;
-color:#fff;
+background-color:#1d2a38;
+color:#6fd3b7;
 }
 
 QDialog#CoinControlDialog .CoinControlTreeWidget#treeWidget::item:checked { /* Coin Control Item (checked) */
-background-color:#f7f7f7;
-color:#fff;
+background-color:#1d2a38;
+color:#6fd3b7;
 }
 
 QDialog#CoinControlDialog .CoinControlTreeWidget#treeWidget::branch:selected { /* Coin Control Branch Icon */
 background-image: url(':/images/default/qtreeview_selected');
 background-repeat:no-repeat;
 background-position:center;
-background-color:#f7f7f7;
-color:#333;
+background-color:#1d2a38;
+color:#eef2f5;
 }
 
 QDialog#CoinControlDialog .CoinControlTreeWidget#treeWidget::branch:checked { /* Coin Control Branch Icon */
 background-image: url(':/images/default/qtreeview_selected');
 background-repeat:no-repeat;
 background-position:center;
-background-color:#f7f7f7;
-color:#333;
+background-color:#1d2a38;
+color:#eef2f5;
 }
 
 QDialog#CoinControlDialog .CoinControlTreeWidget#treeWidget::seperator {
@@ -1541,27 +1775,27 @@ color:#fff;
 }
 
 QWidget#ReceiveCoinsDialog .QFrame#frame2 .QLabel#label_2 { /* Label Label */
-background-color:#2db988;
+background-color:transparent;
 min-width:102px;
-color:#ffffff;
+color:#a7b2bd;
 font-weight:bold;
 font-size:10px;
 padding-right:5px;
 }
 
 QWidget#ReceiveCoinsDialog .QFrame#frame2 .QLabel#label { /* Amount Label */
-background-color:#6a6a6a;
+background-color:transparent;
 min-width:102px;
-color:#ffffff;
+color:#a7b2bd;
 font-weight:bold;
 font-size:10px;
 padding-right:5px;
 }
 
 QWidget#ReceiveCoinsDialog .QFrame#frame2 .QLabel#label_3 { /* Message Label */
-background-color:#2db988;
+background-color:transparent;
 min-width:102px;
-color:#ffffff;
+color:#a7b2bd;
 font-weight:bold;
 font-size:10px;
 padding-right:5px;
@@ -1626,7 +1860,7 @@ border:1px solid #9e9e9e;
 }
 */
 QWidget#ReceiveCoinsDialog .QFrame#frame .QLabel#label_6 { /* Requested Payments History Label */
-color:#2db988;
+color:#4e9a62;
 font-weight:bold;
 font-size:12px;
 }
@@ -1634,7 +1868,9 @@ font-size:12px;
 /**************************** RECEIVE COINS DIALOG **************************************/
 
 QDialog#ReceiveRequestDialog QTextEdit { /* Contents of Receive Coin Dialog */
-border:1px solid #d7d7d7;
+border:1px solid #293645;
+background-color:#1d2a38;
+color:#eef2f5;
 }
 
 /**************************** TRANSACTIONS PAGE *****************************************/
@@ -1672,7 +1908,9 @@ color:#fff;
 /**************************** TRANSACTION DETAILS DIALOG ********************************/
 
 QDialog#TransactionDescDialog QTextEdit { /* Contents of Receive Coin Dialog */
-border:1px solid #d7d7d7;
+border:1px solid #293645;
+background-color:#1d2a38;
+color:#eef2f5;
 }
 
 /********************************* CALENDAR WIDGET **************************************/
@@ -1682,21 +1920,21 @@ border:1px solid #333;
 }
 
 QCalendarWidget QWidget#qt_calendar_navigationbar { /* Calendar widget navigation bar */
-background-color:#34e8a9;
+background-color:#6fd3b7;
 font-weight:bold;
 }
 
 QCalendarWidget QAbstractItemView { /* Calendar widget days */
-alternate-background-color:#dedbe5;
-background-color:#fff;
+alternate-background-color:#1d2a38;
+background-color:#17212d;
 }
 
 QCalendarWidget QAbstractItemView:enabled { /* Calendar widget weekdays in month */
-color:#333;
+color:#eef2f5;
 }
 
 QCalendarWidget QAbstractItemView:disabled { /* Calendar widget days not in month */
-color:#818181;
+color:#66727f;
 }
 
 QFrame#frame_Header {
@@ -1776,4 +2014,776 @@ color: #fff;
 
 QMessageBox QLabel {
     color: rgb(255, 255, 255);
+}
+
+/****************************************************************************************/
+/* COLX WEBSITE DESIGN — hero, cards, pills, typography (added for colossusxt.io match) */
+/****************************************************************************************/
+
+/* Typography roles: headings use Space Grotesk, figures use JetBrains Mono, body Inter. */
+QLabel#labelOverviewHeaderLeft, QFrame#frame_Header {
+font-family:'Space Grotesk', sans-serif;
+font-weight:600;
+}
+
+QLabel#label_5, QLabel#label_5z, QLabel#label_4, QLabel#label_5z_3 { /* Card titles */
+font-family:'Space Grotesk', sans-serif;
+font-weight:600;
+color:#eef2f5;
+}
+
+QLabel#labelBalance, QLabel#labelBalancez, QLabel#labelTotal, QLabel#labelTotalz,
+QLabel#labelUnconfirmed, QLabel#labelImmature, QLabel#labelLockedBalance,
+QLabel#labelzBalance, QLabel#labelzBalanceMature, QLabel#labelzBalanceUnconfirmed, QLabel#labelzBalanceImmature { /* Figures */
+font-family:'JetBrains Mono', monospace;
+font-weight:500;
+}
+
+/* Hero: the combined balance is the biggest figure on the overview. */
+QLabel#labelBalance {
+font-size:34px;
+color:#6fd3b7;
+}
+
+QLabel#labelBalancez {
+font-size:26px;
+color:#6fd3b7;
+}
+
+/* Row labels (Available / Pending / Immature / Locked / Total) */
+QLabel#labelBalanceText, QLabel#labelPendingText, QLabel#labelImmatureText,
+QLabel#labelLockedBalanceText, QLabel#labelTotalText,
+QLabel#labelBalanceTextz, QLabel#labelzBalanceMatureText, QLabel#labelzBalanceUnconfirmedText,
+QLabel#labelzBalanceImmatureText, QLabel#labelzBalanceText {
+color:#a7b2bd;
+font-family:'Inter', sans-serif;
+}
+
+/* Total row stands out in teal. */
+QLabel#labelTotalText, QLabel#labelTotalTextz {
+color:#6fd3b7;
+font-weight:600;
+}
+
+QLabel#labelTotal, QLabel#labelTotalz {
+color:#6fd3b7;
+}
+
+/* HudCard frames get a bit of breathing room; the widget paints the panel + corners. */
+QFrame#frame_Balances, QFrame#frame_ZerocoinBalances, QFrame#frame_RecentTransactions,
+QFrame#frame_CombinedBalances {
+background-color:transparent;
+border:0;
+}
+
+/* Recent transactions header + status */
+QLabel#label_4 {
+font-family:'Space Grotesk', sans-serif;
+color:#eef2f5;
+}
+
+QLabel#labelWalletStatus, QLabel#labelTransactionsStatus {
+color:#a7b2bd;
+font-family:'JetBrains Mono', monospace;
+font-size:10px;
+}
+
+/* Sync / wallet status pill feel */
+QLabel#labelAlerts {
+color:#f4d58d;
+}
+
+/* Tables: uppercase muted headers, dashed rows, teal hover (website .card table). */
+QTableView::item, QTreeView::item, QListView::item {
+border-bottom:1px dashed #243140;
+padding:6px 8px;
+}
+
+QTableView::item:hover, QTreeView::item:hover, QListView::item:hover {
+background-color:rgba(111, 211, 183, 16);
+}
+
+QTableView::item:selected, QTreeView::item:selected, QListView::item:selected {
+background-color:rgba(111, 211, 183, 42);
+color:#eef2f5;
+}
+
+QHeaderView::section {
+font-family:'Space Grotesk', sans-serif;
+font-weight:500;
+color:#a7b2bd;
+text-transform:uppercase;
+letter-spacing:0.08em;
+border-bottom:1px solid #293645;
+}
+
+/* Status bar: mono figures, muted text (website footer). */
+QStatusBar QLabel {
+font-family:'JetBrains Mono', monospace;
+font-size:11px;
+color:#a7b2bd;
+}
+
+QStatusBar::item {
+border:0;
+}
+
+/* Buttons: keep the teal primary fill but soften to the website radius/weight. */
+QPushButton {
+border-radius:8px;
+font-weight:500;
+text-transform:none;
+letter-spacing:normal;
+}
+
+/* Inputs: website panel-2 background + teal focus ring. */
+.QValidatedLineEdit, .QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {
+background-color:#1d2a38;
+border:1px solid #293645;
+border-radius:8px;
+}
+
+.QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {
+border-color:#6fd3b7;
+}
+
+/* Checkboxes / radio buttons: teal accent, transparent background. */
+.QCheckBox, .QRadioButton {
+background:transparent;
+color:#eef2f5;
+}
+
+/* Group boxes: card-like. */
+QGroupBox {
+background-color:#17212d;
+border:1px solid #293645;
+border-radius:10px;
+}
+
+QGroupBox::title {
+font-family:'Space Grotesk', sans-serif;
+color:#a7b2bd;
+}
+
+/****************************************************************************************/
+/* FASE7 REFINEMENTS — logo, spacing, padding, selection, typography (match splash.html) */
+/****************************************************************************************/
+
+/* Logo: the horizontal wordmark is now scaled to header height in code; keep a sane cap. */
+QLabel#ToolbarLogo {
+max-width:240px;
+max-height:40px;
+}
+
+/* Recent transactions: extra spacing between rows so lines don't crowd/overlap. */
+QListView#listTransactions {
+spacing:6px;
+}
+
+/* Recent transactions: slim scrollbar (~8px) so it doesn't crowd the amount column. */
+QListView#listTransactions QScrollBar:vertical {
+width:8px;
+margin:8px 0 8px 0;
+}
+QListView#listTransactions QScrollBar::handle:vertical {
+border-radius:4px;
+}
+
+/* Selected transaction row: solid dark teal + light text (was unreadable near-white). */
+QTableView::item:selected, QTreeView::item:selected {
+background-color:#1f4a40;
+color:#eef2f5;
+}
+QTableView, QTreeView {
+selection-background-color:#1f4a40;
+selection-color:#eef2f5;
+}
+
+/* Send page balance: a modest figure, not a giant hero number. */
+QDialog#SendCoinsDialog QLabel#labelBalance {
+font-size:16px;
+color:#6fd3b7;
+}
+
+/* Page padding: keep content off the edges like the website .main (28/32px) padding. */
+QWidget#OverviewPage,
+QDialog#SendCoinsDialog,
+QWidget#ReceiveCoinsDialog,
+QWidget#PrivacyDialog,
+QWidget#MasternodeList {
+margin:14px 22px;
+}
+
+/****************************************************************************************/
+/* FASE8 — header layout, menu font, lock button, overview uniformity, grid on all pages */
+/****************************************************************************************/
+
+/* Menu bar (File/Settings/Tools/Help): smaller font. */
+QMenuBar {
+font-size:12px;
+}
+QMenuBar::item {
+font-size:12px;
+padding:4px 10px;
+}
+
+/* Logo: left margin in the header. */
+QLabel#ToolbarLogo {
+margin-left:16px;
+}
+
+/* Right margin for the nav+lock group. */
+QToolBar#Main-Toolbar {
+padding-right:20px;
+}
+
+/* Unlock Wallet: nicer filled gradient button (website .btn) instead of plain outline. */
+QToolBar#Main-Toolbar QToolButton#LockButton {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #6fd3b7, stop:1 #4e9a62);
+border:0;
+border-radius:8px;
+color:#0c1412;
+font-weight:600;
+font-size:13px;
+padding:8px 18px;
+margin-right:4px;
+}
+QToolBar#Main-Toolbar QToolButton#LockButton:hover {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #82e0c6, stop:1 #5cab71);
+}
+QToolBar#Main-Toolbar QToolButton#LockButton:pressed {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #5cab71, stop:1 #4e9a62);
+}
+
+/* Overview uniformity: same figure size for Available in both cards, consistent row figures. */
+QLabel#labelBalance, QLabel#labelBalancez {
+font-size:26px;
+}
+QLabel#labelTotal, QLabel#labelTotalz, QLabel#labelUnconfirmed, QLabel#labelImmature, QLabel#labelLockedBalance {
+font-size:14px;
+}
+
+/* Table rows: more padding so the row icons fit and nothing clips. */
+QTableView::item, QTreeView::item {
+padding:9px 10px;
+}
+
+/* Transparent pages so the WalletView grid background shows on every screen. */
+QStackedWidget {
+background:transparent;
+}
+QDialog#SendCoinsDialog, QWidget#ReceiveCoinsDialog, QWidget#PrivacyDialog {
+background:transparent;
+border-image:none;
+}
+
+/****************************************************************************************/
+/* FASE9 — measured palette + component hierarchy (task spec A1-A9, C3)                */
+/* palette: topbar #0F1620, page #111B23, panel #17212D, border #202B39,               */
+/*          teal #6FD3B7, primary grad #6BCCAD->#509D67, warning #F0D09F               */
+/****************************************************************************************/
+
+/* A1: page / top bar / panels */
+WalletFrame {
+background-color:#111B23;
+background-image:none;
+}
+QToolBar#Main-Toolbar {
+background-color:#0F1620;
+border-bottom:1px solid #202B39;
+}
+QStatusBar {
+background-color:#0F1620;
+color:#a7b2bd;
+border-top:1px solid #202B39;
+}
+/* A8: the COLX unit label must be readable teal, not black-on-dark */
+QStatusBar QLabel {
+color:#6FD3B7;
+}
+/* FASE22 task 3: statusbar icon-buttons (encryption / connections / automint)
+   are QPushButtons. The global QPushButton gradient + border-radius:6px leaked
+   through because their inline sheet used a `.QPushButton` class-selector that
+   never matches. Object-name CSS (highest specificity) resets them to plain
+   transparent 16px icons — no outer circle/badge. Inline sheet in bitcoingui.cpp
+   carries the same reset as a widget-level backup. */
+QPushButton#labelEncryptionIcon,
+QPushButton#labelConnectionsIcon,
+QPushButton#labelAutoMintIcon {
+background:transparent;
+border:0;
+border-radius:0;
+padding:0;
+}
+QPushButton#labelEncryptionIcon:hover,
+QPushButton#labelConnectionsIcon:hover,
+QPushButton#labelAutoMintIcon:hover {
+background:transparent;
+}
+
+/* A6: tables — no header fill, muted header text, dashed row separators */
+QHeaderView::section {
+background-color:transparent;
+color:#a7b2bd;
+border:0;
+border-bottom:1px solid #202B39;
+}
+QTableWidget, QTableView, QTreeView {
+background-color:#17212D;
+border:1px solid #202B39;
+border-radius:8px;
+}
+QTableView::item, QTreeView::item {
+border-bottom:1px dashed #202B39;
+}
+
+/* A2/A3/A4: button hierarchy. Default = secondary (teal outline). */
+QPushButton {
+background:transparent;
+border:1px solid #6FD3B7;
+color:#6FD3B7;
+border-radius:8px;
+font-weight:600;
+padding:8px 18px;
+}
+QPushButton:hover {
+background:rgba(111,211,183,26);
+}
+QPushButton:disabled {
+border:1px solid #202B39;
+color:#a7b2bd;
+background:transparent;
+}
+/* A2: primary = teal gradient, dark text */
+QPushButton#sendButton,
+QToolBar#Main-Toolbar QToolButton#LockButton {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #6BCCAD, stop:1 #509D67);
+border:0;
+color:#0c1412;
+}
+QPushButton#sendButton:hover,
+QToolBar#Main-Toolbar QToolButton#LockButton:hover {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #7fd8bc, stop:1 #5cab71);
+}
+/* A4: tertiary = muted outline */
+QPushButton#clearButton,
+QPushButton#addButton,
+QPushButton#removeRequestButton,
+QPushButton#pushButtonCoinControl,
+QPushButton#buttonChooseFee,
+QPushButton#buttonMinimizeFee {
+border:1px solid #202B39;
+color:#a7b2bd;
+}
+QPushButton#clearButton:hover,
+QPushButton#addButton:hover,
+QPushButton#removeRequestButton:hover,
+QPushButton#pushButtonCoinControl:hover,
+QPushButton#buttonChooseFee:hover,
+QPushButton#buttonMinimizeFee:hover {
+background:rgba(32,43,57,120);
+color:#eef2f5;
+}
+
+/* A7: dialogs dark, white text, teal links/tabs */
+QDialog {
+background-color:#17212D;
+color:#eef2f5;
+}
+QDialog QLabel {
+color:#eef2f5;
+}
+QDialog a, QDialog QLabel a {
+color:#6FD3B7;
+}
+QDialog QTabWidget::pane {
+border:1px solid #202B39;
+}
+QDialog QTabBar::tab:selected {
+color:#6FD3B7;
+}
+
+/* C3: warning banner — amber fill, dark text */
+QLabel#labelAlerts {
+background-color:#F0D09F;
+color:#1a1a1a;
+border-radius:4px;
+padding:6px 10px;
+}
+/* FOLLOW-UP 14 phase D: on the warm #F0D09F banner the link must be dark, bold and
+   underline-free. #111B23 on #F0D09F is ~11.8:1 contrast (AAA); the accent #6FD3B7 on
+   #F0D09F would be ~1.2:1 (unreadable), hence dark. Rich-text underlines are a Qt 5.6
+   engine limitation (see report); colour + weight are applied here and via the palette. */
+QLabel#labelAlerts a {
+color:#111B23;
+font-weight:bold;
+}
+
+/* FOLLOW-UP 14 phase A: the COLX/zCOLX percentage values render as small rounded pills
+   (accent text on a faint teal fill) instead of plain text. The labels already exist
+   (labelPIVPercent / labelzPIVPercent) and are filled by OverviewPage::getPercentage;
+   this only changes their look. Values stay right-aligned via the layout spacer. */
+QLabel#labelPIVPercent,
+QLabel#labelzPIVPercent {
+background-color:rgba(111, 211, 183, 30);
+color:#6FD3B7;
+border:1px solid rgba(111, 211, 183, 60);
+border-radius:10px;
+padding:2px 10px;
+font-family:'Inter', sans-serif;
+font-size:11px;
+font-weight:600;
+}
+
+/****************************************************************************************/
+/* FASE10 — button tiers, hover tint, status bar, unlock dialog (tasks 3-12)           */
+/****************************************************************************************/
+
+/* Task 5: subtle teal hover tint on #17212D (replace white hover). */
+QTableView::item:hover, QTreeView::item:hover {
+background-color:rgba(111,211,183,26);
+}
+
+/* Task 10: COLX unit label teal (stronger, covers the status-bar unit widget). */
+QStatusBar QLabel, QLabel#labelUnit, QLabel#statusLabel {
+color:#6FD3B7;
+}
+
+/* Primary (filled gradient, dark text). */
+QPushButton#pushButtonMintzPIV,
+QPushButton#pushButtonSpendzPIV,
+QPushButton#startAllButton {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #6BCCAD, stop:1 #509D67);
+border:0;
+color:#0c1412;
+}
+QPushButton#pushButtonMintzPIV:hover,
+QPushButton#pushButtonSpendzPIV:hover,
+QPushButton#startAllButton:hover {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #7fd8bc, stop:1 #5cab71);
+}
+
+/* Secondary (teal outline). */
+QPushButton#showRequestButton,
+QPushButton#exportButton,
+QPushButton#pushButtonZPivControl {
+background:transparent;
+border:1px solid #6FD3B7;
+color:#6FD3B7;
+}
+
+/* Tertiary (muted outline). */
+QPushButton#pushButtonMintReset,
+QPushButton#pushButtonSpentReset,
+QPushButton#resetButton {
+border:1px solid #202B39;
+color:#a7b2bd;
+}
+
+/* Task 12: unlock wallet dialog — frameless dark card, teal focus, OK primary, Cancel secondary. */
+QDialog#AskPassphraseDialog {
+background-color:#17212D;
+border:1px solid #202B39;
+border-radius:10px;
+}
+QDialog#AskPassphraseDialog QLineEdit:focus {
+border:1px solid #6FD3B7;
+}
+/* FOLLOW-UP 9 task 8: removed dead button rule here (QPushButton#okButton never
+   matched — the OK button is renamed unlockOkButton — and QPushButton#buttonBox
+   never matched because buttonBox is a QDialogButtonBox, not a QPushButton).
+   OK-primary + Cancel-secondary for this dialog are handled by the "Task 11:
+   dialog button tiers" rules further down (unlockOkButton / QDialogButtonBox). */
+
+/* Task 9: teal checkbox/radio indicators instead of system blue. */
+QCheckBox::indicator, QRadioButton::indicator {
+width:14px;
+height:14px;
+}
+QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked {
+background-color:#17212D;
+border:1px solid #6FD3B7;
+border-radius:3px;
+}
+QCheckBox::indicator:checked, QRadioButton::indicator:checked {
+background-color:#6FD3B7;
+border:1px solid #6FD3B7;
+border-radius:3px;
+}
+
+/****************************************************************************************/
+/* FASE12 — robust table hover: solid dark-teal + light text.                          */
+/* Fixes the unreadable white native hover on the Transactions table (and any table).  */
+/* Solid color (not rgba) so the native white highlight can never show through.        */
+/****************************************************************************************/
+QTableView::item:hover, QTreeView::item:hover, QListView::item:hover {
+background-color:#1e3a32;
+color:#eef2f5;
+}
+/* Selected row keeps its color even while hovered (selected wins over hover). */
+QTableView::item:selected, QTreeView::item:selected, QListView::item:selected {
+background-color:#1f4a40;
+color:#eef2f5;
+}
+
+/****************************************************************************************/
+/* FASE12 — send/receive section cards, so content sits on panels instead of floating   */
+/* over the grid background (matches the overview HudCard look).                        */
+/****************************************************************************************/
+/* FASE19: these frames are HudCards now (they paint their own #17212D fill,
+   1 px border and teal HUD corners), so the CSS must not double-draw a panel.
+   Keep them transparent; the HudCard paint is the single source of the look. */
+QDialog#SendCoinsDialog .QFrame#frameCoinControl,
+QDialog#SendCoinsDialog .QFrame#frameFee,
+QWidget#ReceiveCoinsDialog .QFrame#frame2,
+QWidget#ReceiveCoinsDialog .QFrame#frame {
+background-color:transparent;
+border:0;
+}
+/* FASE22 task 2: fee-panel labels were oversized. labelFeeHeadline carried an
+   inline font-weight:bold stylesheet + a bold .ui font; in Qt a widget-level
+   stylesheet overrides the app stylesheet for font resolution, and with no
+   font-size in the inline sheet the size fell back to the widget default
+   (larger than the global 11px). Both removed; this rule pins every fee-panel
+   label to the standard 11px Inter. Headline stays bold (matches the recipient
+   entry labels + the reference .panel h2 semibold heading). */
+QDialog#SendCoinsDialog .QFrame#frameFee QLabel {
+font-family:'Inter', sans-serif;
+font-size:11px;
+}
+QDialog#SendCoinsDialog .QFrame#frameFee QLabel#labelFeeHeadline {
+font-weight:bold;
+}
+/* Recipient section (the scrollable entries area) as a card too. */
+QDialog#SendCoinsDialog .QScrollArea#scrollArea {
+background-color:#17212D;
+border:1px solid #202B39;
+border-radius:10px;
+}
+QDialog#SendCoinsDialog .QWidget#scrollAreaWidgetContents {
+background-color:#17212D;
+}
+
+/****************************************************************************************/
+/* FASE13 — button tiers, round radios, unlock underline, statusbar unit, masternode.  */
+/****************************************************************************************/
+
+/* Task 5: Request payment becomes primary (filled gradient). */
+QPushButton#receiveButton {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #6BCCAD, stop:1 #509D67);
+border:0;
+color:#0c1412;
+}
+QPushButton#receiveButton:hover {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #7fd8bc, stop:1 #5cab71);
+}
+
+/* Task 7: Modify / Delete become tertiary (grey outline). */
+QPushButton#modifyButton,
+QPushButton#deleteButton {
+background:transparent;
+border:1px solid #202B39;
+color:#a7b2bd;
+}
+
+/* Task 7: widen Start missing / Update status so labels are not clipped. */
+QPushButton#startMissingButton,
+QPushButton#UpdateButton {
+min-width:120px;
+}
+
+/* Task 7: masternode table sits on a panel. FASE19: the panel is now a HudCard
+   (frameList / tableCard), so the table itself is transparent and borderless. */
+QWidget#MasternodeList QTableView {
+background-color:transparent;
+border:0;
+}
+
+/* Task 8: Vote Yes/No/Abstain + Update Governance become secondary (teal outline). */
+QPushButton#voteYesButton,
+QPushButton#voteNoButton,
+QPushButton#voteAbstainButton,
+QPushButton#updateGovernanceButton {
+background:transparent;
+border:1px solid #6FD3B7;
+color:#6FD3B7;
+}
+
+/* Task 9: radio indicators round (teal), not square. */
+QRadioButton::indicator:unchecked {
+border-radius:7px;
+}
+QRadioButton::indicator:checked {
+border-radius:7px;
+}
+
+/* Task 10: no underline on the unlock (Lock) button or any focused toolbar button. */
+QToolBar#Main-Toolbar QToolButton:focus {
+text-decoration:none;
+}
+
+/* Task 11: status-bar unit label teal. */
+QLabel#unitDisplayControl {
+color:#6FD3B7;
+}
+
+/****************************************************************************************/
+/* FASE15 — menu bar padding, explorer chrome, HUD corner accents, hover tint, dialogs. */
+/****************************************************************************************/
+
+/* Task 9: File starts at x=24 (menubar padding-left 16 + item left padding 8), ~16px between items. */
+QMenuBar {
+padding-left:16px;
+}
+QMenuBar::item {
+padding:6px 8px;
+}
+
+/* Task 1: Blockchain Explorer window chrome dark (stylesheet, not HTML). */
+QMainWindow#BlockExplorer {
+background-color:#111B23;
+}
+QMainWindow#BlockExplorer QLabel#content {
+background-color:#17212D;
+color:#eef2f5;
+border:1px solid #202B39;
+}
+QMainWindow#BlockExplorer QPushButton, QMainWindow#BlockExplorer QLineEdit {
+background-color:#17212D;
+border:1px solid #202B39;
+color:#eef2f5;
+}
+QMainWindow#BlockExplorer QScrollArea, QMainWindow#BlockExplorer QWidget#scrollAreaWidgetContents {
+background-color:#17212D;
+border:0;
+}
+
+/* FASE19: the FASE15 CSS corner accents (background-image: linear-gradient) were
+   removed — Qt stylesheets do not support linear-gradient(), and every panel now
+   draws its own teal HUD corners via the HudCard widget (colxwidgets.h). */
+
+/* Task 7: subtle teal hover tint. Solid colour (not rgba) so the native white
+   highlight can never show through; selected-row colour still wins (see FASE12). */
+QTableView::item:hover, QTreeView::item:hover, QListView::item:hover {
+background-color:#1e3a32;
+color:#eef2f5;
+}
+
+/* Task 11: confirm-send + unlock dialogs as dark cards with the palette. */
+QDialog#SendCoinsConfirmationDialog,
+QDialog#AskPassphraseDialog {
+background-color:#17212D;
+border:1px solid #202B39;
+border-radius:10px;
+}
+QDialog#SendCoinsConfirmationDialog QLabel,
+QDialog#AskPassphraseDialog QLabel {
+color:#eef2f5;
+}
+
+/* Task 11: dialog button tiers. Send/OK = primary gradient, the rest = secondary outline.
+   Primary rules carry two ID selectors so they outrank the generic secondary rule. */
+QDialog#SendCoinsConfirmationDialog QDialogButtonBox QPushButton,
+QDialog#AskPassphraseDialog QDialogButtonBox QPushButton {
+background:transparent;
+border:1px solid #6FD3B7;
+color:#6FD3B7;
+border-radius:6px;
+padding:6px 16px;
+}
+QDialog#SendCoinsConfirmationDialog QPushButton#confirmSendButton,
+QDialog#AskPassphraseDialog QPushButton#unlockOkButton {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #6BCCAD, stop:1 #509D67);
+border:0;
+color:#0c1412;
+border-radius:6px;
+padding:6px 16px;
+}
+
+/****************************************************************************************/
+/* FASE19 — panel corners via HudCard, transparent tables, menu uniformity, OK-primary,  */
+/* hero buttons.                                                                          */
+/****************************************************************************************/
+
+/* Tables that now sit on a HudCard panel are transparent + borderless so the card's
+   fill, 1 px line and teal HUD corners are the single visible panel. (The governance
+   tableProposal is covered by the FASE13 rule above; #listTransactions was already
+   transparent.) */
+QTableWidget#tableWidgetMyMasternodes,
+TransactionView QTableView {
+background-color:transparent;
+border:0;
+}
+
+/* FOLLOW-UP 8 task 4: the Transactions table header sits at the HudCard's top edge and
+   its opaque #17212d fill covered the card's top-left teal HUD corner. The card fill is
+   the same #17212d, so a transparent header reveals the corner (and the card's 1px line)
+   with no other visual change; the section borders and text are untouched. */
+TransactionView QHeaderView::section {
+background-color:transparent;
+}
+
+/* Menu uniformity: the menu bar is top chrome, so it uses the top-bar colour (#0F1620)
+   like the toolbar, with consistent item padding and a teal hover. */
+QMenuBar {
+background-color:#0F1620;
+border-bottom:1px solid #202B39;
+padding-left:16px;
+}
+QMenuBar::item {
+background-color:transparent;
+color:#eef2f5;
+padding:6px 8px;
+}
+QMenuBar::item:selected {
+background-color:#17212D;
+color:#6FD3B7;
+}
+
+/* Menu uniformity (FOLLOW-UP 7 task 12): dropdown items use the same font size and text
+   colour as the menu bar items, so File/Settings/Tools/Help read as one system. The
+   dropdown keeps its panel background (#17212D) and roomy 8px/20px item padding. */
+QMenu::item {
+font-size:12px;
+color:#eef2f5;
+}
+
+/* Dialog button tiers: every QDialogButtonBox button is secondary (teal outline), and
+   the named OK/accept buttons are primary gradient. Named rules carry an ID selector so
+   they outrank the generic secondary rule (same pattern as FASE15). */
+QDialogButtonBox QPushButton {
+background:transparent;
+border:1px solid #6FD3B7;
+color:#6FD3B7;
+border-radius:6px;
+padding:6px 16px;
+}
+QPushButton#okButton,
+QDialogButtonBox#okButton QPushButton {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #6BCCAD, stop:1 #509D67);
+border:0;
+color:#0c1412;
+border-radius:6px;
+padding:6px 16px;
+}
+
+/* Hero buttons: the primary Send / Request-payment actions get the website .btn look —
+   primary gradient, larger padding, rounded corners. */
+QPushButton#sendButton,
+QPushButton#receiveButton,
+QPushButton#heroSendButton,
+QPushButton#heroReceiveButton {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #6BCCAD, stop:1 #509D67);
+border:0;
+color:#0c1412;
+border-radius:8px;
+padding:11px 24px;
+font-size:13px;
+font-weight:600;
+}
+QPushButton#sendButton:hover,
+QPushButton#receiveButton:hover,
+QPushButton#heroSendButton:hover,
+QPushButton#heroReceiveButton:hover {
+background-color:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #7fd8bc, stop:1 #5cab71);
 }

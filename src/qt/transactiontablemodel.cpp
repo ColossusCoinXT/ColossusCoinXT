@@ -4,6 +4,7 @@
 
 #include "transactiontablemodel.h"
 
+#include "colxformat.h"
 #include "addresstablemodel.h"
 #include "guiconstants.h"
 #include "guiutil.h"
@@ -21,8 +22,22 @@
 #include <QColor>
 #include <QDateTime>
 #include <QDebug>
+#include <QHash>
 #include <QIcon>
 #include <QList>
+
+// FOLLOW-UP 13 phase D: cache QIcons by name so the transaction list does not re-decode a
+// PNG from the resource on every data() call (per row per repaint). Cache-only; the icons
+// returned are identical. GUI-thread only.
+static const QIcon& colxCachedIcon(const QString& name)
+{
+    static QHash<QString, QIcon> cache;
+    QHash<QString, QIcon>::const_iterator it = cache.constFind(name);
+    if (it != cache.constEnd()) {
+        return it.value();
+    }
+    return cache.insert(name, QIcon(GUIUtil::getIconPath(name))).value();
+}
 
 // Amount column is right-aligned it contains numbers
 static int column_alignments[] = {
@@ -389,18 +404,18 @@ QVariant TransactionTableModel::txAddressDecoration(const TransactionRecord* wtx
     case TransactionRecord::Generated:
     case TransactionRecord::StakeMint:
     case TransactionRecord::MNReward:
-        return QIcon(GUIUtil::getIconPath("tx_mined"));
+        return colxCachedIcon("tx_mined");
     case TransactionRecord::RecvWithObfuscation:
     case TransactionRecord::RecvWithAddress:
     case TransactionRecord::RecvFromOther:
     case TransactionRecord::RecvFromZerocoinSpend:
-        return QIcon(GUIUtil::getIconPath("tx_input"));
+        return colxCachedIcon("tx_input");
     case TransactionRecord::SendToAddress:
     case TransactionRecord::SendToOther:
     case TransactionRecord::ZerocoinSpend:
-        return QIcon(GUIUtil::getIconPath("tx_output"));
+        return colxCachedIcon("tx_output");
     default:
-        return QIcon(GUIUtil::getIconPath("tx_inout"));
+        return colxCachedIcon("tx_inout");
     }
 }
 
@@ -479,24 +494,24 @@ QVariant TransactionTableModel::txStatusDecoration(const TransactionRecord* wtx)
     case TransactionStatus::Offline:
         return COLOR_TX_STATUS_OFFLINE;
     case TransactionStatus::Unconfirmed:
-        return QIcon(GUIUtil::getIconPath("transaction_0"));
+        return colxCachedIcon("transaction_0");
     case TransactionStatus::Confirming:
         switch (wtx->status.depth) {
         case 1:
-            return QIcon(GUIUtil::getIconPath("transaction_1"));
+            return colxCachedIcon("transaction_1");
         case 2:
-            return QIcon(GUIUtil::getIconPath("transaction_2"));
+            return colxCachedIcon("transaction_2");
         case 3:
-            return QIcon(GUIUtil::getIconPath("transaction_3"));
+            return colxCachedIcon("transaction_3");
         case 4:
-            return QIcon(GUIUtil::getIconPath("transaction_4"));
+            return colxCachedIcon("transaction_4");
         default:
-            return QIcon(GUIUtil::getIconPath("transaction_5"));
+            return colxCachedIcon("transaction_5");
         };
     case TransactionStatus::Confirmed:
-        return QIcon(GUIUtil::getIconPath("transaction_confirmed"));
+        return colxCachedIcon("transaction_confirmed");
     case TransactionStatus::Conflicted:
-        return QIcon(GUIUtil::getIconPath("transaction_conflicted"));
+        return colxCachedIcon("transaction_conflicted");
     case TransactionStatus::Immature: {
         int total = wtx->status.depth + wtx->status.matures_in;
         int part = (wtx->status.depth * 4 / total) + 1;
@@ -504,7 +519,7 @@ QVariant TransactionTableModel::txStatusDecoration(const TransactionRecord* wtx)
     }
     case TransactionStatus::MaturesWarning:
     case TransactionStatus::NotAccepted:
-        return QIcon(GUIUtil::getIconPath("transaction_0"));
+        return colxCachedIcon("transaction_0");
     default:
         return GUIUtil::getForegroundColor();
     }
@@ -513,7 +528,7 @@ QVariant TransactionTableModel::txStatusDecoration(const TransactionRecord* wtx)
 QVariant TransactionTableModel::txWatchonlyDecoration(const TransactionRecord* wtx) const
 {
     if (wtx->involvesWatchAddress)
-        return QIcon(GUIUtil::getIconPath("eye"));
+        return colxCachedIcon("eye");
     else
         return QVariant();
 }
@@ -554,7 +569,8 @@ QVariant TransactionTableModel::data(const QModelIndex& index, int role) const
         case ToAddress:
             return formatTxToAddress(rec, false);
         case Amount:
-            return formatTxAmount(rec, true, BitcoinUnits::separatorAlways);
+            // Display-only: 2 decimals, comma thousands, sign, no brackets.
+            return formatColxAmount(rec->credit + rec->debit, true);
         }
         break;
     case Qt::EditRole:
