@@ -6,7 +6,9 @@
 
 #include "sendcoinsconfirmationdialog.h"
 
+#include <QApplication>
 #include <QDialogButtonBox>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QPushButton>
 #include <QScrollArea>
@@ -35,7 +37,9 @@ void SendCoinsConfirmationTests::allRecipientsAreScrollableAndCancelIsDefault()
     QPushButton* cancel = buttons->button(QDialogButtonBox::Cancel);
     QVERIFY(cancel);
     QVERIFY(cancel->isDefault());
-    QTest::keyClick(&dialog, Qt::Key_Return);
+    // QTest::keyClick is not available in the depends Qt build; send the key event directly.
+    QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+    QApplication::sendEvent(&dialog, &enter);
     QVERIFY(!dialog.isVisible());
     QCOMPARE(dialog.result(), int(QDialog::Rejected));
 }
