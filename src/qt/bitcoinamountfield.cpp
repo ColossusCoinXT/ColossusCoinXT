@@ -47,7 +47,7 @@ public:
         bool valid = false;
         CAmount val = parse(input, &valid);
         if (valid) {
-            input = BitcoinUnits::format(currentUnit, val, false, BitcoinUnits::separatorAlways);
+            input = BitcoinUnits::format(currentUnit, val, false, BitcoinUnits::separatorNever);
             lineEdit()->setText(input);
         }
     }
@@ -59,7 +59,7 @@ public:
 
     void setValue(const CAmount& value)
     {
-        lineEdit()->setText(BitcoinUnits::format(currentUnit, value, false, BitcoinUnits::separatorAlways));
+        lineEdit()->setText(BitcoinUnits::format(currentUnit, value, false, BitcoinUnits::separatorNever));
         emit valueChanged();
     }
 

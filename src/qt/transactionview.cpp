@@ -352,11 +352,16 @@ void TransactionView::changedAmount(const QString& amount)
     CAmount amount_parsed = 0;
 
     if (model) {
-        // Replace "," by "." so BitcoinUnits::parse will not fail for users entering "," as decimal separator
-        QString newAmount = amount;
-        newAmount.replace(QString(","), QString("."));
+        const int unit = model->getOptionsModel()->getDisplayUnit();
+        bool valid = BitcoinUnits::parse(unit, amount, &amount_parsed);
+        if (!valid) {
+            // Replace "," by "." so BitcoinUnits::parse will not fail for users entering "," as decimal separator
+            QString newAmount = amount;
+            newAmount.replace(QString(","), QString("."));
+            valid = BitcoinUnits::parse(unit, newAmount, &amount_parsed);
+        }
 
-        if (BitcoinUnits::parse(model->getOptionsModel()->getDisplayUnit(), newAmount, &amount_parsed)) {
+        if (valid) {
             transactionProxyModel->setMinAmount(amount_parsed);
         } else {
             transactionProxyModel->setMinAmount(0);

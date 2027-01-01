@@ -8,6 +8,7 @@
 #include "chainparams.h"
 #include "primitives/transaction.h"
 
+#include <QRegExp>
 #include <QSettings>
 #include <QStringList>
 
@@ -220,7 +221,16 @@ bool BitcoinUnits::parse(int unit, const QString& value, CAmount* val_out)
     int num_decimals = decimals(unit);
 
     // Ignore spaces and thin spaces when parsing
-    QStringList parts = removeSpaces(value).split(".");
+    QString text = removeSpaces(value);
+
+    // Accept the thousands separators that format() writes. Only correctly
+    // grouped commas are removed, so that a decimal comma such as "1,5" or
+    // "0,500" stays invalid instead of silently becoming a larger amount.
+    const QRegExp grouped("[+-]?[1-9]\\d{0,2}(,\\d{3})+(\\.\\d*)?");
+    if (grouped.exactMatch(text))
+        text.remove(',');
+
+    QStringList parts = text.split(".");
 
     if (parts.size() > 2) {
         return false; // More than one dot

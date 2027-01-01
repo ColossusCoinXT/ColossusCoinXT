@@ -782,9 +782,11 @@ void SendCoinsDialog::splitBlockLineEditChanged(const QString& text)
     //grab the amount in Coin Control AFter Fee field
     QString qAfterFee = ui->labelCoinControlAfterFee->text().left(ui->labelCoinControlAfterFee->text().indexOf(" ")).replace("~", "").simplified().replace(" ", "");
 
-    //convert to CAmount
-    CAmount nAfterFee;
-    ParseMoney(qAfterFee.toStdString().c_str(), nAfterFee);
+    //convert to CAmount, the label is formatted in the display unit
+    CAmount nAfterFee = 0;
+    if (model && model->getOptionsModel() &&
+        !BitcoinUnits::parse(model->getOptionsModel()->getDisplayUnit(), qAfterFee, &nAfterFee))
+        nAfterFee = 0;
 
     //if greater than 0 then divide after fee by the amount of blocks
     CAmount nSize = nAfterFee;

@@ -4,8 +4,13 @@
 
 #include "amountformattests.h"
 
+#include "bitcoinamountfield.h"
+#include "bitcoinunits.h"
+#include "chainparams.h"
 #include "colxformat.h"
 
+#include <QAbstractSpinBox>
+#include <QLineEdit>
 #include <QTest>
 
 void AmountFormatTests::formatsTwoDecimalsWithCommas()
@@ -80,4 +85,45 @@ void AmountFormatTests::startupLayoutRows()
     const qint64 lockedSat = 80000000LL * 100000000; // 80,000,000 COLX collateral
     QCOMPARE(colxAvailableBalance(0, 0, lockedSat), (qint64)0);
     QVERIFY(colxAvailableBalance(0, 0, lockedSat) >= 0);
+}
+
+void AmountFormatTests::parsesOwnThousandsSeparators()
+{
+    // Regression: since 1.2.6 format() writes "190,000.00000000", which parse()
+    // rejected, so amounts of 1,000 COLX and more could not be sent.
+    const CAmount amounts[] = {100000000LL, 1000LL * 100000000, 19000000000000LL, 19939892419891LL};
+    for (CAmount amount : amounts) {
+        const QString text = BitcoinUnits::format(BitcoinUnits::COLX, amount, false, BitcoinUnits::separatorAlways);
+        CAmount parsed = 0;
+        QVERIFY(BitcoinUnits::parse(BitcoinUnits::COLX, text, &parsed));
+        QCOMPARE(parsed, amount);
+    }
+
+    // Commas that are not thousands separators must not change the amount.
+    const char* invalid[] = {"1,5", "0,500", "1,00", "19,0000", "1000,000", "1,000,00", "1.000,5", ",500"};
+    for (const char* text : invalid) {
+        CAmount parsed = 0;
+        QVERIFY2(!BitcoinUnits::parse(BitcoinUnits::COLX, text, &parsed), text);
+    }
+}
+
+void AmountFormatTests::amountFieldAcceptsLargeAmounts()
+{
+    SelectParams(CBaseChainParams::MAIN); // the field needs MaxMoneyOut()
+    BitcoinAmountField field;
+    QAbstractSpinBox* spinBox = field.findChild<QAbstractSpinBox*>("amountSpinBox");
+    QVERIFY(spinBox);
+    QLineEdit* edit = spinBox->findChild<QLineEdit*>();
+    QVERIFY(edit);
+
+    field.setValue(19000000000000LL);
+    QCOMPARE(edit->text(), QString("190000.00000000"));
+    QVERIFY(field.validate());
+
+    // Text pasted from "Copy after fee".
+    edit->clear();
+    edit->insert("199,398.92419891");
+    bool valid = false;
+    QCOMPARE(field.value(&valid), (CAmount)19939892419891LL);
+    QVERIFY(valid);
 }

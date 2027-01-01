@@ -163,7 +163,7 @@ bool parseBitcoinURI(const QUrl& uri, SendCoinsRecipient* out)
             fShouldReturnFalse = false;
         } else if (i->first == "amount") {
             if (!i->second.isEmpty()) {
-                if (!BitcoinUnits::parse(BitcoinUnits::COLX, i->second, &rv.amount)) {
+                if (i->second.contains(',') || !BitcoinUnits::parse(BitcoinUnits::COLX, i->second, &rv.amount)) {
                     return false;
                 }
             }

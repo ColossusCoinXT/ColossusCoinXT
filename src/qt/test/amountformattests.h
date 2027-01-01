@@ -15,6 +15,8 @@ private slots:
     void sendBalanceMatchesOverviewTotal();
     void startupAvailableNeverNegative();
     void startupLayoutRows();
+    void parsesOwnThousandsSeparators();
+    void amountFieldAcceptsLargeAmounts();
 };
 
 #endif // BITCOIN_QT_TEST_AMOUNTFORMATTESTS_H
